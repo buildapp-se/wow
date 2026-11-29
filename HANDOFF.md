@@ -228,10 +228,10 @@ Mål har nu Warlocken: Tailoring till Mooncloth och Alchemy till Transmute: Arca
 
 Arbetsmetod: listvyn `g_listviews.spells.data` på `/forever/spells/professions/<yrke>` läses i Patriks Chrome (headless får 403). Verktygets utdata kapas, men `get_page_text` på en `<pre>` med JSON ger hela. Att posta till en lokal server från sidan hängde fliken (Chromes fråga om lokalt nätverk). Vendorpriser: `fetch('/forever/item=ID')` och `sold-by`-listvyns `cost`. wow.gg: `?q=<namn>&region=eu&faction=alliance` med playwright-cli, utan dubbla citattecken i eval (cmd förstör dem). Algoritmen: vid varje skillpoäng receptet med lägst kostnad per förväntad poäng, chans (grå minus skill) / (grå minus gul), mellanprodukter ur eget lager före köp. Verifierat live: sortering, 390 px utan sidscroll, 0 konsolfel. Lokal server blockerades av auto-läget.
 
-## 2026-11-29: dungeonkarta och fiske (Claude, main): karta klar, fiske pågår
+## 2026-11-29: dungeonkarta och fiske (Claude, main): klar
 
 Patrik bad om en interaktiv karta över Eastern Kingdoms och Kalimdor med en markör per dungeon och dess nivå, en lista efter nivå (högst först) och antal quests per instans. Byggs i vyn Dungeons.
 
 Kartan ligger i vyn Dungeons (data `DUNGEONKARTA` i plan.js, rendering i app.js). Ingångar: korpspunkten i Forevers Map.csv från wago.tools (build 1.60.1.71139, produkt `wowf`), omräknad med UiMapAssignment till Wowheads kontinentbilder classicplus -3 (EK) och -6 (Kalimdor). Nya instanser saknar korpspunkt: wikins `{{co}}`, och Hall of Thanes, City of Dalaran, Alcaz Prison och Blackmaw Hold är ungefärliga (streckad ring). Quests: Wowheads zonsidor. Wowhead visar människokontroll efter ett 30-tal snabba anrop: håll nere takten.
 
-Fiske (Patriks fråga 29 nov: mage nivå 40, Fishing 236, 44 g, vill ha mount): mount kostar 90 g i träning, första mounten gratis (wikin). AH-priser i scratch `fisk/log.txt`. Saknas: fångstandelar per zon från Wowhead, blockerat av människokontrollen.
+Fiske (Patriks fråga 29 nov: mage nivå 40, Fishing 236, 44 g, vill ha mount): tabell i vyn Köp och sälj (#fiske). Wowhead har Forever-fiskedata bara för Azshara, Tanaris, Feralas och Stranglethorn Vale (zonsidans listview `fishing`, `_totalCount`). Värde: lägsta wow.gg-pris minus 5 %, 200 fångster i timmen. Kistor och Big-mouth Clam ej medräknade (Wowhead blockerade innehållsdatan). Mount: 90 g träning, första mounten gratis.

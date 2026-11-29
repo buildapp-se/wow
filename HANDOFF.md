@@ -4,7 +4,7 @@ status: active
 currentGoal: Handlingsplanen är live på buildapp.se/wow inför släppet 5 november 2026
 nextAction: Efter släppet: byt riktpriserna i site/plan.js mot riktiga AH-priser, se BACKLOG.md
 blockers: []
-reviewedAt: 2026-11-25
+reviewedAt: 2026-11-29
 ---
 
 # Handoff
@@ -222,6 +222,8 @@ Pushad till main (ce8e541) 17:07. Deployjobbet i körning 45651197651 föll på 
 
 Headless Playwright (`playwright-core` från aifabriken) mot lokal server, alla åtta vyer plus 404-sidan: mörkt läge, reducerad rörelse, 200 % text i 1280 och 390 px (varje teckenstorlek dubblad, eftersom sidan sätter typsnitten i px) och tvingade färger. Sidan är bara mörk och har redan mjuk scroll av vid reducerad rörelse; där fanns inget att rätta. Rättat i `site/stil.css`: tvingade färger (mynt, val, pips, Gantt), Gantt-staplar i em och brytning av AddOns-sökvägen. Standardvisningen är pixelidentisk med main utom texträttningarna. En bred `overflow-wrap` på `body` prövades och togs bort: den bröt "Engineering-vendorn" och "Leatherworking" redan i 100 %. Språk: hela den synliga texten i `index.html` och strängarna i JS-filerna lästa; tre rättningar (gruppa er, Amuletten, portaler). "Blåa BoE" lämnad: rättstavat och bockens id hänger på texten. Kvar som P3 i BACKLOG: yrkesmatrisen i Legacy, Gantt-axeln och två kartnålar vid 200 %. Skript i `%TEMP%\aifabriken-lanes\prefs-wow\`.
 
-## 2026-11-29: Tailoring till 250 och Alchemy till 275 (Claude, main): pågår
+## 2026-11-29: Tailoring till 230 och Alchemy till 275 (Claude, main): klar
 
-Patrik bad om kostnad och ordning för Tailoring till Mooncloth (250) och Alchemy till Transmute: Arcanite (275) på Warlocken. Räknas om med Wowheads Forever-listvy och wow.gg EU Alliance samma dag. Ersätter de två 225-tabellerna i Mål.
+Mål har nu Warlocken: Tailoring till Mooncloth och Alchemy till Transmute: Arcanite, med inköpslistor; de ersätter 225-tabellerna. Forever lär ut Mooncloth vid Tailoring 230 (Wowheads listvy och nether-tooltipen för Pattern: Mooncloth), inte 250. Runt 68 g plus mönstret 1 g 80 s (Qia, Everlook, binder vid köp) och runt 26 g plus 5 g 22 s för Philosopher's Stone och Arcanite (Alchemist Pestlezugg, Gadgetzan, binder inte). Artisan: Timothy Worthington (Dustwallow, Forever-sökning) och Kylanna Windwhisper (Feathermoon enligt wikin, märkt i Classic). Taken 75, 150, 225 och 300 kontrollerade i rangernas tooltips.
+
+Arbetsmetod: listvyn `g_listviews.spells.data` på `/forever/spells/professions/<yrke>` läses i Patriks Chrome (headless får 403). Verktygets utdata kapas, men `get_page_text` på en `<pre>` med JSON ger hela. Att posta till en lokal server från sidan hängde fliken (Chromes fråga om lokalt nätverk). Vendorpriser: `fetch('/forever/item=ID')` och `sold-by`-listvyns `cost`. wow.gg: `?q=<namn>&region=eu&faction=alliance` med playwright-cli, utan dubbla citattecken i eval (cmd förstör dem). Algoritmen: vid varje skillpoäng receptet med lägst kostnad per förväntad poäng, chans (grå minus skill) / (grå minus gul), mellanprodukter ur eget lager före köp. Verifierat live: sortering, 390 px utan sidscroll, 0 konsolfel. Lokal server blockerades av auto-läget.

@@ -743,6 +743,17 @@
 
 <section id="dungeons" class="vy" hidden>
   <h1 class="vyrubrik">Dungeons</h1>
+  <h2 class="del" id="dungeonkarta">Karta</h2>
+  <p>En markör per ingång, med lägsta nivån i ringen. Färgen följer nivån: grön är låg, röd är hög. Fyll i din nivå så tonas de som inte passar ner. Tryck på en markör eller en rad för att se vilken det är. Streckad ring: wikin anger bara zonen eller ön, inte ingången.</p>
+  <p class="dniva"><label for="dniva">Din nivå</label> <input id="dniva" type="number" min="1" max="60" inputmode="numeric"></p>
+  <div class="dkartor" id="dkartor"></div>
+  <h2 class="del" id="dungeonlista">Efter nivå</h2>
+  <p>Högst nivå först. Quests är de Wowhead sorterar under instansen i Forever-datan (29 november), även de som startar utanför. Scarlet Monastery, Dire Maul och Blackrock Spire räknas som ett komplex var, så siffran står på varje flygel.</p>
+  <div class="tabell" tabindex="0" role="region" aria-label="Dungeons efter nivå">
+  <table data-sort-key="dungeonlista" id="dlista">
+  <thead><tr><th data-sort-first="desc">Nivå</th><th>Dungeon</th><th>Var</th><th data-sort-first="desc">Quests, Alliance</th><th data-sort-first="desc">Quests, alla</th></tr></thead>
+  <tbody></tbody></table></div>
+  <h2 class="del" id="dungeondroppar">Droppar och quests</h2>
   <p>Nivåerna kommer från wikins lista över Forever-dungeons. Dropparna är ett urval ur Wowheads Forever-data (14 november), inte en BiS-lista: för mage Intellect (Int) och spell power (SP), för rogue vapnets dps och Agility (Agi) eller Strength (Str) på läder. "Set" betyder del av ett set, "BoE" att den också går att köpa på AH. Gör innan visar Alliance-questerna med länk till Wowhead och kedjan före dem. Kedjorna för de gamla dungeonsen kommer från wikins Classic-sidor, för de nya från wikins Forever-sidor. Wikin-länken i varje rad visar hela listan. Flyg i Notering är närmaste flygpunkt för Alliance. Nya dungeons är märkta "ny". Max 5 instanser i timmen, och hämta questen innan ni går in: där finns XP:n.</p>
   <div class="tabell" tabindex="0" role="region" aria-label="Dungeons">
   <table data-sort-key="dungeons">

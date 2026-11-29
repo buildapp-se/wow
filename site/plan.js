@@ -383,3 +383,43 @@ export const PHASES = [
     inte: ["Lagra inte fire-varor efter första veckorna"],
   },
 ];
+
+// Dungeonkartan. x och y är procent av Wowheads kontinentbild (classicplus -3 = Eastern Kingdoms, -6 = Kalimdor).
+// Plats: ingångens korpspunkt i Forevers Map-tabell (wago.tools, build 1.60.1.71139), för de nya instanserna
+// wikins koordinater, omräknade med UiMapAssignment. ungefar: wikin anger bara zonen eller ön.
+// Quests: Wowheads Forever-zonsida (29 november), alla och de som Alliance kan ta. delas: siffran gäller hela komplexet.
+export const DUNGEONKARTA = [
+  { namn: "Hall of Thanes", lo: 13, hi: 20, zon: "Ironforge", kont: "ek", x: 48.6, y: 52.4, quests: 4, alliance: 4, wz: 16919, ungefar: true },
+  { namn: "Ragefire Chasm", lo: 13, hi: 19, zon: "Orgrimmar", kont: "ka", x: 58.4, y: 44.8, quests: 6, alliance: 0, wz: 2437 },
+  { namn: "Ruins of Lordaeron", lo: 15, hi: 22, zon: "Undercity", kont: "ek", x: 44.9, y: 24.1, quests: 13, alliance: 4, wz: 16611 },
+  { namn: "Wailing Caverns", lo: 15, hi: 24, zon: "The Barrens", kont: "ka", x: 52.4, y: 55.2, quests: 13, alliance: 9, wz: 718 },
+  { namn: "Deadmines", lo: 17, hi: 26, zon: "Westfall", kont: "ek", x: 40.7, y: 79.6, quests: 8, alliance: 8, wz: 1581 },
+  { namn: "Shadowfang Keep", lo: 20, hi: 30, zon: "Silverpine Forest", kont: "ek", x: 41.0, y: 32.8, quests: 3, alliance: 0, wz: 209 },
+  { namn: "Blackfathom Deeps", lo: 24, hi: 32, zon: "Ashenvale", kont: "ka", x: 44.3, y: 34.9, quests: 15, alliance: 6, wz: 719 },
+  { namn: "Stormwind Stockade", lo: 24, hi: 32, zon: "Stormwind", kont: "ek", x: 43.0, y: 69.2, quests: 6, alliance: 6, wz: 717 },
+  { namn: "Excavation Site: Wetlands", lo: 26, hi: 33, zon: "Wetlands", kont: "ek", x: 52.8, y: 48.6, quests: 14, alliance: 9, wz: 16732 },
+  { namn: "City of Dalaran", lo: 28, hi: 35, zon: "Alterac Mountains", kont: "ek", x: 44.8, y: 31.2, quests: 33, alliance: 28, wz: 16544, ungefar: true },
+  { namn: "Razorfen Kraul", lo: 29, hi: 38, zon: "The Barrens", kont: "ka", x: 50.9, y: 70.4, quests: 7, alliance: 4, wz: 491 },
+  { namn: "Gnomeregan", lo: 29, hi: 38, zon: "Dun Morogh", kont: "ek", x: 42.8, y: 53.8, quests: 30, alliance: 25, wz: 721 },
+  { namn: "Scarlet Monastery: Graveyard", lo: 30, hi: 38, zon: "Tirisfal Glades", kont: "ek", x: 47.8, y: 19.5, quests: 11, alliance: 6, wz: 796, delas: "Scarlet Monastery" },
+  { namn: "Scarlet Monastery: Library", lo: 33, hi: 41, zon: "Tirisfal Glades", kont: "ek", x: 47.8, y: 19.5, quests: 11, alliance: 6, wz: 796, delas: "Scarlet Monastery" },
+  { namn: "The Drowned City", lo: 35, hi: 42, zon: "Stranglethorn Vale", kont: "ek", x: 43.0, y: 84.5, quests: 8, alliance: 5, wz: 16550 },
+  { namn: "Scarlet Monastery: Armory", lo: 36, hi: 44, zon: "Tirisfal Glades", kont: "ek", x: 47.8, y: 19.5, quests: 11, alliance: 6, wz: 796, delas: "Scarlet Monastery" },
+  { namn: "Razorfen Downs", lo: 37, hi: 46, zon: "The Barrens", kont: "ka", x: 53.3, y: 71.2, quests: 11, alliance: 7, wz: 722 },
+  { namn: "Scarlet Monastery: Cathedral", lo: 38, hi: 46, zon: "Tirisfal Glades", kont: "ek", x: 47.8, y: 19.5, quests: 11, alliance: 6, wz: 796, delas: "Scarlet Monastery" },
+  { namn: "Krol'dok Stronghold", lo: 40, hi: 47, zon: "Riverglades", kont: "ek", x: 56.2, y: 64.7, quests: 15, alliance: 9, wz: 16842 },
+  { namn: "Uldaman", lo: 41, hi: 51, zon: "Badlands", kont: "ek", x: 53.8, y: 57.6, quests: 29, alliance: 19, wz: 1337 },
+  { namn: "Zul'Farrak", lo: 44, hi: 54, zon: "Tanaris", kont: "ka", x: 54.2, y: 79.9, quests: 15, alliance: 13, wz: 1176 },
+  { namn: "Maraudon", lo: 46, hi: 55, zon: "Desolace", kont: "ka", x: 38.4, y: 58.0, quests: 14, alliance: 10, wz: 2100 },
+  { namn: "Alcaz Prison", lo: 48, hi: 55, zon: "Dustwallow Marsh", kont: "ka", x: 59.7, y: 62.9, quests: 15, alliance: 8, wz: 16620, ungefar: true },
+  { namn: "Sunken Temple", lo: 50, hi: 60, zon: "Swamp of Sorrows", kont: "ek", x: 56.8, y: 75.2, quests: 12, alliance: 10, wz: 1477 },
+  { namn: "Blackrock Depths", lo: 52, hi: 60, zon: "Blackrock Mountain", kont: "ek", x: 48.1, y: 62.4, quests: 84, alliance: 55, wz: 1584 },
+  { namn: "Dire Maul East", lo: 54, hi: 60, zon: "Feralas", kont: "ka", x: 43.3, y: 68.1, quests: 83, alliance: 65, wz: 2557, delas: "Dire Maul" },
+  { namn: "Blackmaw Hold", lo: 55, hi: 60, zon: "Azshara", kont: "ka", x: 62.2, y: 37.3, quests: 11, alliance: 9, wz: 16554, ungefar: true },
+  { namn: "Lower Blackrock Spire", lo: 55, hi: 60, zon: "Blackrock Mountain", kont: "ek", x: 49.0, y: 63.9, quests: 75, alliance: 50, wz: 1583, delas: "Blackrock Spire" },
+  { namn: "Dire Maul West och North", lo: 56, hi: 60, zon: "Feralas", kont: "ka", x: 43.3, y: 68.1, quests: 83, alliance: 65, wz: 2557, delas: "Dire Maul" },
+  { namn: "Scholomance", lo: 58, hi: 60, zon: "Western Plaguelands", kont: "ek", x: 52.7, y: 26.4, quests: 47, alliance: 32, wz: 2057 },
+  { namn: "Shaper's Terrace", lo: 58, hi: 60, zon: "Un'Goro Crater", kont: "ka", x: 50.6, y: 77.7, quests: 0, alliance: 0, wz: 16667 },
+  { namn: "Stratholme", lo: 58, hi: 60, zon: "Eastern Plaguelands", kont: "ek", x: 55.1, y: 17.4, quests: 57, alliance: 42, wz: 2017 },
+  { namn: "Upper Blackrock Spire", lo: 59, hi: 60, zon: "Blackrock Mountain", kont: "ek", x: 49.0, y: 63.9, quests: 75, alliance: 50, wz: 1583, delas: "Blackrock Spire" },
+];

@@ -1,5 +1,5 @@
 import { PERKS, TREES, CLASSES, GOALS, CHALLENGES, REWARDS, buildFor, stegFor } from "./data.js?v=dev";
-import { PHASES, PLAN, PLATSER, RUTTER, BOE, golv, GANTT, MILSTOLPAR, RECEPT, START, SLUT, dag, datum, pris, wh, bockId } from "./plan.js?v=dev";
+import { PHASES, PLAN, PLATSER, RUTTER, BOE, golv, GANTT, MILSTOLPAR, RECEPT, START, SLUT, dag, datum, pris, wh, bockId, DUNGEONKARTA } from "./plan.js?v=dev";
 import { initSortable, sortable } from "./sortable.js?v=dev";
 import { GEAR } from "./mage.js?v=dev";
 
@@ -234,6 +234,41 @@ addEventListener("hashchange", visa);
 for (const id of ["handel", "roadmap", "mal", "missa"]) mynt(document.getElementById(id));
 initSortable();
 $("#gear tbody").innerHTML = GEAR.map(([niva, plats, id, namn, krav, int, kalla]) => `<tr><td>${niva}</td><td>${plats}</td><td><a href="${wh("item", id)}" rel="noopener"><strong>${namn}</strong></a></td><td>${krav}</td><td>${int}</td><td>${kalla}</td></tr>`).join("");
+// Dungeonkartan: en markör per ingång. Instanser inom 2 % av varandra (Scarlet Monastery, Blackrock, Dire Maul) delar markör.
+const farg = (lo) => ["#7ee07e", "#d8e26a", "#ffcf6b", "#ff9f5a", "#ff6b6b"][Math.min(4, Math.max(0, Math.floor((lo - 10) / 10)))];
+const dgrupper = [];
+DUNGEONKARTA.forEach((d, i) => {
+  d.i = String(i);
+  const g = dgrupper.find((g) => g.kont === d.kont && Math.hypot(g.x - d.x, (g.y - d.y) / 1.5) < 2);
+  if (g) g.d.push(d); else dgrupper.push({ kont: d.kont, x: d.x, y: d.y, d: [d] });
+});
+const dnamn = (d) => `${d.namn}, nivå ${d.lo} till ${d.hi}`;
+$("#dkartor").innerHTML = [["ek", -3, "Eastern Kingdoms"], ["ka", -6, "Kalimdor"]].map(([k, id, namn]) => `<figure class="karta"><div class="kbild">
+  <img src="${zonbild(id)}" width="772" height="515" alt="Karta över ${namn}" loading="lazy">
+  ${dgrupper.filter((g) => g.kont === k).map((g) => {
+    const lo = Math.min(...g.d.map((d) => d.lo));
+    return `<button type="button" class="dpin${g.d.some((d) => d.ungefar) ? " ungefar" : ""}" data-d="${g.d.map((d) => d.i).join(" ")}" style="left:${g.x}%;top:${g.y}%;--f:${farg(lo)}" title="${g.d.map(dnamn).join("&#10;")}" aria-label="${g.d.map(dnamn).join("; ")}">${lo}</button>`;
+  }).join("")}
+</div><figcaption>${namn}</figcaption></figure>`).join("") + `<p class="dvald" id="dvald" aria-live="polite"></p>`;
+$("#dlista tbody").innerHTML = [...DUNGEONKARTA].sort((a, b) => b.lo - a.lo || b.hi - a.hi).map((d) => `<tr data-d="${d.i}">
+  <td data-sort-value="${d.lo}">${d.lo} till ${d.hi}</td><td><button type="button" class="plats" data-d="${d.i}">${d.namn}</button>${d.delas ? ` <small>${d.delas}</small>` : ""}</td><td>${d.zon}</td>
+  ${d.quests ? `<td>${d.alliance}</td><td>${d.quests}</td>` : `<td data-sort-value="">inte listat</td><td data-sort-value="">inte listat</td>`}</tr>`).join("");
+const dvalj = (id) => {
+  document.querySelectorAll("#dungeons .vald").forEach((e) => e.classList.remove("vald"));
+  const pin = [...document.querySelectorAll(".dpin")].find((p) => p.dataset.d.split(" ").includes(id));
+  pin.classList.add("vald");
+  const ids = pin.dataset.d.split(" ");
+  for (const i of ids) document.querySelector(`#dlista tr[data-d="${i}"]`).classList.add("vald");
+  $("#dvald").innerHTML = ids.map((i) => DUNGEONKARTA[i]).map((d) => `<a href="${wh("zone", d.wz)}" rel="noopener"><strong>${d.namn}</strong></a> ${d.lo} till ${d.hi}, ${d.zon}`).join("<br>");
+  return pin;
+};
+$("#dkartor").addEventListener("click", (e) => { const p = e.target.closest(".dpin"); if (p) dvalj(p.dataset.d.split(" ")[0]); });
+$("#dlista").addEventListener("click", (e) => { const b = e.target.closest("button[data-d]"); if (b) dvalj(b.dataset.d).scrollIntoView({ block: "center", behavior: "smooth" }); });
+$("#dniva").addEventListener("input", (e) => {
+  const n = Number(e.target.value);
+  const passar = (ids) => ids.split(" ").some((i) => DUNGEONKARTA[i].lo <= n && n <= DUNGEONKARTA[i].hi);
+  document.querySelectorAll(".dpin, #dlista tr[data-d]").forEach((el) => el.classList.toggle("dov", n > 0 && !passar(el.dataset.d)));
+});
 document.querySelectorAll("table[data-sort-key]").forEach(sortable);
 // Sist, när allt är renderat: annars hamnar en direktlänk till en rubrik fel när innehållet ovanför växer.
 visa();

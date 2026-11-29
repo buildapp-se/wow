@@ -253,7 +253,7 @@ ol.steg li { padding-left: 4px; }
 
 
 /* Dungeonkartan */
-.dkartor { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
+.dkartor { display: grid; gap: 16px; max-width: 772px; }
 .dkartor .karta { margin: 0; max-width: none; }
 .dpin { position: absolute; display: grid; place-items: center; width: 26px; height: 26px; margin: -13px 0 0 -13px; padding: 0; border: 2px solid #0e2f6e; border-radius: 50%; background: var(--f); color: #0e2f6e; font: 700 .8rem/1 Barlow, sans-serif; cursor: pointer; }
 .dpin.ungefar { border-style: dashed; }

@@ -83,11 +83,11 @@ assert.equal(datum(START), "5 nov");
 assert.ok(MILSTOLPAR.every(([d]) => dag(d) > 0 && dag(d) < dag(SLUT)));
 // Tillverkning: kalkylerna ska stämma mot recepten, och försäljning måste ge vinst.
 const kostnad = (vad) => RECEPT.find((r) => r.vad === vad).kostnad;
-assert.equal(kostnad("Bronze Framework"), 586);
-assert.equal(kostnad("Bronze Tube"), 488);
+assert.equal(kostnad("Bronze Framework"), 570);
+assert.equal(kostnad("Bronze Tube"), 440);
 // Riktpris är AH-medianen avrundad, maxpris hälften nedåt: under 1 g till 10 k, annars till hela silver.
-assert.deepEqual(rikt("Pristine Leather"), { salj: 370, kop: 180 });
-assert.deepEqual(rikt("Death Lotus"), { salj: 72900, kop: 36400 }); // maxpriset avrundas nedåt
+assert.deepEqual(rikt("Pristine Leather"), { salj: 360, kop: 180 });
+assert.deepEqual(rikt("Black Lotus"), { salj: 178900, kop: 89400 }); // maxpriset avrundas nedåt
 // Bockens nyckel: nya priser och antal behåller bocken.
 assert.equal(bockId("p", "Köp 20 <a href=\"x\">Linen</a> för högst 4 g 50 s [plats:bank]"), bockId("p", "Köp 5 <a>Linen</a> för högst 1 g 5 k"));
 assert.equal(bockId("plan", "Sälj Bronze Tube 15 s eller mer"), "plan-salj-bronze-tube-eller-mer");
@@ -107,6 +107,12 @@ assert.equal(pris(-12345), "−1 g 23 s 45 k");
 assert.equal(wh("item", 4371), "https://www.wowhead.com/forever/item=4371");
 
 const html = readFileSync(new URL("./index.html", import.meta.url), "utf8");
+// Affärer står som HTML och Tillverkning ritas ur RECEPT: samma vara ska ha samma kostnad och AH-pris på båda ställena (24 nov sade de 5 s 6 k och 8 s 31 k för Bronze Tube).
+const affarer = html.match(/<table data-sort-key="affarer">[\s\S]*?<\/table>/)[0];
+for (const vad of ["Bronze Tube", "Bronze Framework", "Gyrochronatom"]) {
+  const r = RECEPT.find((x) => x.vad === vad), tr = affarer.split("<tr>").find((x) => x.startsWith(`<td><strong>${vad}</strong>`));
+  assert.ok(tr.includes(`<td data-sort-value="${r.kostnad}">`) && tr.includes(`${pris(r.salj)} på AH`), `${vad}: Affärer och Tillverkning har olika priser`);
+}
 const allText = html + readFileSync(new URL("./plan.js", import.meta.url), "utf8") + readFileSync(new URL("./data.js", import.meta.url), "utf8");
 assert.match(html, /<meta name="robots" content="noindex, nofollow">/);
 // 404-sidan (GitHub Pages visar annars sin engelska) är också olistad och leder tillbaka.

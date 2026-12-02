@@ -4,7 +4,7 @@ status: active
 currentGoal: Handlingsplanen är live på buildapp.se/wow inför släppet 5 november 2026
 nextAction: Efter släppet: byt riktpriserna i site/plan.js mot riktiga AH-priser, se BACKLOG.md
 blockers: []
-reviewedAt: 2026-11-29
+reviewedAt: 2026-12-02
 ---
 
 # Handoff
@@ -235,3 +235,13 @@ Patrik bad om en interaktiv karta över Eastern Kingdoms och Kalimdor med en mar
 Kartan ligger i vyn Dungeons (data `DUNGEONKARTA` i plan.js, rendering i app.js). Ingångar: korpspunkten i Forevers Map.csv från wago.tools (build 1.60.1.71139, produkt `wowf`), omräknad med UiMapAssignment till Wowheads kontinentbilder classicplus -3 (EK) och -6 (Kalimdor). Nya instanser saknar korpspunkt: wikins `{{co}}`, och Hall of Thanes, City of Dalaran, Alcaz Prison och Blackmaw Hold är ungefärliga (streckad ring). Quests: Wowheads zonsidor. Wowhead visar människokontroll efter ett 30-tal snabba anrop: håll nere takten.
 
 Fiske (Patriks fråga 29 nov: mage nivå 40, Fishing 236, 44 g, vill ha mount): tabell i vyn Köp och sälj (#fiske). Wowhead har Forever-fiskedata bara för Azshara, Tanaris, Feralas och Stranglethorn Vale (zonsidans listview `fishing`, `_totalCount`). Värde: lägsta wow.gg-pris minus 5 %, 200 fångster i timmen. Kistor och Big-mouth Clam räknade på Wowheads contains-data (läs g_listviews.contains på sidan, inte rå HTML): gröna till vendorpris, AH-varor till lägsta pris. Mount: 90 g träning, första mounten gratis.
+
+## 2026-12-02: funktionspass (agent, worktree `_wt/wow-1202a`, gren `feat/2026-12-02`): klar
+
+Inga godkända förslag för wow i `elwyn-dash/docs/proposals.json`. Av de öppna backlogpunkterna gick en att göra utan spelet, Wowhead eller Patriks besked: handelspriserna hade tre olika dagar (BACKLOG P2, buggjakt 2). Nu är allt handelsräknat wow.gg EU Alliance PvE 2 december, hämtat 09:52 till 09:55: riktpriserna (`MEDIAN` i `site/plan.js`, förut `AH24`, median), Tillverkning (`RECEPT`, lägsta utköp), Affärer och Engineering-tabellen i `site/index.html` (lägsta utköp), Billibub-raderna i tidslinjen och Arbitrage, takregeln och "Fungerar inte just nu". Dyra föremål (20 nov), fisket och yrkesvägarna (21 och 29 nov) är inte rörda: de är daterade var för sig.
+
+Stora skiften sedan 20 och 24 nov: Silk Headband från bästa affären (+23 s 30 k) till förlust (13 s 70 k på AH mot 50 s), Gray Woolen Robe från förlust till näst bäst, Bronze Tube 5 s 40 k (8 s 31 k den 24 nov), Black Lotus 17 g 89 s i median (8 g 78 s), Fel Crystal 14 g (9 g 79 s). Light Leather hade en lägsta annons på 16 k mot medianen 64 k, så Light Leather Pants och Flying Tiger Goggles går plus bara på den annonsen: noteringarna säger var gränsen går. Light Leather till Medium Leather står kvar under "Fungerar inte just nu" med samma förbehåll.
+
+Bocken på tidslinjeraden "Bronze Tube från Billibub: 15 s eller mer ..." (Nivå 1 till 10) tappas en gång: nyckeln byggs av texten och "nov" blev "dec".
+
+Metod: `%TEMP%\aifabriken-lanes\feat-wow\`. `fetch.mjs` (headless Playwright, `playwright-core` från aifabriken) går till `?q=<namn>&region=eu&faction=alliance` per vara och sparar raderna (`data-item-id`, `data-copper` under `minBuyout` och `median`) i `raw.json`: 86 varor på under fyra minuter, ingen spärr. `gen.mjs skriv` räknar om Affärer (sorterad på vinst, noteringen säger när tecknet bytt sedan 20 nov) och de tre priskolumnerna i Engineering-tabellen ur `raw.json`; vendorpriserna för tråd, färg, salt och flux står i skriptet. `edit.mjs` byter texterna och talen i `plan.js`. `check.mjs <adress>` är webbläsarkontrollen. Nästa prisbyte: kör om `fetch.mjs`, byt datum i `gen.mjs`, och skriv om `edit.mjs`, som bara träffar dagens texter.

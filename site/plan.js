@@ -13,10 +13,10 @@ export function pris(c) {
 // och en rad som läggs till eller tas bort flyttar inte andras bockar. Ny formulering tappar bocken.
 export const bockId = (typ, text) => `${typ}-${text.replace(/<[^>]*>|\[\w+:\w+\]|\d[\d ]*(?:[gsk]\b)?/g, " ").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z]+/g, "-").replace(/^-|-$/g, "").slice(0, 60)}`;
 
-// AH-median i koppar, wow.gg EU Alliance PvE 24 nov kväll. Riktpris är medianen, maxpris hälften (samma regel som Dyra föremål).
-const AH24 = { "Pristine Leather": 369, "Frilled Lichen": 4030, "Rosecap": 895, "Bauxite": 1138, "Pristine Hide": 395, "Stranglevine": 2740, "Pitchblende": 2705, "Pristine Scale": 3900, "Death Lotus": 72899, "Fel Crystal": 97900, "Torbernite": 29898, "Black Lotus": 87778, "Arcane Crystal": 138997, "Elemental Fire": 3949, "Dreamfoil": 1848, "Heart of Fire": 10600, "Bronze Tube": 1243, "Bronze Framework": 850, "Gyrochronatom": 790, "Mithril Casing": 3600, "Frost Oil": 2396, "Free Action Potion": 840 };
+// AH-median i koppar, wow.gg EU Alliance PvE 2 dec förmiddag. Riktpris är medianen, maxpris hälften (samma regel som Dyra föremål).
+const MEDIAN = { "Pristine Leather": 360, "Frilled Lichen": 4199, "Rosecap": 1999, "Bauxite": 1125, "Pristine Hide": 320, "Stranglevine": 1804, "Pitchblende": 3899, "Pristine Scale": 7429, "Death Lotus": 79999, "Fel Crystal": 139998, "Torbernite": 33379, "Black Lotus": 178899, "Arcane Crystal": 140000, "Elemental Fire": 7344, "Dreamfoil": 3820, "Heart of Fire": 8999, "Bronze Tube": 600, "Bronze Framework": 772, "Gyrochronatom": 769, "Mithril Casing": 3771, "Frost Oil": 3639, "Free Action Potion": 927 };
 const avrunda = (c, f = Math.round) => c < g ? f(c / 10) * 10 : f(c / s) * s;
-export const rikt = (vad, salj = avrunda(AH24[vad])) => ({ salj, kop: avrunda(salj / 2, Math.floor) });
+export const rikt = (vad, salj = avrunda(MEDIAN[vad])) => ({ salj, kop: avrunda(salj / 2, Math.floor) });
 const hogst = (...varor) => varor.map((v) => `${v}: högst ${pris(rikt(v).kop)}`).join(", ");
 const priser = (...varor) => varor.map((v) => `${v} ${pris(rikt(v).salj)}`).join(", ");
 
@@ -33,14 +33,14 @@ export const GANTT = [
   { varor: ["Elemental Fire", "Dreamfoil", "Heart of Fire"], kop: ["2026-11-19", "2026-12-01"], salj: ["2026-12-01", "2026-12-16"] },
 ];
 
-// Det du tillverkar. Priser per styck i koppar, wow.gg EU Alliance PvE 24 nov, lägsta utköp. kostnad är det högsta du ska betala i material.
+// Det du tillverkar. Priser per styck i koppar, wow.gg EU Alliance PvE 2 dec, lägsta utköp, samma dag som Affärer i index.html (testet fäller om de skiljer sig). kostnad är det högsta du ska betala i material.
 export const RECEPT = [
-  { vad: "Bronze Tube", id: 4371, krav: "Engineering 105", mat: "2 Bronze Bar, 1 Weak Flux", kostnad: 2 * 194 + 100, salj: 831, vendor: 200, kopare: "Lådor, quest Look to the Stars, 13 recept" },
-  { vad: "Bronze Framework", id: 4382, krav: "Engineering 145", mat: "2 Bronze Bar, 1 Medium Leather, 1 Wool Cloth", kostnad: 2 * 194 + 93 + 105, salj: 815, vendor: 600, kopare: "Journeyman Parts-lådor, 10 recept" },
-  { vad: "Gyrochronatom", id: 4389, krav: "Engineering 170", mat: "1 Iron Bar, 1 Gold Power Core", kostnad: 340 + 379, salj: 790, vendor: 750, kopare: "Quest Gyro... What?, 18 recept" },
-  { vad: "Mithril Casing", id: 10561, krav: "Engineering 215", mat: "3 Mithril Bar", kostnad: 3 * 1149, salj: 3598, vendor: 1000, kopare: "Quest Chasing A-Me 01 från nivå 48, 22 recept" },
-  { vad: "Frost Oil", id: 3829, krav: "Alchemy 200, recept 26 s 31 k hos Bro'kin i Alterac", mat: "4 Khadgar's Whisker, 2 Wintersbite, 1 Leaded Vial ger 2 st", kostnad: (4 * 375 + 2 * 1140 + 42) / 2, salj: 2396, vendor: 150, kopare: "Questen Coolant Heads Prevail från nivå 35, A Broken Trap från 56" },
-  { vad: "Free Action Potion", id: 5634, krav: "Alchemy 150, recept 18 s 94 k hos Soolie Berryfizz i Ironforge", mat: "2 Blackmouth Oil, 1 Stranglekelp, 1 Leaded Vial", kostnad: 2 * 162 + 198 + 42, salj: 599, vendor: 75, kopare: "Raid och PvP, Craftsman's Writ" },
+  { vad: "Bronze Tube", id: 4371, krav: "Engineering 105", mat: "2 Bronze Bar, 1 Weak Flux", kostnad: 2 * 170 + 100, salj: 540, vendor: 200, kopare: "Lådor, quest Look to the Stars, 13 recept" },
+  { vad: "Bronze Framework", id: 4382, krav: "Engineering 145", mat: "2 Bronze Bar, 1 Medium Leather, 1 Wool Cloth", kostnad: 2 * 170 + 100 + 130, salj: 750, vendor: 600, kopare: "Journeyman Parts-lådor, 10 recept" },
+  { vad: "Gyrochronatom", id: 4389, krav: "Engineering 170", mat: "1 Iron Bar, 1 Gold Power Core", kostnad: 358 + 360, salj: 769, vendor: 750, kopare: "Quest Gyro... What?, 18 recept" },
+  { vad: "Mithril Casing", id: 10561, krav: "Engineering 215", mat: "3 Mithril Bar", kostnad: 3 * 1209, salj: 3765, vendor: 1000, kopare: "Quest Chasing A-Me 01 från nivå 48, 22 recept" },
+  { vad: "Frost Oil", id: 3829, krav: "Alchemy 200, recept 26 s 31 k hos Bro'kin i Alterac", mat: "4 Khadgar's Whisker, 2 Wintersbite, 1 Leaded Vial ger 2 st", kostnad: (4 * 750 + 2 * 1579 + 42) / 2, salj: 3500, vendor: 150, kopare: "Questen Coolant Heads Prevail från nivå 35, A Broken Trap från 56" },
+  { vad: "Free Action Potion", id: 5634, krav: "Alchemy 150, recept 18 s 94 k hos Soolie Berryfizz i Ironforge", mat: "2 Blackmouth Oil, 1 Stranglekelp, 1 Leaded Vial", kostnad: 2 * 289 + 232 + 42, salj: 910, vendor: 75, kopare: "Raid och PvP, Craftsman's Writ" },
 ];
 
 // Klassträning i budget: Wowheads Forever-data för Mage, Alliance, 2026-11-05. Summan där är 249 g, Blizzard säger 206 till 207 g, så budgeten är tilltagen.
@@ -333,7 +333,7 @@ export const PHASES = [
     nar: "Nivå 1 till 10", titel: "Bygg grunden", tim: "Första kvällen",
     gor: [`Väskan: Grund and Gozwin hos ${hos("grund")}, senast nivå 7`, "Cooking, First Aid och Mining i första staden", "Sätt Hearthstone vid första värdshuset", `The Great Outdoors hos ${hos("eric")} från nivå 4`, `Ställ bank-alten vid ${hos("ahSw")} och logga ut där. När den levlas: Book Return hos ${hos("dughan")} före nivå 7, gratis väska`, "Posta all Linen till bank-alten, och några silver så att den kan köpa"],
     kop: [`Bronze Tube hos ${hos("billibub")}: högst 8 s 42 k, 2 st per besök, om AH är över 15 s`, "Waylaid Crate: högst 3 s, 40 st"],
-    salj: ["Bronze Tube från Billibub: 15 s eller mer. 20 nov låg AH på 5 s: köp inte då", "Copper Ore du inte behöver: över 10 k, annars behåll"],
+    salj: ["Bronze Tube från Billibub: 15 s eller mer. 2 dec låg AH på 5 s 40 k: köp inte då", "Copper Ore du inte behöver: över 10 k, annars behåll"],
     inte: ["Sälj inte Linen: bank-alten gör Brown Linen Robe och disenchantar", "Köp inte levlingsprylar på AH", "Sälj inte handelsvaror till vendor: posta till alten"],
   },
   {

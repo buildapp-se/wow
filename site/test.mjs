@@ -92,6 +92,15 @@ assert.deepEqual(rikt("Black Lotus"), { salj: 178900, kop: 89400 }); // maxprise
 assert.equal(bockId("p", "Köp 20 <a href=\"x\">Linen</a> för högst 4 g 50 s [plats:bank]"), bockId("p", "Köp 5 <a>Linen</a> för högst 1 g 5 k"));
 assert.equal(bockId("plan", "Sälj Bronze Tube 15 s eller mer"), "plan-salj-bronze-tube-eller-mer");
 for (const t of [...PHASES.flatMap((f) => f.gor), ...PLAN.flatMap((f) => f.gor)]) assert.ok(bockId("p", t).length > 8, `tom bocknyckel: ${t}`);
+// Nyckelns form är låst: ändras den tappar alla sparade bockar. Taggar delar ord, inga streck i kanterna, högst 60 tecken.
+assert.equal(bockId("p", "20 Linen<br>Wool!"), "p-linen-wool");
+assert.equal(bockId("p", "ab ".repeat(40)).length, 62);
+// Tidslinjen och saljText läser riktpriserna ur samma tabell som Köp och sälj, vara för vara.
+const max = (v) => `${v}: högst ${pris(rikt(v).kop)}`, runt = (v) => `${v} ${pris(rikt(v).salj)}`;
+assert.ok(PHASES.some((f) => f.kop?.includes(`${max("Pristine Leather")}, ${max("Frilled Lichen")}, 5 st var`)), "tidslinjens maxpris följer inte riktpriset");
+assert.ok(PLAN.some((f) => f.rader.some((r) => r.saljText === `${runt("Rosecap")}, ${runt("Bauxite")}, ${runt("Pristine Hide")}`)), "saljText följer inte riktpriset");
+// Det du tillverkar själv: kostnaden i tabellen per nivå är receptets egen, inte en annan varas.
+for (const r of RECEPT) assert.equal(PLAN.flatMap((f) => f.rader).find((x) => x.typ === "Sälj" && x.id === r.id).kop, r.kostnad, `${r.vad}: kostnad i PLAN`);
 for (const r of RECEPT) assert.ok(r.salj > r.kostnad && r.salj > r.vendor, r.vad);
 // 1 Gold Bar plus 3 Iron Bar för högst 18 s ger 3 Gyrochronatom för 22 s 50 k hos vendor.
 assert.ok(3 * RECEPT.find((r) => r.vad === "Gyrochronatom").vendor > 1800);

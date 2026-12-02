@@ -245,3 +245,11 @@ Stora skiften sedan 20 och 24 nov: Silk Headband från bästa affären (+23 s 30
 Bocken på tidslinjeraden "Bronze Tube från Billibub: 15 s eller mer ..." (Nivå 1 till 10) tappas en gång: nyckeln byggs av texten och "nov" blev "dec".
 
 Metod: `%TEMP%\aifabriken-lanes\feat-wow\`. `fetch.mjs` (headless Playwright, `playwright-core` från aifabriken) går till `?q=<namn>&region=eu&faction=alliance` per vara och sparar raderna (`data-item-id`, `data-copper` under `minBuyout` och `median`) i `raw.json`: 86 varor på under fyra minuter, ingen spärr. `gen.mjs skriv` räknar om Affärer (sorterad på vinst, noteringen säger när tecknet bytt sedan 20 nov) och de tre priskolumnerna i Engineering-tabellen ur `raw.json`; vendorpriserna för tråd, färg, salt och flux står i skriptet. `edit.mjs` byter texterna och talen i `plan.js`. `check.mjs <adress>` är webbläsarkontrollen. Nästa prisbyte: kör om `fetch.mjs`, byt datum i `gen.mjs`, och skriv om `edit.mjs`, som bara träffar dagens texter.
+
+## 2026-12-02: beräkningspass (agent, worktree `_wt/wow-1202b`, gren `compute/2026-12-02`): klar
+
+CONTEXT har ingen `## Compute`-sektion, så passet blev mutationstest. Repot saknar också `AGENTS.md`.
+
+Stryker på logikraderna i `site/plan.js` (1 till 26, 105, 185, 317) och `site/data.js` (99 till 134): plan.js 87,18 % med 15 överlevande, eftersom `bockId`, `rikt`, `hogst`, `priser` och `mat` kommit till sedan mätningen 24 nov. Nya tester i `site/test.mjs`: bocknyckelns form (taggar delar ord, inga streck i kanterna, högst 60 tecken), att tidslinjens maxpriser och `saljText` byggs av riktpriserna vara för vara, och att kostnaden på varje tillverkad Sälj-rad i `PLAN` är receptets egen i `RECEPT`. Efter: plan.js 98,29 %, hela konfigurationen 99,02 % på 306 mutanter. De tre överlevande är likvärdiga (se Mutation-raden i CONTEXT). Ingen bugg: alla sex tillverkade rader hade rätt kostnad. `stryker.config.json` mäter nu också rad 105 (`mat`) och 185 (`dyr`). `site/app.js` är inte mätt: den rör DOM:en på modulnivå och går inte att importera i `node` utan att koden delas upp.
+
+Bara tester, konfiguration och dokument ändrade, så ingen ny version av sidan behövdes för innehållets skull (pushen publicerar ändå via Actions).

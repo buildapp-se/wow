@@ -96,7 +96,7 @@ export const RUTTER = [
   { id: "tin", namn: "Tin", not: "Loch Modan. Från Mining 65.", zon: 38, zonNamn: "Loch Modan", noder: "23 31,25 47,27 59,29 72,27 86,30 87,34 92,35 94,33 87,36 85,57 69,63 71,70 77,73 74,79 74,80 74,78 71,78 68,75 65,73 69,71 66,69 63,72 50,69 47,72 44,79 47,80 40,67 31,72 28,74 26,78 27,74 20,79 16,77 14,75 16,68 19,65 19,62 16,60 14,35 15" },
   { id: "arathi", namn: "Iron och Gold", not: "Arathi Highlands. Samma noder kan ge båda. Iron från Mining 125, Gold från 155.", zon: 45, zonNamn: "Arathi Highlands", noder: "16 68,22 74,19 84,22 85,19 93,23 90,27 88,41 76,51 78,50 81,54 81,54 78,56 73,60 74,65 66,67 67,63 74,65 75,68 76,66 81,70 83,70 78,70 74,71 71,73 67,74 64,73 59,70 58,71 53,71 50,74 48,78 44,80 43,79 36,82 36,83 33,86 31,86 30,84 29,77 29,77 33,71 31,69 28,66 26,64 35,62 32,53 33,48 36,43 32,42 31,41 28,36 25,38 23,34 21,31 18,27 19,32 23,38 35,31 33,26 30,19 33,25 37,30 44,32 46,34 42,39 43,50 48,54 49,62 44,55 65,47 71,38 63,35 62,34 67,32 70" },
   { id: "mithril", namn: "Mithril", not: "The Hinterlands. Från Mining 175.", zon: 47, zonNamn: "The Hinterlands", noder: "23 60,26 63,31 61,34 64,33 66,30 68,27 69,30 71,31 75,36 75,37 67,41 66,41 59,50 48,54 54,51 61,52 65,50 65,46 69,47 71,51 69,57 73,61 83,65 83,68 77,74 87,83 81,80 74,75 75,80 63,83 50,81 42,79 48,72 52,65 52,68 55,75 57,77 60,74 66,73 67,69 72,66 69,62 72,63 64,67 62,61 58,58 49,56 45,57 41,59 42,60 44,63 44,64 37,68 38,69 34,70 27,68 20,70 12,67 14,64 17,64 22,58 20,59 23,59 28,61 34,57 36,47 33,46 38,49 42,42 42,40 44,33 41,31 42,30 55" },
-  { id: "thorium", namn: "Thorium", not: "Un'Goro Crater, flest noder av alla zoner. 225 st till Engineering 300.", zon: 490, zonNamn: "Un'Goro Crater", noder: "38 35,45 35,52 32,55 35,45 65,49 66,51 76,49 87,51 90,55 93,54 87,62 85,65 80,55 65,59 65,63 66,74 70,76 62,81 61,77 49,75 40,79 39,76 33,63 33,70 19,66 18,64 16,66 14,57 12,50 13,39 15" },
+  { id: "thorium", namn: "Thorium", not: "Un'Goro Crater, flest noder av alla zoner. 93 Thorium Bar till Engineering 300.", zon: 490, zonNamn: "Un'Goro Crater", noder: "38 35,45 35,52 32,55 35,45 65,49 66,51 76,49 87,51 90,55 93,54 87,62 85,65 80,55 65,59 65,63 66,74 70,76 62,81 61,77 49,75 40,79 39,76 33,63 33,70 19,66 18,64 16,66 14,57 12,50 13,39 15" },
 ];
 
 // Huvudtabellen. Priser i koppar. kop är maxpris, salj riktpris.
@@ -156,8 +156,8 @@ export const PLAN = [
     { typ: "Sälj", vad: "Mithril Casing, Engineering 215: 3 Mithril Bar", id: 10561, antal: 5, kop: mat("Mithril Casing"), salj: rikt("Mithril Casing").salj, plats: "ahSw", nar: "Bara med egna Mithril Bar: köpta kostar mer än AH ger" },
   ] },
   { fas: "Nivå 50 till 60", tid: "19 till 25 nov", budget: "Högst 30 % av kassan, börja uppifrån. Klassträning runt 140 g, varav 41 g på nivå 60", gor: ["Starta Dragonkin Menace hos [plats:helendis]"], rader: [
-    { typ: "Samla", vad: "Thorium Ore till Engineering 300", antal: 225, saljText: "Eget bruk", rutt: "thorium" },
-    { typ: "Samla", vad: "Runecloth till Engineering 300", id: 14047, antal: 35, saljText: "Eget bruk", var: "På vägen, annars AH" },
+    { typ: "Samla", vad: "Thorium Ore till Engineering 300", antal: 93, saljText: "Eget bruk", rutt: "thorium" },
+    { typ: "Samla", vad: "Runecloth till Engineering 300", id: 14047, antal: 21, saljText: "Eget bruk", var: "På vägen, annars AH" },
     ...[["Stranglevine", 249274], ["Pitchblende", 249426], ["Pristine Scale", 249429], ["Death Lotus", 248822], ["Fel Crystal", 248819], ["Torbernite", 248820]].map(([vad, id]) => (
       { typ: "Spara", vad, id, antal: 3, ...rikt(vad), tak: 50 * g, plats: "ahSw", nar: "Från 26 nov" })),
     ...[["Black Lotus", 13468], ["Arcane Crystal", 12363]].map(([vad, id]) => (

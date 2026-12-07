@@ -4,7 +4,7 @@ status: active
 currentGoal: Handlingsplanen är live på buildapp.se/wow inför släppet 5 november 2026
 nextAction: Efter släppet: byt riktpriserna i site/plan.js mot riktiga AH-priser, se BACKLOG.md
 blockers: []
-reviewedAt: 2026-12-02
+reviewedAt: 2026-12-07
 ---
 
 # Handoff
@@ -253,3 +253,7 @@ CONTEXT har ingen `## Compute`-sektion, så passet blev mutationstest. Repot sak
 Stryker på logikraderna i `site/plan.js` (1 till 26, 105, 185, 317) och `site/data.js` (99 till 134): plan.js 87,18 % med 15 överlevande, eftersom `bockId`, `rikt`, `hogst`, `priser` och `mat` kommit till sedan mätningen 24 nov. Nya tester i `site/test.mjs`: bocknyckelns form (taggar delar ord, inga streck i kanterna, högst 60 tecken), att tidslinjens maxpriser och `saljText` byggs av riktpriserna vara för vara, och att kostnaden på varje tillverkad Sälj-rad i `PLAN` är receptets egen i `RECEPT`. Efter: plan.js 98,29 %, hela konfigurationen 99,02 % på 306 mutanter. De tre överlevande är likvärdiga (se Mutation-raden i CONTEXT). Ingen bugg: alla sex tillverkade rader hade rätt kostnad. `stryker.config.json` mäter nu också rad 105 (`mat`) och 185 (`dyr`). `site/app.js` är inte mätt: den rör DOM:en på modulnivå och går inte att importera i `node` utan att koden delas upp.
 
 Bara tester, konfiguration och dokument ändrade, så ingen ny version av sidan behövdes för innehållets skull (pushen publicerar ändå via Actions).
+
+## 2026-12-07: Engineering 215 till 300 (Claude, main): klar
+
+Ny tabell "Main: Engineering 215 till 300" och avsnittet "Gnomish eller Goblin" i Mål; 1 till 225-tabellen slutar nu på 215 (Mithril Casing-raden ersatt). Färger, källor och träningskostnad ur Wowheads Forever-listvy `spells/professions/engineering` (`colors`, `source`, `trainingcost`, läst i Chrome), utbyten och vendorpriser ur wago.tools `ItemSparse`/`SpellEffect` build 1.60.1.71139, AH lägsta utköp wow.gg EU Alliance 7 dec (sökrutan i sidan, ett namn i taget). Vägen: girigt val per skillpoäng på materialkostnad, chansen (grå minus skill)/(grå minus gul). Räknat på AH-netto spårar valet ur (spammar lönsamma recept utan hänsyn till hur mycket AH tar emot), därför materialkostnad. Färgerna för recepten i 1 till 215-tabellen stämmer med Forever. Gnomish/Goblin-valet för Mage är min bedömning (Goblin), guiderna säger ingen är tydligt bättre. Thorium-antalet i `plan.js` sänkt till 93 bar och Runecloth till 21.

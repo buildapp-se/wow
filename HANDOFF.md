@@ -4,7 +4,7 @@ status: active
 currentGoal: Handlingsplanen är live på buildapp.se/wow inför släppet 5 november 2026
 nextAction: Efter släppet: byt riktpriserna i site/plan.js mot riktiga AH-priser, se BACKLOG.md
 blockers: []
-reviewedAt: 2026-12-07
+reviewedAt: 2026-12-08
 ---
 
 # Handoff
@@ -257,3 +257,11 @@ Bara tester, konfiguration och dokument ändrade, så ingen ny version av sidan 
 ## 2026-12-07: Engineering 215 till 300 (Claude, main): klar
 
 Ny tabell "Main: Engineering 215 till 300" och avsnittet "Gnomish eller Goblin" i Mål; 1 till 225-tabellen slutar nu på 215 (Mithril Casing-raden ersatt). Färger, källor och träningskostnad ur Wowheads Forever-listvy `spells/professions/engineering` (`colors`, `source`, `trainingcost`, läst i Chrome), utbyten och vendorpriser ur wago.tools `ItemSparse`/`SpellEffect` build 1.60.1.71139, AH lägsta utköp wow.gg EU Alliance 7 dec (sökrutan i sidan, ett namn i taget). Vägen: girigt val per skillpoäng på materialkostnad, chansen (grå minus skill)/(grå minus gul). Räknat på AH-netto spårar valet ur (spammar lönsamma recept utan hänsyn till hur mycket AH tar emot), därför materialkostnad. Färgerna för recepten i 1 till 215-tabellen stämmer med Forever. Gnomish/Goblin-valet för Mage är min bedömning (Goblin), guiderna säger ingen är tydligt bättre. Thorium-antalet i `plan.js` sänkt till 93 bar och Runecloth till 21.
+
+## 2026-12-08: nattpass (agent, worktree `_wt/wow-1208n`, gren `natt/2026-12-08`): klar
+
+Inga håll för wow i `aifabriken/config/repo-holds.json`. Alla öppna backlogpunkter kräver spelet, Wowhead eller Patriks besked, utom P3 om att dela upp `app.js` för mutationstest (ingen användarnytta), så passet blev buggjakt med headless Playwright i 390 och 1440 px: alla vyer, tillbaka och framåt, dungeonfiltret, kartrutan, Legacy-räknaren, sortering. Inga konsolfel, ingen sidscroll, inga tankstreck. Siffrorna i Engineering 215 till 300 (netto, inköpslistan) och Alchemy-ändringen 7 dec (inköpslistan) räknade om: stämmer.
+
+Byggt: undermenyn döljs under 920 px, så på mobil gick det inte att hoppa till ett avsnitt (Köp och sälj 38 900 px hög med 13 avsnitt). Nu står samma länkar som en innehållslista (`.hopp`, `role="navigation"`) överst i varje vy på smal skärm; `visa()` i `site/app.js` bygger den, `site/stil.css` döljer den över 920 px och vid utskrift. Kontroll `%TEMP%\aifabriken-lanes\natt-wow\hopp.mjs` (röd före, grön efter), axe-core 0 fel i alla 16 (`axe.mjs`), `node site/test.mjs` ok.
+
+Rättelse till avsnittet 2026-12-07: Patrik valde Gnomish samma kväll (a0360cb), sidan säger "Ditt val: Gnomish"; "min bedömning (Goblin)" ovan gäller inte längre.

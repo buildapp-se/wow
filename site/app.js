@@ -224,6 +224,15 @@ function visa() {
   const under = Object.assign(document.createElement("div"), { className: "under" });
   under.append(...rubriker(sektion).map((h) => Object.assign(document.createElement("a"), { href: `#${h.id}`, textContent: h.textContent })));
   if (under.childElementCount) aktiv?.after(under);
+  // Under 920 px döljs undermenyn, så samma länkar står överst i vyn: Köp och sälj är annars 39 000 px att scrolla förbi.
+  document.querySelector(".hopp")?.remove();
+  if (under.childElementCount) {
+    const hopp = Object.assign(document.createElement("div"), { className: "hopp" });
+    hopp.setAttribute("role", "navigation");
+    hopp.setAttribute("aria-label", "På den här sidan");
+    hopp.append(...[...under.children].map((a) => a.cloneNode(true)));
+    sektion.querySelector(":scope > .vyrubrik, :scope > header").after(hopp);
+  }
   // På mobil scrollar menyn i sidled: håll den aktiva länken synlig, annars syns inte var man är.
   if (aktiv && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = aktiv.offsetLeft - (nav.clientWidth - aktiv.offsetWidth) / 2;
   if (mal && mal !== sektion) mal.scrollIntoView();

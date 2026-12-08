@@ -58,13 +58,16 @@ $("#tidslinje").innerHTML = PHASES.map((f, i) => `<li>
 const pct = (d) => (dag(d) / dag(SLUT)) * 100;
 const linjer = MILSTOLPAR.map(([d]) => `<i class="g-linje" style="left:${pct(d)}%"></i>`).join("");
 const stapel = (typ, text, [a, b]) => `<span class="stapel ${typ}" style="left:${pct(a)}%;width:${pct(b) - pct(a)}%">${text}</span>`;
+// I dag (svensk tid) som heldragen linje medan schemat pågår: annars syns inte var man är i det.
+const idag = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Stockholm" });
+const nu = (etikett = "") => dag(idag) >= 0 && dag(idag) <= dag(SLUT) ? `<i class="g-idag" style="left:${pct(idag)}%">${etikett}</i>` : "";
 const veckor = Array.from({ length: 7 }, (_, i) => new Date(Date.parse(START) + i * 7 * 864e5).toISOString().slice(0, 10));
 $("#gantt").innerHTML = `<li class="g-rad g-axel" aria-hidden="true"><div></div><div class="g-spar">
     ${veckor.map((d) => `<span class="g-tick" style="left:${pct(d)}%">${datum(d)}</span>`).join("")}
-    ${MILSTOLPAR.map(([d, t]) => `<b class="g-mil" style="left:${pct(d)}%">${t}</b>`).join("")}</div></li>`
+    ${MILSTOLPAR.map(([d, t]) => `<b class="g-mil" style="left:${pct(d)}%">${t}</b>`).join("")}${nu("<b>Idag</b>")}</div></li>`
   + GANTT.map((r) => `<li class="g-rad"><div><strong>${r.varor.join(", ")}</strong>
     <small>Köp ${datum(r.kop[0])} till ${datum(r.kop[1])}. Sälj ${r.salj[1] === SLUT ? `från ${datum(r.salj[0])}` : `${datum(r.salj[0])} till ${datum(r.salj[1])}`}.</small></div>
-    <div class="g-spar" aria-hidden="true">${linjer}${stapel("kop", "Köp", r.kop)}${stapel("salj", "Sälj", r.salj)}</div></li>`).join("");
+    <div class="g-spar" aria-hidden="true">${linjer}${stapel("kop", "Köp", r.kop)}${stapel("salj", "Sälj", r.salj)}${nu()}</div></li>`).join("");
 
 // Tillverkning
 $("#recept tbody").innerHTML = RECEPT.map((r) => `<tr>

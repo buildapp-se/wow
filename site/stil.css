@@ -228,7 +228,7 @@ ol.steg li { padding-left: 4px; }
   nav { display: flex; overflow-x: auto; scrollbar-width: none; gap: 18px; background: var(--papper-2); margin: 0 -16px; padding: 0 16px; z-index: 3; }
   nav a { border: 0; flex: none; min-width: 44px; justify-content: center; }
   .räknare { top: 44px; }
-  html { scroll-padding-top: 60px; }
+  html { scroll-padding-top: 44px; }
   thead th { position: static; }
   section { padding-top: 48px; }
 }

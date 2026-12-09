@@ -265,17 +265,28 @@ $("#dkartor").innerHTML = [["ek", -3, "Eastern Kingdoms"], ["ka", -6, "Kalimdor"
 $("#dlista tbody").innerHTML = [...DUNGEONKARTA].sort((a, b) => b.lo - a.lo || b.hi - a.hi).map((d) => `<tr data-d="${d.i}">
   <td data-sort-value="${d.lo}">${d.lo} till ${d.hi}</td><td><button type="button" class="plats" data-d="${d.i}">${d.namn}</button>${d.delas ? ` <small>${d.delas}</small>` : ""}</td><td>${d.zon}</td>
   ${d.quests ? `<td>${d.alliance}</td><td>${d.quests}</td>` : `<td data-sort-value="">inte listat</td><td data-sort-value="">inte listat</td>`}</tr>`).join("");
-const dvalj = (id) => {
+const dvalj = (pins) => {
   document.querySelectorAll("#dungeons .vald").forEach((e) => e.classList.remove("vald"));
-  const pin = [...document.querySelectorAll(".dpin")].find((p) => p.dataset.d.split(" ").includes(id));
-  pin.classList.add("vald");
-  const ids = pin.dataset.d.split(" ");
+  const ids = pins.flatMap((p) => { p.classList.add("vald"); return p.dataset.d.split(" "); });
   for (const i of ids) document.querySelector(`#dlista tr[data-d="${i}"]`).classList.add("vald");
   $("#dvald").innerHTML = ids.map((i) => DUNGEONKARTA[i]).map((d) => `<a href="${wh("zone", d.wz)}" rel="noopener"><strong>${d.namn}</strong></a> ${d.lo} till ${d.hi}, ${d.zon}`).join("<br>");
-  return pin;
 };
-$("#dkartor").addEventListener("click", (e) => { const p = e.target.closest(".dpin"); if (p) dvalj(p.dataset.d.split(" ")[0]); });
-$("#dlista").addEventListener("click", (e) => { const b = e.target.closest("button[data-d]"); if (b) dvalj(b.dataset.d).scrollIntoView({ block: "center", behavior: "smooth" }); });
+// På smal skärm täcker markörer varandra (Razorfen Kraul och Downs 8 px isär i 390 px) och den undre går inte att trycka på.
+// Ett tryck visar därför alla markörer som överlappar den man träffade.
+const mitt = (e) => { const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; };
+$("#dkartor").addEventListener("click", (e) => {
+  const p = e.target.closest(".dpin");
+  if (!p) return;
+  const [x, y] = mitt(p);
+  dvalj([...document.querySelectorAll(".dpin")].filter((q) => { const [qx, qy] = mitt(q); return q === p || Math.hypot(qx - x, qy - y) < p.offsetWidth; }));
+});
+$("#dlista").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-d]");
+  if (!b) return;
+  const pin = [...document.querySelectorAll(".dpin")].find((p) => p.dataset.d.split(" ").includes(b.dataset.d));
+  dvalj([pin]);
+  pin.scrollIntoView({ block: "center", behavior: "smooth" });
+});
 $("#dniva").addEventListener("input", (e) => {
   const n = Number(e.target.value);
   const passar = (ids) => ids.split(" ").some((i) => DUNGEONKARTA[i].lo <= n && n <= DUNGEONKARTA[i].hi);

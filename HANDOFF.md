@@ -4,7 +4,7 @@ status: active
 currentGoal: Handlingsplanen är live på buildapp.se/wow inför släppet 5 november 2026
 nextAction: Efter släppet: byt riktpriserna i site/plan.js mot riktiga AH-priser, se BACKLOG.md
 blockers: []
-reviewedAt: 2026-12-08
+reviewedAt: 2026-12-09
 ---
 
 # Handoff
@@ -273,3 +273,7 @@ Inga håll för wow i `aifabriken/config/repo-holds.json`. Backlogen hade fortfa
 ## 2026-12-08: nattpass 6 (agent, worktree `_wt/wow-1208r`, gren `natt6/2026-12-08`): klar
 
 Inga håll för wow i `aifabriken/config/repo-holds.json`. Backlogen har fortfarande inga punkter en agent kan göra ensam (samma läge som nattpass 1 och 3). Fynd med headless Playwright: rubriklänkar landade 92 px under fönsterkanten på desktop och 32 px under menyraden på mobil, eftersom `scroll-padding-top` och rubrikernas `scroll-margin-top` lades ihop. Nu bara `scroll-margin-top: 16px` över 920 px och `scroll-padding-top: 44px` (menyradens höjd) under, i `site/stil.css`. Kontroll `%TEMP%\aifabriken-lanes\natt6-wow\cover.mjs <adress>`: 16 px för alla rubriklänkar i 320, 390, 800, 921 och 1440 px, inget klistrat element (menyn, Legacy-räknaren) täcker rubriken. Prövat utan fynd: interna `#`-länkar mot id:n, dubbla id:n, länkar utan text, decimalpunkt och tusentalskomma i sidtexten, Legacy-summan 65 mot `CHALLENGES`.
+
+## 2026-12-09: nattpass 8 (agent, worktree `_wt/wow-1209b`, gren `natt8/2026-12-09`): klar
+
+Inga håll för wow i `aifabriken/config/repo-holds.json`. Backlogen har fortfarande inga punkter en agent kan göra ensam, så passet letade med headless Playwright i Chromium och WebKit, 360, 390 och 1440 px (`%TEMP%\aifabriken-lanes\natt8-wow\`). Rättat: fiskeavsnittet sade att nästa Fishing Extravaganza är 6 december (passerat, meningen borttagen), och på dungeonkartan gick tre till fem täckta markörer inte att trycka på i 360 och 390 px; nu visar ett tryck alla markörer som överlappar den träffade (`reach.mjs`, röd live, grön efter). Prövat utan fel: ingen sidscroll eller utstickande element i någon vy i de sex kombinationerna, inga konsolfel, innehållslistan, Idag-linjen, dungeonlistan och nivåfiltret i WebKit (`hunt.mjs`, `wk.mjs`). Sett, inte rättat: stapeln "Köp" för Waylaid Crate i schemat är för kort för ordet i 360 och 390 px och klipps; datumen står som text i raden.

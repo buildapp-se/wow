@@ -266,6 +266,8 @@ ol.steg li { padding-left: 4px; }
 .dpin.ungefar { border-style: dashed; }
 .dpin.vald { z-index: 2; outline: 3px solid #fff; transform: scale(1.35); }
 .dpin:focus-visible { outline: 3px solid var(--mässing); }
+/* Fokuserad markör överst: annars täcker grannen den och fokusringen (dungeonkartan i 390 px, nål 1 och 3 vid AH Stormwind). */
+.dpin:focus-visible, .pin:focus-visible { z-index: 3; }
 .dov { opacity: .25; }
 #dlista tr.vald td { background: rgba(255, 207, 107, .18); }
 .dniva input { width: 5em; min-height: 44px; font: inherit; }

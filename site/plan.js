@@ -124,7 +124,7 @@ export const PLAN = [
   { fas: "Nivå 1 till 20", tid: "Också låga alts. 5 till 8 nov", budget: "Högst 20 % av kassan. Klassträning runt 2 g", gor: ["Engineering hos [plats:bronk]. Mining till 65 och smält Bronze (1 Copper Bar plus 1 Tin Bar ger 2)"], rader: [
     { typ: "Köp", vad: "Bronze Bar, bara om du inte bryter själv", antal: 50, kop: 8 * s, saljText: "Eget bruk", plats: "ahSw" },
     { typ: "Samla", vad: "Tin Ore", antal: "Allt", saljText: "Eget bruk", rutt: "tin" },
-    { typ: "Samla", vad: "Linen Cloth till bank-alten", antal: 65, saljText: "Eget bruk", var: "Humanoider på vägen" },
+    { typ: "Samla", vad: "Linen Cloth till bank-alten", antal: 532, saljText: "Eget bruk", var: "Humanoider på vägen" },
     { typ: "Samla", vad: "Light Leather, din sambo flår", antal: "Allt", saljText: "Över 2 gånger vendor", var: "Dun Morogh, Loch Modan, Darkshore" },
     { typ: "Spara", vad: "Pristine Leather", id: 249427, antal: 5, ...rikt("Pristine Leather"), tak: 5 * g, plats: "ahSw", nar: "Från 19 nov" },
     { typ: "Spara", vad: "Frilled Lichen", id: 249399, antal: 5, ...rikt("Frilled Lichen"), tak: 5 * g, plats: "ahSw", nar: "Från 19 nov" },
@@ -133,14 +133,14 @@ export const PLAN = [
   ] },
   { fas: "Nivå 20 till 30", tid: "8 till 9 nov", budget: "Köp inget nytt att spara: mount först. Klassträning runt 11 g", gor: ["Expert Engineering hos [plats:springspindle]. Smält Iron på Mining 125 och Gold på 155"], rader: [
     { typ: "Köp", vad: "Gold Bar till Gold Power Core, 1 ger 3", antal: "Efter behov", kop: 9 * s, saljText: "Eget bruk", plats: "ahSw" },
-    { typ: "Samla", vad: "Wool Cloth till bank-alten", antal: 459, saljText: "Eget bruk", var: "Humanoider på vägen" },
+    { typ: "Samla", vad: "Wool Cloth till bank-alten", antal: 63, saljText: "Eget bruk", var: "Humanoider på vägen" },
     { typ: "Samla", vad: "Medium Leather, din sambo flår", antal: "Allt", kopText: "Beta 2 s 69 k", saljText: "Eget bruk eller AH", var: "Wetlands, Ashenvale" },
-    { typ: "Sälj", vad: "Bronze Framework, bara för att levla yrket", id: 4382, antal: 15, kop: mat("Bronze Framework"), salj: rikt("Bronze Framework").salj, plats: "ahSw", nar: "Direkt, i 4-stackar" },
+    { typ: "Sälj", vad: "Bronze Framework, bara för att levla yrket", id: 4382, antal: 18, kop: mat("Bronze Framework"), salj: rikt("Bronze Framework").salj, plats: "ahSw", nar: "Direkt, i 4-stackar" },
     { typ: "Sälj", vad: "Malm och bars du inte använder", antal: "Överskott", saljText: "Över 2 gånger vendor", plats: "ahSw", nar: "Löpande" },
   ] },
   { fas: "Nivå 30 till 40", tid: "9 till 13 nov", budget: "Ha 120 g på nivå 40: 100 g Apprentice Riding med första mounten (90 g vid Honored), 18 g klassträning. Träning 30 till 38 kostar runt 30 g på vägen. Köp inget att spara. Varorna här ger högst runt 25 g, resten måste bli questguld och BoE (ej uppmätt)", gor: ["Artisan Engineering hos [plats:buzzek] från nivå 35. Kontrollera [plats:graphed] på nivå 36+. Riding på 40"], rader: [
     { typ: "Samla", vad: "Iron Ore och Gold Ore", antal: "Allt", saljText: "Eget bruk", rutt: "arathi" },
-    { typ: "Samla", vad: "Silk Cloth till bank-alten", antal: 216, saljText: "Eget bruk", var: "Humanoider på vägen" },
+    { typ: "Samla", vad: "Silk Cloth till bank-alten", antal: "1 048", saljText: "Eget bruk", var: "Humanoider på vägen" },
     { typ: "Samla", vad: "Heavy Leather, din sambo flår", antal: "Allt", saljText: "Över 2 gånger vendor", var: "Stranglethorn, Dustwallow" },
     { typ: "Sälj", vad: "Gyrochronatom, Engineering 170: 1 Iron Bar plus 1 Gold Power Core", id: 4389, antal: "5 åt gången", kop: mat("Gyrochronatom"), salj: rikt("Gyrochronatom").salj, plats: "ahSw", nar: "Från nivå 35 på servern" },
     { typ: "Sälj", vad: "Vän-alten, Alchemy 150: Free Action Potion. Recept hos Soolie", id: 5634, antal: "5 åt gången", kop: mat("Free Action Potion"), salj: rikt("Free Action Potion").salj, plats: "soolie", nar: "Löpande" },
@@ -349,7 +349,7 @@ export const PHASES = [
   },
   {
     nar: "Nivå 20 till 30", titel: "AoE och mount-pengar", tim: "Nivå 30 vid 18 till 22 h",
-    gor: ["Teleport på 20", `Expert Engineering hos ${hos("springspindle")}`, "Gör 25 Bronze Tubes på 105 till 125", "Gör 15 Bronze Framework på 145 till 160", "Mage-quest på nivå 26", "Stockade 23 till 29, Excavation Site från 26, City of Dalaran 28 till 33 med quests"],
+    gor: ["Teleport på 20", `Expert Engineering hos ${hos("springspindle")}`, "Gör 25 Bronze Tubes på 105 till 125", "Gör 18 Bronze Framework på 159 till 170", "Mage-quest på nivå 26", "Stockade 23 till 29, Excavation Site från 26, City of Dalaran 28 till 33 med quests"],
     salj: [`Bronze Tube: 8-stackar, runt ${pris(rikt("Bronze Tube").salj)} styck`, `Bronze Framework: 4-stackar, runt ${pris(rikt("Bronze Framework").salj)} styck`, "Malm du inte behöver: över 2 gånger vendor"],
     inte: ["Köp inget att spara: mount först", "Kör inte dungeons utan quests för XP: den är låg. Undantag: de som krävs för Spelunker-poängen", "Återställ inte talanger i onödan: priset stiger"],
   },
@@ -369,7 +369,7 @@ export const PHASES = [
   },
   {
     nar: "Nivå 50 till 60", titel: "Raid-förberedelser", tim: "60 vid 103 till 124 h",
-    gor: [`Starta Dragonkin Menace hos ${hos("helendis")}`, "Alcaz 48 till 53, Blackrock Depths 52 till 60", "Bryt 225 Thorium till Engineering 225 till 300, se rutten på Köp och sälj"],
+    gor: [`Starta Dragonkin Menace hos ${hos("helendis")}`, "Alcaz 48 till 53, Blackrock Depths 52 till 60", "Bryt 93 Thorium till Engineering 265 till 300, se rutten på Köp och sälj"],
     kop: [`${hogst("Stranglevine", "Pitchblende", "Pristine Scale", "Death Lotus", "Fel Crystal", "Torbernite")}, 3 st var`, `${hogst("Black Lotus", "Arcane Crystal")}, 2 st var`, `${hogst("Elemental Fire", "Dreamfoil")}, 40 st var`, `${hogst("Heart of Fire")}, 10 st`],
     salj: [priser("Pristine Leather", "Frilled Lichen"), `${priser("Rosecap", "Bauxite", "Pristine Hide")}, från 22 nov`],
     inte: ["Sälj inte ditt Thorium: du behöver det själv"],

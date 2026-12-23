@@ -128,6 +128,19 @@ for (const vad of ["Bronze Tube", "Bronze Framework", "Gyrochronatom"]) {
   const r = RECEPT.find((x) => x.vad === vad), tr = affarer.split("<tr>").find((x) => x.startsWith(`<td><strong>${vad}</strong>`));
   assert.ok(tr.includes(`<td data-sort-value="${r.kostnad}">`) && tr.includes(`${pris(r.salj)} på AH`), `${vad}: Affärer och Tillverkning har olika priser`);
 }
+// Antalen i PLAN och tidslinjen är desamma som i yrkestabellerna i Mål (23 dec: 459 Wool mot listans 21 bultar, 225 Thorium mot 93, Framework 15 st på fel skill).
+const alla = PLAN.flatMap((f) => f.rader), gor = PHASES.flatMap((f) => f.gor).join("\n");
+const antal = (vad) => Number(String(alla.find((r) => r.vad.startsWith(vad)).antal).replace(" ", ""));
+const lista = (vara) => Number(html.match(new RegExp(`<tr><td>${vara}</td><td>(\\d+)</td>`))[1]);
+assert.deepEqual([antal("Linen Cloth till"), antal("Wool Cloth till"), antal("Silk Cloth till")], [lista("Bolt of Linen Cloth") * 2, lista("Bolt of Woolen Cloth") * 3, lista("Bolt of Silk Cloth") * 4 + lista("Silk Cloth")]);
+const [, bar, rune] = html.match(/Inköpslista 215 till 300:<\/strong>.*?(\d+) Thorium Bar och (\d+) Runecloth/);
+assert.deepEqual([antal("Thorium Ore"), antal("Runecloth till")], [+bar, +rune]);
+assert.ok(gor.includes(`Bryt ${bar} Thorium `), "tidslinjens Thorium");
+for (const [vad, rad] of [["Bronze Tube", "Bronze Tube du gör"], ["Bronze Framework", "Bronze Framework, bara"]]) {
+  const [, skill, st] = html.match(new RegExp(`<tr><td>([^<]*)</td><td>${vad}</td>.*?<td>cirka (\\d+)</td>`));
+  assert.equal(antal(rad), +st, vad);
+  assert.match(gor, new RegExp(`Gör ${st} ${vad}s? på ${skill}`));
+}
 const allText = html + readFileSync(new URL("./plan.js", import.meta.url), "utf8") + readFileSync(new URL("./data.js", import.meta.url), "utf8");
 assert.match(html, /<meta name="robots" content="noindex, nofollow">/);
 // 404-sidan (GitHub Pages visar annars sin engelska) är också olistad och leder tillbaka.

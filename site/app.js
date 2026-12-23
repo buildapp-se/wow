@@ -188,6 +188,7 @@ const rubriker = (s) => [...s.querySelectorAll(":scope > h3, :scope > h2.mellan,
 document.querySelectorAll(".vy").forEach((s) => rubriker(s).forEach((h) => {
   h.id ||= `${s.id}-${h.textContent.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
 }));
+const tillbaka = () => scrollTo({ top: history.state.y, behavior: "instant" });
 function visa() {
   // En avkapad länk ("#mal%") får decodeURIComponent att kasta: då blir det Roadmap i stället för halvritad meny.
   let id = location.hash.slice(1);
@@ -195,6 +196,8 @@ function visa() {
   const mal = document.getElementById(id);
   const sektion = mal?.closest(".vy") ?? $("#roadmap");
   const vy = sektion.id;
+  // Ny vy visas direkt på rätt plats: mjuk scroll drog annars förbi hela den nya vyn.
+  const behavior = sektion.hidden ? "instant" : "auto";
   document.querySelectorAll(".vy").forEach((s) => { s.hidden = s !== sektion; });
   document.querySelectorAll("nav > a").forEach((a) => {
     if (a.hash === `#${vy}`) a.setAttribute("aria-current", "page");
@@ -217,10 +220,15 @@ function visa() {
   }
   // På mobil scrollar menyn i sidled: håll den aktiva länken synlig, annars syns inte var man är.
   if (aktiv && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = aktiv.offsetLeft - (nav.clientWidth - aktiv.offsetWidth) / 2;
-  if (mal && mal !== sektion) mal.scrollIntoView();
-  else scrollTo(0, 0);
+  if (history.state) tillbaka();
+  else if (mal && mal !== sektion) mal.scrollIntoView({ behavior });
+  else scrollTo({ top: 0, behavior });
 }
 addEventListener("hashchange", visa);
+// Läget sparas i historikposten: webbläsaren återställer det innan raderna är ritade, så omladdning och Bakåt tappade platsen.
+history.scrollRestoration = "manual";
+let vila;
+addEventListener("scroll", () => { clearTimeout(vila); vila = setTimeout(() => history.replaceState({ y: scrollY }, ""), 200); }, { passive: true });
 
 for (const id of ["handel", "roadmap", "mal", "missa"]) mynt(document.getElementById(id));
 initSortable();
@@ -273,4 +281,6 @@ $("#dniva").addEventListener("input", (e) => {
 document.querySelectorAll("table[data-sort-key]").forEach(sortable);
 // Sist, när allt är renderat: annars hamnar en direktlänk till en rubrik fel när innehållet ovanför växer.
 visa();
+// Safari scrollar till vyns länk efter load även vid omladdning: gå tillbaka en gång till.
+if (history.state) addEventListener("load", () => requestAnimationFrame(tillbaka), { once: true });
 $("#laddfel").remove();

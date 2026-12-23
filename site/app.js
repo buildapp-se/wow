@@ -2,7 +2,7 @@ import { PERKS, TREES, CLASSES, GOALS, CHALLENGES, REWARDS, buildFor, stegFor } 
 import { PHASES, PLAN, PLATSER, RUTTER, BOE, golv, GANTT, MILSTOLPAR, RECEPT, START, SLUT, dag, pct, datum, pris, wh, bockId, DUNGEONKARTA } from "./plan.js?v=dev";
 import { initSortable, sortable } from "./sortable.js?v=dev";
 import { GEAR } from "./mage.js?v=dev";
-import { KEY, load, save, nyId, flyttaGamla, farg } from "./logik.js?v=dev";
+import { KEY, load, save, nyId, flyttaGamla, valt, valj, farg } from "./logik.js?v=dev";
 
 const $ = (s) => document.querySelector(s);
 
@@ -10,8 +10,10 @@ const $ = (s) => document.querySelector(s);
 let saved = load();
 const box = (id, label) => `<label class="bock"><input type="checkbox" data-id="${id}"><span>${label}</span></label>`;
 
-const chips = (el, name, options, value) => {
-  el.innerHTML = options.map(([v, label]) => `<label class="chip"><input type="radio" name="${name}" value="${v}" ${v === value ? "checked" : ""}><span>${label}</span></label>`).join("");
+// autocomplete="off": webbläsaren återställer annars sitt eget minne av valet efter att innehållet ritats.
+const chips = (el, name, options, standard) => {
+  const value = valt(name, standard, options.map(([v]) => v));
+  el.innerHTML = options.map(([v, label]) => `<label class="chip"><input type="radio" autocomplete="off" name="${name}" value="${v}" ${v === value ? "checked" : ""}><span>${label}</span></label>`).join("");
 };
 
 // Priser som mynt: "4 g 50 s" blir siffror med guld-, silver- och kopparmynt.
@@ -175,6 +177,7 @@ visaBockar();
 addEventListener("storage", (e) => { if (e.key === KEY) { saved = load(); visaBockar(); } });
 
 document.addEventListener("change", (e) => {
+  if (e.target.type === "radio") valj(e.target.name, e.target.value);
   if (e.target.name === "klass" || e.target.name === "mal") return renderBuild();
   if (e.target.name === "rutt") { renderRutt(); mynt($("#rutt")); return; }
   if (e.target.type !== "checkbox" || !e.target.dataset.id) return;
@@ -273,11 +276,14 @@ $("#dlista").addEventListener("click", (e) => {
   dvalj([pin]);
   pin.scrollIntoView({ block: "center" }); // utan behavior: stil.css bestämmer, så att reducerad rörelse gäller
 });
-$("#dniva").addEventListener("input", (e) => {
-  const n = Number(e.target.value);
+const tona = () => {
+  const n = Number($("#dniva").value);
   const passar = (ids) => ids.split(" ").some((i) => DUNGEONKARTA[i].lo <= n && n <= DUNGEONKARTA[i].hi);
   document.querySelectorAll(".dpin, #dlista tr[data-d]").forEach((el) => el.classList.toggle("dov", n > 0 && !passar(el.dataset.d)));
-});
+};
+$("#dniva").value = valt("niva", "");
+tona();
+$("#dniva").addEventListener("input", (e) => { valj("niva", e.target.value); tona(); });
 document.querySelectorAll("table[data-sort-key]").forEach(sortable);
 // Sist, när allt är renderat: annars hamnar en direktlänk till en rubrik fel när innehållet ovanför växer.
 visa();

@@ -23,5 +23,12 @@ export const flyttaGamla = (bockar) => {
   for (const [k, v] of Object.entries(bockar)) if (!GAMMAL.test(k)) ny[k] = v; else if (flytt[k]) ny[flytt[k]] ??= v;
   return skriv(ny);
 };
+// Val i sidan (rutt, klass, mål, nivå) gäller fliken ut: omladdning och Bakåt från Wowhead tappade dem, eller visade ett val och ett annat innehåll.
+export const valt = (namn, standard, giltiga) => {
+  let v = null;
+  try { v = sessionStorage.getItem(`wow-forever-${namn}`); } catch {}
+  return v === null || (giltiga && !giltiga.includes(v)) ? standard : v;
+};
+export const valj = (namn, v) => { try { sessionStorage.setItem(`wow-forever-${namn}`, v); } catch {} };
 // Dungeonmarkörens färg efter lägsta nivå, en färg per tio nivåer från 10.
 export const farg = (lo) => ["#7ee07e", "#d8e26a", "#ffcf6b", "#ff9f5a", "#ff6b6b"][Math.min(4, Math.max(0, Math.floor((lo - 10) / 10)))];

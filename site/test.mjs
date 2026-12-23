@@ -5,7 +5,7 @@ import { PERKS, CLASSES, GOALS, CHALLENGES, buildFor, buildError, stegFor } from
 import { GEAR } from "./mage.js";
 import { numberOf, cellValue, compareValues, orderedRows, sortable, initSortable } from "./sortable.js";
 import { wh, HANDEL, PLAN, PLATSER, RUTTER, BOE, golv, PHASES, RECEPT, GANTT, MILSTOLPAR, START, SLUT, dag, pct, datum, pris, rikt, bockId } from "./plan.js";
-import { KEY, load, save, nyId, flyttaGamla, farg } from "./logik.js";
+import { KEY, load, save, nyId, flyttaGamla, valt, valj, farg } from "./logik.js";
 
 assert.equal(Object.keys(PERKS).length, 21, "Blizzard anger 21 perkar");
 assert.equal(CHALLENGES.reduce((a, c) => a + c.points, 0), 65, "Blizzard anger 65 utmaningar");
@@ -252,5 +252,16 @@ assert.deepEqual(lager, {}, "och inget skrivs");
 const flyttade = { m1: true, "p-kop": false, "p-kop-2": true, "p-kop-3": true, "plan-salj": true, "x-p0-0": true, "p0-0-x": true };
 assert.deepEqual(flyttaGamla({ m1: true, "p-kop": false, "p0-0": true, "p0-1": true, "plang1-0": true, "plan12-10": true, "p99-9": true, "x-p0-0": true, "p0-0-x": true }), flyttade, "ny bock går före gammal, borttagen rad försvinner");
 assert.deepEqual(JSON.parse(lager[KEY]), flyttade);
+// Valen i sidan följer med vid omladdning och Bakåt. Ett val som inte finns längre ger standardvalet.
+assert.equal(valt("rutt", "dagens", ["dagens"]), "dagens", "utan sessionStorage gäller standardvalet");
+valj("rutt", "yrken");
+let flik = {};
+globalThis.sessionStorage = { getItem: (k) => flik[k] ?? null, setItem: (k, v) => { flik[k] = v; } };
+assert.equal(valt("niva", ""), "");
+valj("niva", "40"); valj("rutt", "yrken");
+assert.deepEqual([valt("niva", ""), valt("rutt", "dagens", ["dagens", "yrken"]), valt("rutt", "dagens", ["dagens"])], ["40", "yrken", "dagens"]);
+// Webbläsarens egen återställning kommer efter att innehållet ritats: då stod Priest valt över Mage-bygget och nivå 40 utan nedtoning.
+assert.match(html, /<input id="dniva"[^>]* autocomplete="off"/);
+assert.match(readFileSync(new URL("./app.js", import.meta.url), "utf8"), /<input type="radio" autocomplete="off"/);
 assert.deepEqual([1, 10, 19, 20, 30, 40, 50, 60].map(farg), ["#7ee07e", "#7ee07e", "#7ee07e", "#d8e26a", "#ffcf6b", "#ff9f5a", "#ff6b6b", "#ff6b6b"]);
 console.log("ok");

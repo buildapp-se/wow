@@ -4,7 +4,7 @@ status: active
 currentGoal: Handlingsplanen är live på buildapp.se/wow inför släppet 5 november 2026
 nextAction: Efter släppet: byt riktpriserna i site/plan.js mot riktiga AH-priser, se BACKLOG.md
 blockers: []
-reviewedAt: 2026-12-09
+reviewedAt: 2026-12-23
 ---
 
 # Handoff
@@ -281,3 +281,13 @@ Inga håll för wow i `aifabriken/config/repo-holds.json`. Backlogen har fortfar
 ## 2026-12-09: nattpass 10 (agent, worktree `_wt/wow-1209d`, gren `natt10/2026-12-09`): klar
 
 Inga håll för wow i `aifabriken/config/repo-holds.json`. Backlogen har fortfarande inga punkter en agent kan göra ensam, så passet täckte det tidigare pass inte gått igenom: bara tangentbord, Firefox i 360 och 390 px och långsamt nät (skript i `%TEMP%\aifabriken-lanes\natt10-wow\`). Rättat: på kartorna låg en fokuserad nål under grannen, så fokusringen doldes (BACKLOG, `fokus.mjs` röd live, grön efter). Prövat utan fel: Tab genom alla åtta vyer i Chromium, Firefox och WebKit, 390 och 1440 px (`kbd.mjs`): varje stopp har synlig fokusring och hamnar i fönstret, inget dolt fokus i gömda vyer; Firefox 360 och 390 px utan sidscroll, utstickande element eller konsolfel (`ff.mjs`); live på Slow 3G och Fast 3G med 4x CPU (`slow.mjs`) laddar sidan på 11 respektive 3 s och rutan "Sidan laddades inte klart" visas inte. Skriptets "utanför" i WebKit var tidsberoende (WebKit scrollar fokus till synligt läge efter några ms), och WebKit tabbar inte till länkar som standard, som Safari. Sett, inte rättat (samma som nattpass 8): stapeln "Köp" för Waylaid Crate klipps i 360 och 390 px.
+
+## 2026-12-23: kvotbatch (agent, worktree `_wt/wow-1223a`, gren `kvot/2026-12-23`): klar
+
+Inga håll för wow i `aifabriken/config/repo-holds.json`. Tre delar, detaljer i BACKLOG: bocklogiken till `site/logik.js` med tester, alla förslag från granskningen 20 november, och nya AH-priser den 23 december (`MEDIAN`, `RECEPT` och `AH` i `site/plan.js`, Affärer och Engineering till 215 i `site/index.html`). Silver Contact är ny rad i Affärer: 1 s 37 k att göra, 8 s 99 k på AH, men runt 7 000 låg ute.
+
+Inte omräknat, daterat på sidan: fisket, Engineering 215 till 300, Tailoring, Blacksmithing och Alchemy.
+
+Metod: headless Playwright mot `wow.gg/auction-house/forever?q=<namn>&region=eu&faction=alliance`, raden med rätt `data-item-id`, `data-copper` under `minBuyout` och `median`, antalet sist i radens text. 212 sökningar tog runt 25 minuter utan spärr. Skript i `%TEMP%\aifabriken-lanes\kvot-wow\`: `fetch.mjs`, `boeskriv.py`, `pris.py` (räknar om tabellerna, träffar bara texterna från 2 december), `vy.mjs`, `bock.mjs`. Forever-recept, nivåer och priser går att läsa ur wikins API (`api.php?action=parse&prop=wikitext`), och nether-tooltipen svarar på `curl`. Wowheads sök svarar 403.
+
+"X s" i vyerna Roadmap, Missa inte, Köp och sälj och Mål ritas som silvermynt: skriv "sekunder" när det är tid.

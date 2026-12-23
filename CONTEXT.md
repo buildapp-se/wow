@@ -6,7 +6,7 @@ Privat samlingssida för oss som börjar spela WoW: Forever (släpp 5 november 2
 
 ## Innehåll
 
-Åtta vyer, en i taget via länkar med `#`: Roadmap (tidslinje plus main och alts), Missa inte, Köp och sälj (tabell per nivå, tillverkning, malm, Gantt-schema, arbitrage), Mål, Karaktärer, Dungeons, Legacy, Addons. Text i `site/index.html`, tidslinje och handelslista i `site/plan.js`, Legacy-data och byggen i `site/data.js`.
+Åtta vyer, en i taget via länkar med `#`: Roadmap (tidslinje plus main och alts), Missa inte, Köp och sälj (tabell per nivå, tillverkning, malm, Gantt-schema, arbitrage), Mål, Karaktärer, Dungeons, Legacy, Addons. Text i `site/index.html`, tidslinje och handelslista i `site/plan.js`, Legacy-data och byggen i `site/data.js`, bockarnas sparning i `site/logik.js` (utan DOM, så att testet kan importera den).
 
 ## Gruppen
 
@@ -20,7 +20,7 @@ Patriks beslut 2026-11-02, ersätter säkerhetsmärkningen och faktakollen i fö
 - Forever är inte Classic. Classic-uppgifter får vara med när de är relevanta och Forever saknar data, märkta "i Classic" (Patriks beslut 2026-11-05). Annars inget Classic-minne utan kontroll mot Forever.
 - Tabellen per nivå (`PLAN` i `site/plan.js`) är enda källan för vad som ska göras, köpas och säljas. Typkolumnen har bara Köp, Samla, Spara och Sälj. Den sorteras inte, eftersom nivåordningen är innehållet. Den har antal, maxpris och riktpris. Riktpriset är AH-medianen på wow.gg (EU Alliance PvE) i `MEDIAN` i `site/plan.js`, maxpriset hälften avrundat nedåt; tidslinjen läser samma tabell. Tillverkning (`RECEPT`), Affärer och Engineering-tabellen räknas på lägsta utköp och ska ha samma dag: Affärer och Engineering-tabellen är HTML, så byts priserna i `RECEPT` måste de räknas om också (testet fäller Bronze Tube, Framework och Gyrochronatom om de skiljer sig).
 - Att Mister Graphed säljer mer än Gift of Galloping kommer från tredjepartsguider, inte Wowheads databas. Hela takmodellen vilar på det, så sidan säger åt läsaren att kolla i spelet innan större köp.
-- Listan över dyra föremål visar AH-pris (wow.gg EU Alliance PvE 20 nov), betapris och var föremålet droppar. Gränsen är halva AH-priset, annars halva betapriset. Patrik tog bort Classic Era-kolumnen 2026-11-02: den tillförde inget. Gränsen är min egen regel. Föremål ska finnas i Wowheads Forever-databas för att komma med.
+- Listan över dyra föremål visar AH-pris (wow.gg EU Alliance PvE 23 dec), betapris och var föremålet droppar. Gränsen är halva AH-priset om minst tre är ute (`FA` i `site/plan.js` listar de med färre), annars halva betapriset. Patrik tog bort Classic Era-kolumnen 2026-11-02: den tillförde inget. Gränsen är min egen regel. Föremål ska finnas i Wowheads Forever-databas för att komma med.
 - Riktpriser utan betapris är egna uppskattningar: fire-materialen, väskorna och maxpriserna under Graphed-taket.
 
 ## Teknik
@@ -48,7 +48,7 @@ graph LR
   subgraph SITE["site/"]
     HTML[index.html åtta vyer]
     APP[app.js]
-    DATA[plan.js, data.js och mage.js]
+    DATA[plan.js, data.js, mage.js och logik.js]
   end
 
   LS[(localStorage bockar)]
@@ -77,7 +77,7 @@ graph LR
 ## Audits
 
 - UX: 2026-11-24, warn, 5 av 7 skriptkontroller gröna (2026-11-02: 5 av 6). Kvar: menyn har 8 vyer (Hick, över 7) och platsknapparna i bockraderna är 32 px (`.bock .plats` i stil.css, avståndet klarar WCAG 2.5.8). Kryssrutornas 22 px täcks av etiketten på 44 px. Ingen horisontell scroll i 390 och 1440 px.
-- Mutation: 2026-12-02, pass, Stryker 99,02 % på 306 mutanter (2026-11-24: 99,59 % på 242): site/data.js 100 %, site/plan.js 98,29 % (87,18 % före dagens tester, med `bockId`, `rikt`, `hogst`, `priser` och `mat` som tillkommit sedan sist), site/sortable.js 99,3 %. De tre överlevande är likvärdiga: `* direction` mot `/ direction` i compareValues, `c <= g` i `avrunda` (samma resultat vid exakt 1 g) och den valfria enheten i `bockId`-regexen (siffror blir streck ändå).
+- Mutation: 2026-12-23, pass, Stryker 99,17 % på 357 mutanter (2026-12-02: 99,02 % på 306): site/data.js 100 %, site/logik.js 100 %, site/plan.js 98,32 % (87,18 % före testerna 2 december, med `bockId`, `rikt`, `hogst`, `priser` och `mat` som tillkommit sedan sist), site/sortable.js 99,3 %. De tre överlevande är likvärdiga: `* direction` mot `/ direction` i compareValues, `c <= g` i `avrunda` (samma resultat vid exakt 1 g) och den valfria enheten i `bockId`-regexen (siffror blir streck ändå).
 - Fart och tillgänglighet: 2026-11-25, pass, live med Playwright i alla åtta vyer, 390 px (4x CPU, Slow 4G) och 1440 px. axe-core 0 fel i alla 16 (före: 1 per vy, h1 saknades och rubriknivå hoppade). CLS Roadmap 390 px 0,23 till 0,003; Missa inte, Köp och sälj och Mål 0,08 till 0,11 kvar av typsnittsbytet (BACKLOG). LCP 390 px 0,94 till 1,44 s, 1440 px 0,12 till 0,40 s, 179 till 224 KB överfört, inga bilder i första vyn. Render-blockerande: bara `stil.css` (före även Google Fonts-CSS:en).
 - Preferenser: 2026-11-25, pass med en P3 kvar, headless Playwright lokalt i alla åtta vyer och 404-sidan. Sidan är bara mörk (`color-scheme: dark`), ingen ljus variant. Reducerad rörelse: mjuk scroll av, inga animationer. 200 % text i 1280 och 390 px och tvingade färger rättade (BACKLOG); kvar: yrkesmatrisen i Legacy, Gantt-axeln i 390 px och två kartnålar vid 200 %.
 - OWASP Top 10: 2026-11-24, pass, code review (Gemini 4 Neon High, findings checked by Claude), no live probe; 0 high, 0 medium open

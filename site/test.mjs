@@ -4,7 +4,8 @@ import { readFileSync } from "node:fs";
 import { PERKS, CLASSES, GOALS, CHALLENGES, buildFor, buildError, stegFor } from "./data.js";
 import { GEAR } from "./mage.js";
 import { numberOf, cellValue, compareValues, orderedRows, sortable, initSortable } from "./sortable.js";
-import { wh, HANDEL, PLAN, PLATSER, RUTTER, BOE, golv, PHASES, RECEPT, GANTT, MILSTOLPAR, START, SLUT, dag, datum, pris, rikt, bockId } from "./plan.js";
+import { wh, HANDEL, PLAN, PLATSER, RUTTER, BOE, golv, PHASES, RECEPT, GANTT, MILSTOLPAR, START, SLUT, dag, pct, datum, pris, rikt, bockId } from "./plan.js";
+import { KEY, load, save, nyId, flyttaGamla, farg } from "./logik.js";
 
 assert.equal(Object.keys(PERKS).length, 21, "Blizzard anger 21 perkar");
 assert.equal(CHALLENGES.reduce((a, c) => a + c.points, 0), 65, "Blizzard anger 65 utmaningar");
@@ -80,6 +81,7 @@ for (const r of GANTT) {
 }
 assert.equal(dag("2026-12-09"), 34);
 assert.equal(datum(START), "5 nov");
+assert.deepEqual([pct(START), pct("2026-11-12"), pct(SLUT)], [0, (7 / 49) * 100, 100]);
 assert.ok(MILSTOLPAR.every(([d]) => dag(d) > 0 && dag(d) < dag(SLUT)));
 // Tillverkning: kalkylerna ska stämma mot recepten, och försäljning måste ge vinst.
 const kostnad = (vad) => RECEPT.find((r) => r.vad === vad).kostnad;
@@ -137,7 +139,7 @@ assert.match(html, /stil\.css\?v=dev/);
 assert.match(html, /<p id="laddfel"/);
 assert.match(readFileSync(new URL("./app.js", import.meta.url), "utf8").trimEnd(), /\$\("#laddfel"\)\.remove\(\);$/);
 const importer = readFileSync(new URL("./app.js", import.meta.url), "utf8").match(/from "\.\/[a-z]+\.js\?v=dev"/g);
-assert.equal(importer.length, 4);
+assert.equal(importer.length, 5);
 // modulepreload hämtar modulerna parallellt med app.js. Fel adress ger dubbel hämtning i stället.
 assert.deepEqual([...html.matchAll(/rel="modulepreload" href="([a-z]+\.js\?v=dev)"/g)].map((m) => m[1]).sort(), importer.map((s) => s.slice(8, -1)).sort());
 // Typsnitten är självhostade (2026-11-25): varje @font-face (och preload) måste peka på en fil som finns. Preload av typsnitten gjorde FCP 200 ms sämre i 390 px på Slow 4G, så de laddas via stil.css.
@@ -212,4 +214,26 @@ assert.deepEqual(tabell.tHead.rows[0].cells.map((h) => h.aria), ["ascending", "n
 tbody.rows = [row("y", "1"), row("x", "2")];
 sortable(tabell);
 assert.deepEqual(names(tbody.rows), ["x", "y"], "omritning behåller sorteringen");
+// Bockarna i webbläsaren, med en attrapp för localStorage.
+let lager = {}, full = false;
+Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k) => lager[k] ?? null, setItem: (k, v) => { if (full) throw new Error("QuotaExceededError"); lager[k] = v; } } });
+assert.equal(KEY, "wow-forever-bockar", "ny nyckel tappar alla sparade bockar");
+assert.deepEqual(load(), {});
+for (const trasig of ["[]", "[1]", '"text"', "null", "3", "{trasig"]) { lager = { [KEY]: trasig }; assert.deepEqual(load(), {}, `sparad data ${trasig} ska börja om från tomt`); }
+lager = { [KEY]: '{"annan-flik":true}' };
+assert.deepEqual(save("m1", true), { "annan-flik": true, m1: true }, "en annan fliks bockar får inte skrivas över");
+assert.deepEqual(JSON.parse(lager[KEY]), { "annan-flik": true, m1: true });
+assert.deepEqual(save("m1", false), { "annan-flik": true, m1: false });
+full = true;
+assert.equal(save("m2", true).m2, true, "bocken syns även när lagringen är full");
+full = false;
+assert.deepEqual([nyId("p0-0", "p-kop"), nyId("p0-1", "p-kop"), nyId("plang1-0", "p-kop"), nyId("plan12-10", "plan-salj")], ["p-kop", "p-kop-2", "p-kop-3", "plan-salj"], "samma text får löpnummer");
+const nya = { m1: true, "p-kop": true };
+lager = {};
+assert.equal(flyttaGamla(nya), nya, "utan gamla nycklar rörs ingenting");
+assert.deepEqual(lager, {}, "och inget skrivs");
+const flyttade = { m1: true, "p-kop": false, "p-kop-2": true, "p-kop-3": true, "plan-salj": true, "x-p0-0": true, "p0-0-x": true };
+assert.deepEqual(flyttaGamla({ m1: true, "p-kop": false, "p0-0": true, "p0-1": true, "plang1-0": true, "plan12-10": true, "p99-9": true, "x-p0-0": true, "p0-0-x": true }), flyttade, "ny bock går före gammal, borttagen rad försvinner");
+assert.deepEqual(JSON.parse(lager[KEY]), flyttade);
+assert.deepEqual([1, 10, 19, 20, 30, 40, 50, 60].map(farg), ["#7ee07e", "#7ee07e", "#7ee07e", "#d8e26a", "#ffcf6b", "#ff9f5a", "#ff6b6b", "#ff6b6b"]);
 console.log("ok");

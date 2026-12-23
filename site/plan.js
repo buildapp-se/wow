@@ -23,6 +23,8 @@ const priser = (...varor) => varor.map((v) => `${v} ${pris(rikt(v).salj)}`).join
 // Gantt-schemat. Datumen räknar med 6 h spel om dagen.
 export const START = "2026-11-05", SLUT = "2026-12-24";
 export const dag = (d) => (Date.parse(d) - Date.parse(START)) / 864e5;
+// Datum till procent av schemats tidsaxel.
+export const pct = (d) => (dag(d) / dag(SLUT)) * 100;
 export const datum = (d) => new Date(d).toLocaleDateString("sv-SE", { day: "numeric", month: "short", timeZone: "UTC" }).replace(".", "");
 export const MILSTOLPAR = [["2026-11-13", "Mount"], ["2026-11-25", "Nivå 60"], ["2026-12-09", "Raids"]];
 export const GANTT = [

@@ -1,27 +1,13 @@
 import { PERKS, TREES, CLASSES, GOALS, CHALLENGES, REWARDS, buildFor, stegFor } from "./data.js?v=dev";
-import { PHASES, PLAN, PLATSER, RUTTER, BOE, golv, GANTT, MILSTOLPAR, RECEPT, START, SLUT, dag, datum, pris, wh, bockId, DUNGEONKARTA } from "./plan.js?v=dev";
+import { PHASES, PLAN, PLATSER, RUTTER, BOE, golv, GANTT, MILSTOLPAR, RECEPT, START, SLUT, dag, pct, datum, pris, wh, bockId, DUNGEONKARTA } from "./plan.js?v=dev";
 import { initSortable, sortable } from "./sortable.js?v=dev";
 import { GEAR } from "./mage.js?v=dev";
+import { KEY, load, save, nyId, flyttaGamla, farg } from "./logik.js?v=dev";
 
 const $ = (s) => document.querySelector(s);
 
 // ponytail: bockarna ligger bara i webbläsaren, delad lista kräver backend och ingen har bett om det.
-const KEY = "wow-forever-bockar";
-// Läses om före varje sparning: två flikar skrev annars över varandras bockar.
-const load = () => { try { const v = JSON.parse(localStorage.getItem(KEY)); if (v && typeof v === "object" && !Array.isArray(v)) return v; } catch {} return {}; };
 let saved = load();
-const save = (id, on) => { saved = { ...load(), [id]: on }; try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch {} };
-// Bockarna hade nyckel efter plats i listan (p1-2, plang0-1, plan7-2): en ny rad flyttade sparade bockar till fel rad.
-// Nu nyckel efter text (bockId). flytt minns gammal nyckel till ny så att sparade bockar följer med en gång.
-// ponytail: samma text två gånger får -2, -3 i ordning, så bara identiska rader kan byta bock med varandra.
-const anvanda = new Set(), flytt = {};
-const nyId = (gammal, bas) => {
-  let id = bas, n = 1;
-  while (anvanda.has(id)) id = `${bas}-${++n}`;
-  anvanda.add(id);
-  flytt[gammal] = id;
-  return id;
-};
 const box = (id, label) => `<label class="bock"><input type="checkbox" data-id="${id}"><span>${label}</span></label>`;
 
 const chips = (el, name, options, value) => {
@@ -55,7 +41,6 @@ $("#tidslinje").innerHTML = PHASES.map((f, i) => `<li>
   </div></li>`).join("");
 
 // Gantt-schemat: datum blir procent av tidsaxeln
-const pct = (d) => (dag(d) / dag(SLUT)) * 100;
 const linjer = MILSTOLPAR.map(([d]) => `<i class="g-linje" style="left:${pct(d)}%"></i>`).join("");
 const stapel = (typ, text, [a, b]) => `<span class="stapel ${typ}" style="left:${pct(a)}%;width:${pct(b) - pct(a)}%">${text}</span>`;
 // I dag (svensk tid) som heldragen linje medan schemat pågår: annars syns inte var man är i det.
@@ -183,13 +168,7 @@ function count() {
   $("#nasta").textContent = next ? `Nästa belöning: ${next.name} vid ${next.at} poäng.` : "Alla belöningar upplåsta.";
 }
 
-const GAMMAL = /^(p|plang?)\d+-\d+$/;
-if (Object.keys(saved).some((k) => GAMMAL.test(k))) {
-  const ny = {};
-  for (const [k, v] of Object.entries(saved)) if (!GAMMAL.test(k)) ny[k] = v; else if (flytt[k]) ny[flytt[k]] ??= v;
-  saved = ny;
-  try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch {}
-}
+saved = flyttaGamla(saved);
 const visaBockar = () => { document.querySelectorAll("input[data-id]").forEach((i) => { i.checked = !!saved[i.dataset.id]; }); count(); };
 visaBockar();
 // En bock i en annan flik syns direkt här.
@@ -199,7 +178,7 @@ document.addEventListener("change", (e) => {
   if (e.target.name === "klass" || e.target.name === "mal") return renderBuild();
   if (e.target.name === "rutt") { renderRutt(); mynt($("#rutt")); return; }
   if (e.target.type !== "checkbox" || !e.target.dataset.id) return;
-  save(e.target.dataset.id, e.target.checked);
+  saved = save(e.target.dataset.id, e.target.checked);
   count();
 });
 
@@ -247,7 +226,6 @@ for (const id of ["handel", "roadmap", "mal", "missa"]) mynt(document.getElement
 initSortable();
 $("#gear tbody").innerHTML = GEAR.map(([niva, plats, id, namn, krav, int, kalla]) => `<tr><td>${niva}</td><td>${plats}</td><td><a href="${wh("item", id)}" rel="noopener"><strong>${namn}</strong></a></td><td>${krav}</td><td>${int}</td><td>${kalla}</td></tr>`).join("");
 // Dungeonkartan: en markör per ingång. Instanser inom 2 % av varandra (Scarlet Monastery, Blackrock, Dire Maul) delar markör.
-const farg = (lo) => ["#7ee07e", "#d8e26a", "#ffcf6b", "#ff9f5a", "#ff6b6b"][Math.min(4, Math.max(0, Math.floor((lo - 10) / 10)))];
 const dgrupper = [];
 DUNGEONKARTA.forEach((d, i) => {
   d.i = String(i);

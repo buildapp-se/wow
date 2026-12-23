@@ -305,3 +305,11 @@ Hela källkoden läst (alla filer i `site/`, testet, arbetsflödet och Stryker-k
 Prövat utan fel: antal celler i alla HTML-tabeller, summorna i de tre inköpslistorna, vinsten i Affärer, netto i Engineering, dungeonnivåer och zoner mot `DUNGEONKARTA`, dubbla id:n, och att gamla platsnycklar för bockar (före 25 november) fortfarande flyttas till rätt rad. Diffen är inte granskad av en separat agent: verktyget fanns inte i körningen.
 
 Fälla: WebKit scrollar till `#`-länken efter `load` även vid omladdning med `scrollRestoration = "manual"`, därför andra återställningen sist i `app.js`. Skript i `%TEMP%\aifabriken-lanes\kvot3-wow\`: `check.mjs` (tabellerna), `scroll2.mjs <adress>` (platsen).
+
+## 2026-12-23: kvotbatch omgång 4 (agent, worktree `_wt/wow-1223l`, gren `kvot4/2026-12-23`): klar
+
+Sidan använd som en besökare i headless Chromium, Firefox och WebKit, 393 och 1280 px. Fyra fel rättade och ett skydd för `site/app.js` i testet, detaljer i BACKLOG: valen vid omladdning och Bakåt, svaret på dungeonkartan, Bakåt med kartrutan öppen, rubrikraden i långa tabeller.
+
+Prövat utan fel: spärrad lagring, trasigt sparat val, nätet borta med kartrutan öppen, rutterna med piltangent, bock med mellanslag och omladdning. Diffen är inte granskad av en separat agent: verktyget fanns inte i körningen.
+
+Fälla: `scrollWidth` är 0 i en dold vy, så tabellmätningen hoppar över element utan bredd. Playwright stänger av webbläsarens bakåtcache, så Bakåt där är det sämsta fallet. Skript i `%TEMP%\aifabriken-lanes\kvot4-wow\`: `form.mjs` (valen), `flow.mjs <adress>` (kartan, rubrikraden, kartrutan), `svep.mjs` (bredder), `udda.mjs`.

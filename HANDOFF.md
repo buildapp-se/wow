@@ -297,3 +297,11 @@ Metod: headless Playwright mot `wow.gg/auction-house/forever?q=<namn>&region=eu&
 Arbetslistan var auditrader som aldrig mätts; resultaten står i CONTEXT §Audits. Mätningen gav ett synligt fel, rättat: rutorna under Bocka av i Legacy stack ut ur sina ramar i 1280 och 360 px och gav sidscroll i 320 px (BACKLOG). Dependabot-larm är påslagna för repot (`gh api -X PUT repos/buildapp-se/wow/vulnerability-alerts`, de var av). Search Console är inte mätt: inloggningen har gått ut, och sidan är ändå `noindex`.
 
 Metod: `aifabriken/tools/audit-run.mjs` och `audit-suite.ts` med `--root C:/dev/_wt`; wow saknas i `aifabriken/audits/projects.json`, så sviten fick en egen konfiguration. Egna skript i `%TEMP%\aifabriken-lanes\kvot2-wow\`: `matris.mjs` (ramarna), `wcag.mjs` (axe, kontrast, reflow, textavstånd), `kbd.mjs` (tangentbord). Sett, inte rättat: stapeln "Köp" för Waylaid Crate klipps 2 till 8 px under 400 px (samma som nattpass 8).
+
+## 2026-12-23: kvotbatch omgång 3 (agent, worktree `_wt/wow-1223g`, gren `kvot3/2026-12-23`): klar
+
+Hela källkoden läst (alla filer i `site/`, testet, arbetsflödet och Stryker-konfigurationen). Tre fel rättade, detaljer i BACKLOG: gamla antal i Köp och sälj och Roadmap, tappad plats vid omladdning och Bakåt, mjuk scroll trots reducerad rörelse. Bocknycklarna är oförändrade.
+
+Prövat utan fel: antal celler i alla HTML-tabeller, summorna i de tre inköpslistorna, vinsten i Affärer, netto i Engineering, dungeonnivåer och zoner mot `DUNGEONKARTA`, dubbla id:n, och att gamla platsnycklar för bockar (före 25 november) fortfarande flyttas till rätt rad. Diffen är inte granskad av en separat agent: verktyget fanns inte i körningen.
+
+Fälla: WebKit scrollar till `#`-länken efter `load` även vid omladdning med `scrollRestoration = "manual"`, därför andra återställningen sist i `app.js`. Skript i `%TEMP%\aifabriken-lanes\kvot3-wow\`: `check.mjs` (tabellerna), `scroll2.mjs <adress>` (platsen).

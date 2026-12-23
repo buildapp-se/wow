@@ -188,7 +188,7 @@ const rubriker = (s) => [...s.querySelectorAll(":scope > h3, :scope > h2.mellan,
 document.querySelectorAll(".vy").forEach((s) => rubriker(s).forEach((h) => {
   h.id ||= `${s.id}-${h.textContent.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
 }));
-const tillbaka = () => scrollTo({ top: history.state.y, behavior: "instant" });
+const tillbaka = () => scrollTo({ top: history.state?.y, behavior: "instant" });
 function visa() {
   // En avkapad länk ("#mal%") får decodeURIComponent att kasta: då blir det Roadmap i stället för halvritad meny.
   let id = location.hash.slice(1);

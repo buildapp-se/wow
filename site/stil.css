@@ -173,6 +173,8 @@ tbody tr:last-child td { border-bottom: 0; }
 thead th { position: sticky; top: 0; background: var(--papper-2); padding: 0; white-space: nowrap; }
 td { min-width: 96px; }
 td:first-child { min-width: 130px; }
+/* Tabeller där ordningen är innehållet får inga sorteringsknappar: samma luft och typsnitt på rubrikerna. */
+table:not([data-sort-key], #plan) thead th { padding: 11px 12px; font: 600 1.1rem "Barlow Condensed", sans-serif; }
 .sort-head { all: unset; box-sizing: border-box; display: block; width: 100%; min-height: 44px; padding: 11px 12px; font: 600 1.1rem "Barlow Condensed", sans-serif; cursor: pointer; }
 .sort-head:hover { color: var(--mässing); }
 .sort-head:focus-visible { outline: 3px solid var(--mässing); outline-offset: -3px; }

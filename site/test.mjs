@@ -1,6 +1,8 @@
 // Går något av detta fel ska sidan inte ut: byggena måste gå att köpa i spelet och summorna stämma.
 import assert from "node:assert";
 import { readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { PERKS, CLASSES, GOALS, CHALLENGES, buildFor, buildError, stegFor } from "./data.js";
 import { GEAR } from "./mage.js";
 import { numberOf, cellValue, compareValues, orderedRows, sortable, initSortable } from "./sortable.js";
@@ -164,6 +166,19 @@ assert.match(html, /<p id="laddfel"/);
 assert.match(readFileSync(new URL("./app.js", import.meta.url), "utf8").trimEnd(), /\$\("#laddfel"\)\.remove\(\);$/);
 const importer = readFileSync(new URL("./app.js", import.meta.url), "utf8").match(/from "\.\/[a-z]+\.js\?v=dev"/g);
 assert.equal(importer.length, 5);
+// app.js rör DOM:en och körs aldrig här: ett stavfel gav en tom sida med grön publicering. Syntax, importerade namn och id:n prövas därför.
+const app = readFileSync(new URL("./app.js", import.meta.url), "utf8");
+execFileSync(process.execPath, ["--check", fileURLToPath(new URL("./app.js", import.meta.url))]);
+for (const [, namn, fil] of app.matchAll(/^import \{ (.+?) \} from "(\.\/[a-z]+\.js)\?v=dev";$/gm)) {
+  const modul = await import(fil);
+  for (const x of namn.split(", ")) assert.ok(x in modul, `app.js importerar ${x} som inte finns i ${fil}`);
+}
+for (const [, id] of app.matchAll(/\$\("#([a-zåäö]+)[" ]/g)) assert.ok(html.includes(`id="${id}"`), `app.js letar efter #${id} som inte finns i index.html`);
+// Knapparna i texten öppnar kartrutan: ett okänt id kastar när man trycker.
+const knappar = [...(html + readFileSync(new URL("./plan.js", import.meta.url), "utf8")).matchAll(/data-(plats|rutt)="(\w+)"/g)];
+assert.ok(knappar.length, "inga kartknappar hittades");
+for (const [, typ, id] of knappar) assert.ok(typ === "plats" ? PLATSER[id] : RUTTER.some((r) => r.id === id), `okänd ${typ} ${id}`);
+for (const [, id] of html.matchAll(/href="#([^"]+)"/g)) assert.ok(html.includes(`id="${id}"`), `länk till #${id} som inte finns`);
 // modulepreload hämtar modulerna parallellt med app.js. Fel adress ger dubbel hämtning i stället.
 assert.deepEqual([...html.matchAll(/rel="modulepreload" href="([a-z]+\.js\?v=dev)"/g)].map((m) => m[1]).sort(), importer.map((s) => s.slice(8, -1)).sort());
 // Typsnitten är självhostade (2026-11-25): varje @font-face (och preload) måste peka på en fil som finns. Preload av typsnitten gjorde FCP 200 ms sämre i 390 px på Slow 4G, så de laddas via stil.css.

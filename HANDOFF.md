@@ -291,3 +291,9 @@ Inte omräknat, daterat på sidan: fisket, Engineering 215 till 300, Tailoring, 
 Metod: headless Playwright mot `wow.gg/auction-house/forever?q=<namn>&region=eu&faction=alliance`, raden med rätt `data-item-id`, `data-copper` under `minBuyout` och `median`, antalet sist i radens text. 212 sökningar tog runt 25 minuter utan spärr. Skript i `%TEMP%\aifabriken-lanes\kvot-wow\`: `fetch.mjs`, `boeskriv.py`, `pris.py` (räknar om tabellerna, träffar bara texterna från 2 december), `vy.mjs`, `bock.mjs`. Forever-recept, nivåer och priser går att läsa ur wikins API (`api.php?action=parse&prop=wikitext`), och nether-tooltipen svarar på `curl`. Wowheads sök svarar 403.
 
 "X s" i vyerna Roadmap, Missa inte, Köp och sälj och Mål ritas som silvermynt: skriv "sekunder" när det är tid.
+
+## 2026-12-23: kvotbatch omgång 2 (agent, worktree `_wt/wow-1223b`, gren `kvot2/2026-12-23`): klar
+
+Arbetslistan var auditrader som aldrig mätts; resultaten står i CONTEXT §Audits. Mätningen gav ett synligt fel, rättat: rutorna under Bocka av i Legacy stack ut ur sina ramar i 1280 och 360 px och gav sidscroll i 320 px (BACKLOG). Dependabot-larm är påslagna för repot (`gh api -X PUT repos/buildapp-se/wow/vulnerability-alerts`, de var av). Search Console är inte mätt: inloggningen har gått ut, och sidan är ändå `noindex`.
+
+Metod: `aifabriken/tools/audit-run.mjs` och `audit-suite.ts` med `--root C:/dev/_wt`; wow saknas i `aifabriken/audits/projects.json`, så sviten fick en egen konfiguration. Egna skript i `%TEMP%\aifabriken-lanes\kvot2-wow\`: `matris.mjs` (ramarna), `wcag.mjs` (axe, kontrast, reflow, textavstånd), `kbd.mjs` (tangentbord). Sett, inte rättat: stapeln "Köp" för Waylaid Crate klipps 2 till 8 px under 400 px (samma som nattpass 8).

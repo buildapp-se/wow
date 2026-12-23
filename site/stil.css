@@ -208,7 +208,13 @@ code, .kolumner .bock > span { min-width: 0; overflow-wrap: break-word; }
 .matris { display: grid; grid-template-columns: minmax(110px, 1fr) repeat(var(--cols), minmax(62px, auto)); align-items: center; column-gap: 8px; max-width: 460px; }
 .rad { font-weight: 500; }
 .matris .bock input:checked + span { text-decoration: none; color: var(--mässing); }
-#utmaningar { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; align-items: start; }
+#utmaningar { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(354px, 100%), 1fr)); gap: 14px; align-items: start; }
+/* Raderna i matrisen behöver 320 px. Får de inte plats (smal telefon eller stor text) står namnet på egen rad över rutorna. */
+#utmaningar fieldset { container-type: inline-size; }
+@container (max-width: 319px) or (max-width: 18.8em) {
+  .matris { grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); }
+  .matris .rad { grid-column: 1 / -1; padding-top: 6px; }
+}
 #utmaningar fieldset { margin: 0; }
 .räknare { position: sticky; top: 0; z-index: 2; background: var(--mässing); color: #0e2f6e; padding: 10px 16px; margin: 1em 0; font-weight: 600; }
 .räknare span { display: block; font-weight: 500; }

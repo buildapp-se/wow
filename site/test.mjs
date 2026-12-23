@@ -147,6 +147,8 @@ assert.match(html, /<meta name="robots" content="noindex, nofollow">/);
 const fyra = readFileSync(new URL("./404.html", import.meta.url), "utf8");
 assert.match(fyra, /<meta name="robots" content="noindex, nofollow">/);
 assert.match(fyra, /<a href="\/wow\/">/);
+// Varje dungeonkarta har sitt eget svar direkt under sig: ett gemensamt under båda låg 316 px utanför fönstret i 1280x800.
+assert.match(readFileSync(new URL("./app.js", import.meta.url), "utf8"), /<\/figure><p class="dvald" aria-live="polite"><\/p>`\)\.join/);
 // CSP: bara egna skript, inga inline-skript (OWASP 2026-11-24).
 assert.match(html, /<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'( https:\/\/[a-z.]+)*;/);
 // Filerna cachas i 4 h. Utan version i adressen möter ny HTML gammal app.js och sidan blir tom.

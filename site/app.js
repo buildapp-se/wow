@@ -250,7 +250,7 @@ $("#dkartor").innerHTML = [["ek", -3, "Eastern Kingdoms"], ["ka", -6, "Kalimdor"
     const lo = Math.min(...g.d.map((d) => d.lo));
     return `<button type="button" class="dpin${g.d.some((d) => d.ungefar) ? " ungefar" : ""}" data-d="${g.d.map((d) => d.i).join(" ")}" style="left:${g.x}%;top:${g.y}%;--f:${farg(lo)}" title="${g.d.map(dnamn).join("&#10;")}" aria-label="${g.d.map(dnamn).join("; ")}">${lo}</button>`;
   }).join("")}
-</div><figcaption>${namn}</figcaption></figure>`).join("") + `<p class="dvald" id="dvald" aria-live="polite"></p>`;
+</div><figcaption>${namn}</figcaption></figure><p class="dvald" aria-live="polite"></p>`).join("");
 $("#dlista tbody").innerHTML = [...DUNGEONKARTA].sort((a, b) => b.lo - a.lo || b.hi - a.hi).map((d) => `<tr data-d="${d.i}">
   <td data-sort-value="${d.lo}">${d.lo} till ${d.hi}</td><td><button type="button" class="plats" data-d="${d.i}">${d.namn}</button>${d.delas ? ` <small>${d.delas}</small>` : ""}</td><td>${d.zon}</td>
   ${d.quests ? `<td>${d.alliance}</td><td>${d.quests}</td>` : `<td data-sort-value="">inte listat</td><td data-sort-value="">inte listat</td>`}</tr>`).join("");
@@ -258,7 +258,9 @@ const dvalj = (pins) => {
   document.querySelectorAll("#dungeons .vald").forEach((e) => e.classList.remove("vald"));
   const ids = pins.flatMap((p) => { p.classList.add("vald"); return p.dataset.d.split(" "); });
   for (const i of ids) document.querySelector(`#dlista tr[data-d="${i}"]`).classList.add("vald");
-  $("#dvald").innerHTML = ids.map((i) => DUNGEONKARTA[i]).map((d) => `<a href="${wh("zone", d.wz)}" rel="noopener"><strong>${d.namn}</strong></a> ${d.lo} till ${d.hi}, ${d.zon}`).join("<br>");
+  // Svaret står under kartan man tryckte på: under båda kartorna låg det utanför fönstret.
+  document.querySelectorAll(".dvald").forEach((e) => { e.textContent = ""; });
+  pins[0].closest(".karta").nextElementSibling.innerHTML = ids.map((i) => DUNGEONKARTA[i]).map((d) => `<a href="${wh("zone", d.wz)}" rel="noopener"><strong>${d.namn}</strong></a> ${d.lo} till ${d.hi}, ${d.zon}`).join("<br>");
 };
 // På smal skärm täcker markörer varandra (Razorfen Kraul och Downs 8 px isär i 390 px) och den undre går inte att trycka på.
 // Ett tryck visar därför alla markörer som överlappar den man träffade.

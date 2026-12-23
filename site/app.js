@@ -231,8 +231,11 @@ function visa() {
 addEventListener("hashchange", visa);
 // Läget sparas i historikposten: webbläsaren återställer det innan raderna är ritade, så omladdning och Bakåt tappade platsen.
 history.scrollRestoration = "manual";
+// Safari scrollar till vyns länk medan sidan laddar om, även med "manual". Tills load sparas därför inget, om inte läsaren själv rört sig.
+let laddar = !!history.state;
+for (const h of ["wheel", "pointerdown", "keydown", "hashchange"]) addEventListener(h, () => { laddar = false; }, { once: true, passive: true });
 let vila;
-addEventListener("scroll", () => { clearTimeout(vila); vila = setTimeout(() => history.replaceState({ y: scrollY }, ""), 200); }, { passive: true });
+addEventListener("scroll", () => { clearTimeout(vila); vila = setTimeout(() => { if (!laddar) history.replaceState({ y: scrollY }, ""); }, 200); }, { passive: true });
 
 for (const id of ["handel", "roadmap", "mal", "missa"]) mynt(document.getElementById(id));
 initSortable();
@@ -289,10 +292,11 @@ tona();
 $("#dniva").addEventListener("input", (e) => { valj("niva", e.target.value); tona(); });
 document.querySelectorAll("table[data-sort-key]").forEach(sortable);
 // Får tabellen plats behöver ramen inte scrolla i sidled, och då kan rubrikraden följa med ner (stil.css). En dold vy är 0 px bred och säger inget.
-const ryms = new ResizeObserver((rutor) => { for (const { target: t } of rutor) if (t.clientWidth) t.classList.toggle("ryms", t.scrollWidth <= t.clientWidth); });
-document.querySelectorAll(".tabell").forEach((t) => ryms.observe(t));
+// Tabellen mäts också: sorteringspilen gör en kolumn bredare utan att ramen ändras.
+const ryms = new ResizeObserver((rutor) => { for (const { target } of rutor) { const t = target.closest(".tabell"); if (t.clientWidth) t.classList.toggle("ryms", t.scrollWidth <= t.clientWidth); } });
+document.querySelectorAll(".tabell, .tabell > table").forEach((t) => ryms.observe(t));
 // Sist, när allt är renderat: annars hamnar en direktlänk till en rubrik fel när innehållet ovanför växer.
 visa();
-// Safari scrollar till vyns länk efter load även vid omladdning: gå tillbaka en gång till.
-if (history.state) addEventListener("load", () => requestAnimationFrame(tillbaka), { once: true });
+// Gå tillbaka en gång till efter Safaris scroll, men dra inte tillbaka en läsare som redan scrollar.
+addEventListener("load", () => requestAnimationFrame(() => { if (laddar) tillbaka(); laddar = false; }), { once: true });
 $("#laddfel").remove();

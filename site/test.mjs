@@ -156,6 +156,11 @@ assert.match(readFileSync(new URL("./app.js", import.meta.url), "utf8"), /functi
 // Rubrikraden följer med i långa tabeller bara om ramen inte scrollar.
 assert.match(readFileSync(new URL("./app.js", import.meta.url), "utf8"), /classList\.toggle\("ryms", t\.scrollWidth <= t\.clientWidth\)/);
 assert.match(readFileSync(new URL("./stil.css", import.meta.url), "utf8"), /\.tabell\.ryms \{ overflow: visible; \}/);
+// Sorteringspilen breddar tabellen men inte ramen: utan att tabellen mäts stack den ut 14 px utanför.
+assert.match(readFileSync(new URL("./app.js", import.meta.url), "utf8"), /"\.tabell, \.tabell > table"\)\.forEach\(\(t\) => ryms\.observe/);
+// Omladdning på långsamt nät: Safaris egen scroll får inte sparas som läsarens plats, och den som redan scrollar får inte dras tillbaka.
+assert.match(readFileSync(new URL("./app.js", import.meta.url), "utf8"), /if \(!laddar\) history\.replaceState/);
+assert.match(readFileSync(new URL("./app.js", import.meta.url), "utf8"), /if \(laddar\) tillbaka\(\)/);
 // CSP: bara egna skript, inga inline-skript (OWASP 2026-11-24).
 assert.match(html, /<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'( https:\/\/[a-z.]+)*;/);
 // Filerna cachas i 4 h. Utan version i adressen möter ny HTML gammal app.js och sidan blir tom.

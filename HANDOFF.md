@@ -313,3 +313,10 @@ Sidan använd som en besökare i headless Chromium, Firefox och WebKit, 393 och 
 Prövat utan fel: spärrad lagring, trasigt sparat val, nätet borta med kartrutan öppen, rutterna med piltangent, bock med mellanslag och omladdning. Diffen är inte granskad av en separat agent: verktyget fanns inte i körningen.
 
 Fälla: `scrollWidth` är 0 i en dold vy, så tabellmätningen hoppar över element utan bredd. Playwright stänger av webbläsarens bakåtcache, så Bakåt där är det sämsta fallet. Skript i `%TEMP%\aifabriken-lanes\kvot4-wow\`: `form.mjs` (valen), `flow.mjs <adress>` (kartan, rubrikraden, kartrutan), `svep.mjs` (bredder), `udda.mjs`.
+## 2026-12-23: round 5 review (agent, worktree `_wt/wow-1223p`, gren `kvot5/2026-12-23`): klar
+
+Hela dagens diff (3090e3a till 301e029) läst av en agent som inte skrivit den. Två fel som dagens ändringar infört är rättade, detaljer i BACKLOG: platsen vid omladdning på långsamt nät, och sorteringspilen i tabeller som precis ryms. Inget återställt.
+
+Granskat utan fel: bocklogiken i `site/logik.js` (alla 196 bocknycklar och 45 rubrik-id:n lika med gårdagens version i webbläsaren), valen i `sessionStorage`, kartrutan, dungeonkartan, Legacy-rutorna, vinst och ordning i Affärer och netto i Engineering till 215 (omräknade ur cellerna), och de nya föremålen, väskorna och Eureka! mot nether-tooltipen. AH-priserna är inte hämtade på nytt från wow.gg, bara räknade på.
+
+Kvar i WebKit: börjar läsaren själv scrolla innan sidan laddat klart gäller webbläsarens egen scroll, inte den sparade platsen. Och ett klick på en länk inom 200 ms efter scroll sparar inte det sista läget, i alla tre. Skript i `%TEMP%\aifabriken-lanes\kvot5-wow\`: `ids.mjs`, `sort2.mjs`, `last.mjs`, `wk.mjs`, `rak.py`.

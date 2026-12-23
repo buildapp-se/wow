@@ -3,6 +3,8 @@
 // Urvalet är mitt: Wowheads statfördelning (spell power, Intellect, crit), utan Horde-saker, PvP och raid. Wowheads BiS-tabell för Phase 1 är tom.
 // 2026-11-20: borttaget det som binder vid upplockning men stod som bank-altens (Novice Arcanist's Sash, Glimmering och Radiant Staff, Brilliant Wand, Robe of the Archmage), Highlander-sakerna och Ironbark Staff (League of Arathor, PvP) och Rose Colored Goggles (Engineering 230).
 export const GEAR = [
+  ["1 till 9", "Trollstav", 11287, "Lesser Magic Wand", 5, "", "Bank-alten, Enchanting 10"],
+  ["1 till 9", "Trollstav", 279896, "Deepblaze", 9, "", "Quest: Old Ironforge Incursion, Hall of Thanes"],
   ["10 till 19", "Hals", 273457, "Sorcerer Collar", 17, 2, "Rethilgore, Shadowfang Keep"],
   ["10 till 19", "Hals", 273088, "Snake Eye Kaleidoscope", 17, 1, "Lady Anacondra, Wailing Caverns"],
   ["10 till 19", "Axlar", 4315, "Reinforced Woolen Shoulders", 19, 4, "Bank-alten, Tailoring"],
@@ -19,9 +21,11 @@ export const GEAR = [
   ["10 till 19", "Ring", 1449, "Minor Channeling Ring", 17, 2, "Quest: WANTED: Chok'sul"],
   ["10 till 19", "Vapen", 271095, "Fang of Magmatus", 13, 4, "Magmatus, Hall of Thanes"],
   ["10 till 19", "Vapen", 890, "Twisted Chanter's Staff", 19, 10, "Okänd drop, BoE"],
+  ["10 till 19", "Trollstav", 11288, "Greater Magic Wand", 13, "", "Bank-alten, Enchanting 70"],
   ["10 till 19", "Trollstav", 6677, "Spellcrafter Wand", 17, "", "Quest: Retrieval for Mauren"],
   ["10 till 19", "Trollstav", 8071, "Sizzle Stick", 15, "", "Quest: Deviate Eradication"],
   ["20 till 29", "Huvud", 4322, "Enchanter's Cowl", 28, 10, "Bank-alten, Tailoring"],
+  ["20 till 29", "Huvud", 10502, "Spellpower Goggles Xtreme", 20, "", "Du själv, Engineering 225 (Expert från nivå 20). Receptet är världsdrop, köp på AH"],
   ["20 till 29", "Hals", 6695, "Stygian Bone Amulet", 29, "", "Blind Hunter, Razorfen Kraul"],
   ["20 till 29", "Axlar", 6685, "Death Speaker Mantle", 27, 11, "Death Speaker Jargba, Razorfen Kraul"],
   ["20 till 29", "Axlar", 5274, "Rose Mantle", 20, 5, "Quest: Morganth"],
@@ -53,6 +57,8 @@ export const GEAR = [
   ["30 till 39", "Vapen", 873, "Staff of Jordan", 35, 20, "Okänd drop, BoE, köp på AH"],
   ["30 till 39", "Vapen", 7713, "Illusionary Rod", 34, 6, "Arcanist Doan, Scarlet Monastery"],
   ["30 till 39", "Vapen", 7714, "Hypnotic Blade", 34, 8, "Arcanist Doan, Scarlet Monastery"],
+  ["30 till 39", "Offhand", 7515, "Celestial Orb", 35, 3, "Quest: Celestial Power, efter Uldaman"],
+  ["30 till 39", "Trollstav", 7514, "Icefury Wand", 30, 3, "Quest: Mage's Wand, efter Scarlet Monastery Library"],
   ["30 till 39", "Trollstav", 5249, "Burning Sliver", 30, "", "Quest: Crushridge Warmongers"],
   ["40 till 49", "Huvud", 10033, "Red Mageweave Headband", 43, 20, "Bank-alten, Tailoring"],
   ["40 till 49", "Hals", 13085, "Horizon Choker", 46, 14, "Okänd drop, BoE, köp på AH"],

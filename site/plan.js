@@ -168,7 +168,7 @@ export const PLAN = [
     { typ: "Spara", vad: "Dreamfoil", id: 13463, antal: 40, ...rikt("Dreamfoil"), plats: "ahSw", nar: "1 till 16 dec" },
     { typ: "Spara", vad: "Heart of Fire", id: 7077, antal: 10, ...rikt("Heart of Fire"), plats: "ahSw", nar: "1 till 16 dec" },
   ] },
-  { fas: "Nivå 60 till raid", tid: "25 nov till 9 dec", budget: "Sälj det du sparat. Köp bara under maxpris", gor: ["Journeyman Riding 1 000 g, 900 g vid Honored. Drakefire Amulet klar. PvP Rank 3"], rader: [
+  { fas: "Nivå 60 till raid", tid: "25 nov till 9 dec", budget: "Epic mount kostar 200 g utöver ridningen. Sälj det du sparat. Köp bara under maxpris", gor: ["Journeyman Riding 1 000 g, 900 g vid Honored. Drakefire Amulet klar. PvP Rank 3"], rader: [
     { typ: "Sälj", vad: "Pristine Leather, Frilled Lichen", antal: "Allt", saljText: priser("Pristine Leather", "Frilled Lichen"), plats: "ahSw", nar: "Löpande" },
     { typ: "Sälj", vad: "Rosecap, Bauxite, Pristine Hide", antal: "Allt", saljText: priser("Rosecap", "Bauxite", "Pristine Hide"), plats: "ahSw", nar: "Löpande" },
     { typ: "Sälj", vad: "Det du sparat på nivå 50 till 60", antal: "Allt", saljText: "Riktpriset där", plats: "ahSw", nar: "Löpande" },
@@ -375,6 +375,7 @@ export const PHASES = [
   {
     nar: "60 till 9 dec", titel: "Epic och Onyxia", tim: "6 h om dagen ger 60 runt 25 nov",
     gor: ["Journeyman Riding: 1 000 g, 900 g vid Honored", "Drakefire Amulet klar: The True Masters, Blackrock Depths, Stormwind, Upper Blackrock Spire", "Bygg fire resistance till Onyxia", "PvP Rank 3 för en Legacy-poäng"],
+    kop: ["Epic mount: 200 g utöver ridningen"],
     salj: ["Det du sparat på nivå 50 till 60: riktpriset i tabellen på Köp och sälj, från 26 nov", `Hälften av fire-varorna från 1 dec: ${priser("Elemental Fire", "Dreamfoil", "Heart of Fire")}`],
     inte: ["Köp inte Gift of Galloping för 150 g före epic mount"],
   },

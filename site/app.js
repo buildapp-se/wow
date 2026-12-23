@@ -263,7 +263,7 @@ $("#dlista").addEventListener("click", (e) => {
   if (!b) return;
   const pin = [...document.querySelectorAll(".dpin")].find((p) => p.dataset.d.split(" ").includes(b.dataset.d));
   dvalj([pin]);
-  pin.scrollIntoView({ block: "center", behavior: "smooth" });
+  pin.scrollIntoView({ block: "center" }); // utan behavior: stil.css bestämmer, så att reducerad rörelse gäller
 });
 $("#dniva").addEventListener("input", (e) => {
   const n = Number(e.target.value);

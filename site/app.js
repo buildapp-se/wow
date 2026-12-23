@@ -193,6 +193,7 @@ document.querySelectorAll(".vy").forEach((s) => rubriker(s).forEach((h) => {
 }));
 const tillbaka = () => scrollTo({ top: history.state?.y, behavior: "instant" });
 function visa() {
+  dialog.close(); // Bakåt bytte annars vy bakom den öppna kartrutan
   // En avkapad länk ("#mal%") får decodeURIComponent att kasta: då blir det Roadmap i stället för halvritad meny.
   let id = location.hash.slice(1);
   try { id = decodeURIComponent(id); } catch {}

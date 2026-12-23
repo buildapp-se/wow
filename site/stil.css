@@ -168,7 +168,7 @@ dialog::backdrop { background: rgba(6, 18, 44, .75); }
 /* Tabeller */
 .tabell { overflow-x: auto; border: 1px solid var(--linje); background: var(--papper); margin: 1em 0; }
 /* En ram som scrollar fångar rubrikradens sticky: "Dyra föremål" är 9 000 px och visade bara mynt utan kolumnnamn. app.js sätter ryms. */
-.tabell.ryms { overflow: visible; }
+@media (min-width: 921px) { .tabell.ryms { overflow: visible; } }
 .ryms tbody :is(a, button, input) { scroll-margin-top: 60px; } /* fokus hamnar under rubrikraden, inte bakom */
 table { border-collapse: collapse; width: 100%; font-size: .98rem; line-height: 1.4; }
 th, td { padding: 10px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--linje); }
@@ -177,7 +177,6 @@ thead th { position: sticky; top: 0; z-index: 2; background: var(--papper-2); pa
 td { min-width: 96px; }
 td:first-child { min-width: 130px; }
 /* Tabeller där ordningen är innehållet får inga sorteringsknappar: samma luft och typsnitt på rubrikerna. */
-#perkar thead th { position: static; } /* Legacy-räknaren ligger redan klistrad där */
 table:not([data-sort-key], #plan) thead th { padding: 11px 12px; font: 600 1.1rem "Barlow Condensed", sans-serif; }
 .sort-head { all: unset; box-sizing: border-box; display: block; width: 100%; min-height: 44px; padding: 11px 12px; font: 600 1.1rem "Barlow Condensed", sans-serif; cursor: pointer; }
 .sort-head:hover { color: var(--mässing); }

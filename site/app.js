@@ -288,8 +288,8 @@ $("#dniva").value = valt("niva", "");
 tona();
 $("#dniva").addEventListener("input", (e) => { valj("niva", e.target.value); tona(); });
 document.querySelectorAll("table[data-sort-key]").forEach(sortable);
-// Får tabellen plats behöver ramen inte scrolla i sidled, och då kan rubrikraden följa med ner (stil.css).
-const ryms = new ResizeObserver((rutor) => { for (const { target: t } of rutor) t.classList.toggle("ryms", t.scrollWidth <= t.clientWidth); });
+// Får tabellen plats behöver ramen inte scrolla i sidled, och då kan rubrikraden följa med ner (stil.css). En dold vy är 0 px bred och säger inget.
+const ryms = new ResizeObserver((rutor) => { for (const { target: t } of rutor) if (t.clientWidth) t.classList.toggle("ryms", t.scrollWidth <= t.clientWidth); });
 document.querySelectorAll(".tabell").forEach((t) => ryms.observe(t));
 // Sist, när allt är renderat: annars hamnar en direktlänk till en rubrik fel när innehållet ovanför växer.
 visa();

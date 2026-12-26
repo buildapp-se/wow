@@ -1,10 +1,10 @@
 ---
 schemaVersion: 1
 status: active
-currentGoal: Handlingsplanen är live på buildapp.se/wow inför släppet 5 november 2026
-nextAction: Efter släppet: byt riktpriserna i site/plan.js mot riktiga AH-priser, se BACKLOG.md
+currentGoal: "Handlingsplanen på buildapp.se/wow hålls aktuell efter släppet 2026-11-05, med riktiga AH-priser."
+nextAction: "Kontrollera i spelet om Mister Graphed säljer mer än Gift of Galloping (P1), och stäm av yrkeskrav och Legacy-kostnad mot spelet (P1)."
 blockers: []
-reviewedAt: 2026-12-23
+reviewedAt: 2026-12-26
 ---
 
 # Handoff

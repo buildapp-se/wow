@@ -320,3 +320,11 @@ Hela dagens diff (3090e3a till 301e029) läst av en agent som inte skrivit den. 
 Granskat utan fel: bocklogiken i `site/logik.js` (alla 196 bocknycklar och 45 rubrik-id:n lika med gårdagens version i webbläsaren), valen i `sessionStorage`, kartrutan, dungeonkartan, Legacy-rutorna, vinst och ordning i Affärer och netto i Engineering till 215 (omräknade ur cellerna), och de nya föremålen, väskorna och Eureka! mot nether-tooltipen. AH-priserna är inte hämtade på nytt från wow.gg, bara räknade på.
 
 Kvar i WebKit: börjar läsaren själv scrolla innan sidan laddat klart gäller webbläsarens egen scroll, inte den sparade platsen. Och ett klick på en länk inom 200 ms efter scroll sparar inte det sista läget, i alla tre. Skript i `%TEMP%\aifabriken-lanes\kvot5-wow\`: `ids.mjs`, `sort2.mjs`, `last.mjs`, `wk.mjs`, `rak.py`.
+
+## 2026-12-26: round 6, fault injection (agent, worktree `_wt/wow-1226c`, gren `kvot/2026-12-26`): klar
+
+Det enda sidan sparar är bockarna (`localStorage`, bekräftas direkt) och valen (`sessionStorage`). Fyra fel rättade, detaljer i BACKLOG: köpråd efter säljperiodens slut, bockar som inte sparades utan att det sades, gamla bockar vid Bakåt i Chrome, och trasiga prisdata som testet släppte igenom. Bocknycklarna är oförändrade. `pris()` kastar nu på ett pris som saknas, så felet stoppas av testet i stället för att bli 0.
+
+Prövat utan fel: två flikar, omladdning, avhuggen `index.html`, tom `stil.css`, noll och tomt i `MEDIAN`. Inga godkända förslag för wow i `elwyn-dash/docs/proposals.json`. Inte gjort: Stryker är inte omkört (raderna i `stryker.config.json` är flyttade efter ändringen), och Chromes riktiga bakåtcache gick inte att få igång i headless, bara den vanliga Bakåt-vägen är provad.
+
+Skript i `%TEMP%\aifabriken-lanes\round6-wow\`: `inj.mjs <adress>` (lagringen), `back.mjs <adress>` (Bakåt), `slut.mjs <adress>` (perioderna), `mut.mjs <repo>` (prisdata mot testet).

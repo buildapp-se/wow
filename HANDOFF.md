@@ -328,3 +328,7 @@ Det enda sidan sparar är bockarna (`localStorage`, bekräftas direkt) och valen
 Prövat utan fel: två flikar, omladdning, avhuggen `index.html`, tom `stil.css`, noll och tomt i `MEDIAN`. Inga godkända förslag för wow i `elwyn-dash/docs/proposals.json`. Inte gjort: Stryker är inte omkört (raderna i `stryker.config.json` är flyttade efter ändringen), och Chromes riktiga bakåtcache gick inte att få igång i headless, bara den vanliga Bakåt-vägen är provad.
 
 Skript i `%TEMP%\aifabriken-lanes\round6-wow\`: `inj.mjs <adress>` (lagringen), `back.mjs <adress>` (Bakåt), `slut.mjs <adress>` (perioderna), `mut.mjs <repo>` (prisdata mot testet).
+
+## 2026-12-26: köpperioder i Spara (session EdgeDeck-batch): klar
+
+Patrik sade ja till att märka varor vars köpperiod är slut. `kopSlut` i `site/plan.js`, test i `site/test.mjs`, sett i Chrome vid 393 och 1 280 px. Raderna under Sälj är orörda: de går fortfarande att sälja.

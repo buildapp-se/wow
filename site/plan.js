@@ -43,6 +43,12 @@ export const passerad = (text, idag) => {
   return r ? `Perioden slutade ${datum(r.salj[1])}` : "";
 };
 
+// Sista köpdagen för en vara att spara på har passerat. Den går att sälja ändå, men köpt nu är den köpt för sent.
+export const kopSlut = (vara, idag) => {
+  const r = GANTT.find((x) => x.kop[1] < idag && x.varor.includes(vara));
+  return r ? `Köpperioden slutade ${datum(r.kop[1])}` : "";
+};
+
 // Det du tillverkar. Priser per styck i koppar, wow.gg EU Alliance PvE 23 dec, lägsta utköp, samma dag som Affärer i index.html (testet fäller om de skiljer sig). kostnad är det högsta du ska betala i material.
 export const RECEPT = [
   { vad: "Bronze Tube", id: 4371, krav: "Engineering 105", mat: "2 Bronze Bar, 1 Weak Flux", kostnad: 2 * 223 + 100, salj: 555, vendor: 200, kopare: "Lådor, quest Look to the Stars, 13 recept" },

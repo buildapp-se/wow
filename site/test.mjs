@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { PERKS, CLASSES, GOALS, CHALLENGES, buildFor, buildError, stegFor } from "./data.js";
 import { GEAR } from "./mage.js";
 import { numberOf, cellValue, compareValues, orderedRows, sortable, initSortable } from "./sortable.js";
-import { wh, HANDEL, PLAN, PLATSER, RUTTER, BOE, AH, golv, PHASES, RECEPT, GANTT, MILSTOLPAR, START, SLUT, passerad, dag, pct, datum, pris, rikt, bockId } from "./plan.js";
+import { wh, HANDEL, PLAN, PLATSER, RUTTER, BOE, AH, golv, PHASES, RECEPT, GANTT, MILSTOLPAR, START, SLUT, passerad, kopSlut, dag, pct, datum, pris, rikt, bockId } from "./plan.js";
 import { KEY, load, save, alltSparat, nyId, flyttaGamla, valt, valj, farg } from "./logik.js";
 
 assert.equal(Object.keys(PERKS).length, 21, "Blizzard anger 21 perkar");
@@ -98,6 +98,10 @@ assert.ok(MILSTOLPAR.every(([d]) => dag(d) > 0 && dag(d) < dag(SLUT)));
 assert.deepEqual(["2026-12-16", "2026-12-17"].map((d) => passerad("Elemental Fire: högst 8 s", d)), ["", "Perioden slutade 16 dec"]);
 assert.equal(passerad("Waylaid Crates", "2026-12-17"), "Perioden slutade 26 nov");
 assert.deepEqual([passerad("Black Lotus", "2027-01-31"), passerad("Bronze Tube", "2027-01-31")], ["", ""]);
+// Sista köpdagen gäller hela dagen, och varje vara i planen att spara på finns i schemat.
+assert.deepEqual(["2026-11-26", "2026-11-27"].map((d) => kopSlut("Rosecap", d)), ["", "Köpperioden slutade 26 nov"]);
+assert.equal(kopSlut("Black Lotus", "2026-12-04"), "Köpperioden slutade 3 dec");
+assert.ok(HANDEL.every((r) => kopSlut(r.vad, "2027-01-31")));
 // Tillverkning: kalkylerna ska stämma mot recepten, och försäljning måste ge vinst.
 const kostnad = (vad) => RECEPT.find((r) => r.vad === vad).kostnad;
 assert.equal(kostnad("Bronze Framework"), 652);

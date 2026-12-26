@@ -1,5 +1,5 @@
 import { PERKS, TREES, CLASSES, GOALS, CHALLENGES, REWARDS, buildFor, stegFor } from "./data.js?v=dev";
-import { PHASES, PLAN, PLATSER, RUTTER, BOE, golv, GANTT, MILSTOLPAR, RECEPT, START, SLUT, passerad, dag, pct, datum, pris, wh, bockId, DUNGEONKARTA } from "./plan.js?v=dev";
+import { PHASES, PLAN, PLATSER, RUTTER, BOE, golv, GANTT, MILSTOLPAR, RECEPT, START, SLUT, passerad, kopSlut, dag, pct, datum, pris, wh, bockId, DUNGEONKARTA } from "./plan.js?v=dev";
 import { initSortable, sortable } from "./sortable.js?v=dev";
 import { GEAR } from "./mage.js?v=dev";
 import { KEY, load, save, alltSparat, nyId, flyttaGamla, valt, valj, farg } from "./logik.js?v=dev";
@@ -117,9 +117,12 @@ const typKlass = { "Köp": "kop", "Samla": "samla", "Spara": "spara", "Sälj": "
 const lankar = (t) => t.replace(/\[(plats|rutt):(\w+)\]/g, (_, typ, id) => knapp(typ, id, typ === "plats" ? PLATSER[id].namn : RUTTER.find((r) => r.id === id).namn));
 const varCell = (r) => r.plats ? knapp("plats", r.plats, PLATSER[r.plats].namn) : r.rutt ? knapp("rutt", r.rutt, `Rutt: ${RUTTER.find((x) => x.id === r.rutt).zonNamn}`) : r.var ?? "";
 // Under namnet och inte i kolumnen När: den ligger utanför skärmen på mobil.
-const slutText = (r) => { const p = r.nar && passerad(r.vad, idag); return p ? `<br><small>${r.typ === "Spara" ? "<strong>Köp inte.</strong> " : ""}${p}</small>` : ""; };
+const slutText = (r) => {
+  const spara = r.typ === "Spara", p = r.nar && (passerad(r.vad, idag) || (spara && kopSlut(r.vad, idag)));
+  return p ? `<br><small>${spara ? "<strong>Köp inte.</strong> " : ""}${p}</small>` : "";
+};
 $("#plan tbody").innerHTML = PLAN.map((f, n) => {
-  const kapital = f.rader.filter((r) => r.typ === "Spara" && r.kop && !passerad(r.vad, idag)).reduce((a, r) => a + r.antal * r.kop, 0);
+  const kapital = f.rader.filter((r) => r.typ === "Spara" && r.kop && !kopSlut(r.vad, idag)).reduce((a, r) => a + r.antal * r.kop, 0);
   const cell = `<th class="plan-fas" scope="rowgroup" rowspan="${f.rader.length + 1}"><div><b>${f.fas}</b><small>${f.tid}</small>
     ${f.budget ? `<small>${f.budget}</small>` : ""}${kapital ? `<small>Spara för högst ${pris(kapital)}</small>` : ""}</div></th>`;
   return `<tr class="plan-start">${cell}<td colspan="9" class="plan-gor">${f.gor.map((t, i) => box(nyId(`plang${n}-${i}`, bockId("plang", t)), lankar(t))).join("")}</td></tr>`

@@ -1,8 +1,8 @@
 import { PERKS, TREES, CLASSES, GOALS, CHALLENGES, REWARDS, buildFor, stegFor } from "./data.js?v=dev";
-import { PHASES, PLAN, PLATSER, RUTTER, BOE, golv, GANTT, MILSTOLPAR, RECEPT, START, SLUT, dag, pct, datum, pris, wh, bockId, DUNGEONKARTA } from "./plan.js?v=dev";
+import { PHASES, PLAN, PLATSER, RUTTER, BOE, golv, GANTT, MILSTOLPAR, RECEPT, START, SLUT, passerad, dag, pct, datum, pris, wh, bockId, DUNGEONKARTA } from "./plan.js?v=dev";
 import { initSortable, sortable } from "./sortable.js?v=dev";
 import { GEAR } from "./mage.js?v=dev";
-import { KEY, load, save, nyId, flyttaGamla, valt, valj, farg } from "./logik.js?v=dev";
+import { KEY, load, save, alltSparat, nyId, flyttaGamla, valt, valj, farg } from "./logik.js?v=dev";
 
 const $ = (s) => document.querySelector(s);
 
@@ -29,15 +29,18 @@ function mynt(rot) {
   }
 }
 
+const idag = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Stockholm" });
+
 // Roadmap
+const medSlut = (t) => { const p = passerad(t, idag); return `<li>${t}${p && `. <strong>${p}</strong>`}</li>`; };
 $("#tidslinje").innerHTML = PHASES.map((f, i) => `<li>
   <div class="tid"><b>${f.nar}</b>${f.tim ? `<small>${f.tim}</small>` : ""}</div>
   <div class="steg-kort">
     <h3>${f.titel}</h3>
     <div class="kolumner">
       <div><h4>Gör</h4>${f.gor.map((t, n) => box(nyId(`p${i}-${n}`, bockId("p", t)), t)).join("")}</div>
-      ${f.kop ? `<div><h4>Köp</h4><ul>${f.kop.map((t) => `<li>${t}</li>`).join("")}</ul></div>` : ""}
-      ${f.salj ? `<div><h4>Sälj</h4><ul>${f.salj.map((t) => `<li>${t}</li>`).join("")}</ul></div>` : ""}
+      ${f.kop ? `<div><h4>Köp</h4><ul>${f.kop.map(medSlut).join("")}</ul></div>` : ""}
+      ${f.salj ? `<div><h4>Sälj</h4><ul>${f.salj.map(medSlut).join("")}</ul></div>` : ""}
       ${f.inte ? `<div class="inte"><h4>Gör inte</h4><ul>${f.inte.map((t) => `<li>${t}</li>`).join("")}</ul></div>` : ""}
     </div>
   </div></li>`).join("");
@@ -46,14 +49,13 @@ $("#tidslinje").innerHTML = PHASES.map((f, i) => `<li>
 const linjer = MILSTOLPAR.map(([d]) => `<i class="g-linje" style="left:${pct(d)}%"></i>`).join("");
 const stapel = (typ, text, [a, b]) => `<span class="stapel ${typ}" style="left:${pct(a)}%;width:${pct(b) - pct(a)}%">${text}</span>`;
 // I dag (svensk tid) som heldragen linje medan schemat pågår: annars syns inte var man är i det.
-const idag = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Stockholm" });
 const nu = (etikett = "") => dag(idag) >= 0 && dag(idag) <= dag(SLUT) ? `<i class="g-idag" style="left:${pct(idag)}%">${etikett}</i>` : "";
 const veckor = Array.from({ length: 7 }, (_, i) => new Date(Date.parse(START) + i * 7 * 864e5).toISOString().slice(0, 10));
 $("#gantt").innerHTML = `<li class="g-rad g-axel" aria-hidden="true"><div></div><div class="g-spar">
     ${veckor.map((d) => `<span class="g-tick" style="left:${pct(d)}%">${datum(d)}</span>`).join("")}
     ${MILSTOLPAR.map(([d, t]) => `<b class="g-mil" style="left:${pct(d)}%">${t}</b>`).join("")}${nu("<b>Idag</b>")}</div></li>`
   + GANTT.map((r) => `<li class="g-rad"><div><strong>${r.varor.join(", ")}</strong>
-    <small>Köp ${datum(r.kop[0])} till ${datum(r.kop[1])}. Sälj ${r.salj[1] === SLUT ? `från ${datum(r.salj[0])}` : `${datum(r.salj[0])} till ${datum(r.salj[1])}`}.</small></div>
+    <small>Köp ${datum(r.kop[0])} till ${datum(r.kop[1])}. Sälj ${r.salj[1] === SLUT ? `från ${datum(r.salj[0])}` : `${datum(r.salj[0])} till ${datum(r.salj[1])}`}.${passerad(r.varor[0], idag) && " <strong>Perioden är slut.</strong>"}</small></div>
     <div class="g-spar" aria-hidden="true">${linjer}${stapel("kop", "Köp", r.kop)}${stapel("salj", "Sälj", r.salj)}${nu()}</div></li>`).join("");
 
 // Tillverkning
@@ -114,15 +116,17 @@ document.addEventListener("click", (e) => {
 const typKlass = { "Köp": "kop", "Samla": "samla", "Spara": "spara", "Sälj": "salj" };
 const lankar = (t) => t.replace(/\[(plats|rutt):(\w+)\]/g, (_, typ, id) => knapp(typ, id, typ === "plats" ? PLATSER[id].namn : RUTTER.find((r) => r.id === id).namn));
 const varCell = (r) => r.plats ? knapp("plats", r.plats, PLATSER[r.plats].namn) : r.rutt ? knapp("rutt", r.rutt, `Rutt: ${RUTTER.find((x) => x.id === r.rutt).zonNamn}`) : r.var ?? "";
+// Under namnet och inte i kolumnen När: den ligger utanför skärmen på mobil.
+const slutText = (r) => { const p = r.nar && passerad(r.vad, idag); return p ? `<br><small>${r.typ === "Spara" ? "<strong>Köp inte.</strong> " : ""}${p}</small>` : ""; };
 $("#plan tbody").innerHTML = PLAN.map((f, n) => {
-  const kapital = f.rader.filter((r) => r.typ === "Spara" && r.kop).reduce((a, r) => a + r.antal * r.kop, 0);
+  const kapital = f.rader.filter((r) => r.typ === "Spara" && r.kop && !passerad(r.vad, idag)).reduce((a, r) => a + r.antal * r.kop, 0);
   const cell = `<th class="plan-fas" scope="rowgroup" rowspan="${f.rader.length + 1}"><div><b>${f.fas}</b><small>${f.tid}</small>
     ${f.budget ? `<small>${f.budget}</small>` : ""}${kapital ? `<small>Spara för högst ${pris(kapital)}</small>` : ""}</div></th>`;
   return `<tr class="plan-start">${cell}<td colspan="9" class="plan-gor">${f.gor.map((t, i) => box(nyId(`plang${n}-${i}`, bockId("plang", t)), lankar(t))).join("")}</td></tr>`
     + f.rader.map((r, i) => `<tr>
     <td class="kryss"><label class="bock"><input type="checkbox" data-id="${nyId(`plan${n}-${i}`, bockId("plan", `${r.typ} ${r.vad}`))}" aria-label="Klart: ${r.vad}"></label></td>
     <td><span class="typ ${typKlass[r.typ]}">${r.typ}</span></td>
-    <td>${r.id ? `<a href="${wh("item", r.id)}" rel="noopener"><strong>${r.vad}</strong></a>` : r.vad}</td>
+    <td>${r.id ? `<a href="${wh("item", r.id)}" rel="noopener"><strong>${r.vad}</strong></a>` : r.vad}${slutText(r)}</td>
     <td>${r.antal ?? ""}</td><td>${r.kop ? pris(r.kop) : r.kopText ?? ""}</td>
     <td>${r.salj ? pris(r.salj) : r.saljText ?? ""}</td><td>${r.kop && r.salj ? pris(r.salj - r.kop) : ""}</td>
     <td>${varCell(r)}</td><td>${r.nar ?? ""}</td></tr>`).join("");
@@ -174,7 +178,10 @@ saved = flyttaGamla(saved);
 const visaBockar = () => { document.querySelectorAll("input[data-id]").forEach((i) => { i.checked = !!saved[i.dataset.id]; }); count(); };
 visaBockar();
 // En bock i en annan flik syns direkt här.
-addEventListener("storage", (e) => { if (e.key === KEY) { saved = load(); visaBockar(); } });
+const lasOm = () => { saved = load(); visaBockar(); };
+addEventListener("storage", (e) => { if (e.key === KEY) lasOm(); });
+// Bakåt i Chrome återställer rutorna som de såg ut när man lämnade sidan, efter att bockarna ritats: ändringar från en annan flik syntes inte.
+addEventListener("pageshow", lasOm);
 
 document.addEventListener("change", (e) => {
   if (e.target.type === "radio") valj(e.target.name, e.target.value);
@@ -182,6 +189,7 @@ document.addEventListener("change", (e) => {
   if (e.target.name === "rutt") { renderRutt(); mynt($("#rutt")); return; }
   if (e.target.type !== "checkbox" || !e.target.dataset.id) return;
   saved = save(e.target.dataset.id, e.target.checked);
+  $("#sparfel").hidden = alltSparat();
   count();
 });
 

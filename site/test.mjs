@@ -6,8 +6,8 @@ import { fileURLToPath } from "node:url";
 import { PERKS, CLASSES, GOALS, CHALLENGES, buildFor, buildError, stegFor } from "./data.js";
 import { GEAR } from "./mage.js";
 import { numberOf, cellValue, compareValues, orderedRows, sortable, initSortable } from "./sortable.js";
-import { wh, HANDEL, PLAN, PLATSER, RUTTER, BOE, golv, PHASES, RECEPT, GANTT, MILSTOLPAR, START, SLUT, dag, pct, datum, pris, rikt, bockId } from "./plan.js";
-import { KEY, load, save, nyId, flyttaGamla, valt, valj, farg } from "./logik.js";
+import { wh, HANDEL, PLAN, PLATSER, RUTTER, BOE, AH, golv, PHASES, RECEPT, GANTT, MILSTOLPAR, START, SLUT, passerad, dag, pct, datum, pris, rikt, bockId } from "./plan.js";
+import { KEY, load, save, alltSparat, nyId, flyttaGamla, valt, valj, farg } from "./logik.js";
 
 assert.equal(Object.keys(PERKS).length, 21, "Blizzard anger 21 perkar");
 assert.equal(CHALLENGES.reduce((a, c) => a + c.points, 0), 65, "Blizzard anger 65 utmaningar");
@@ -64,6 +64,11 @@ for (const r of RUTTER) {
 for (const b of BOE) assert.ok(b.id && golv(b) > 0 && (b.fa || !(b.ah ?? b.beta) || golv(b) < (b.ah ?? b.beta)), b.vad);
 for (const b of BOE) assert.ok(!b.ah || Number.isInteger(b.ah), `${b.vad}: AH-priset måste vara hela koppar`);
 assert.equal(new Set(BOE.map((b) => b.id)).size, BOE.length, "dubblett i BOE");
+// Fel id eller en avbruten hämtning tappade AH-priset tyst, och gränsen blev den gamla från betan.
+for (const [id, p] of Object.entries(AH)) assert.ok(p > 0 && BOE.some((b) => b.id === +id), `AH ${id}: inget pris eller inget sådant föremål`);
+assert.ok(Object.keys(AH).length > BOE.length / 2, "AH ser halvhämtad ut");
+assert.equal(BOE.filter((b) => b.fa && b.ah).length, 2, "FA pekar på ett föremål utan AH-pris");
+assert.throws(() => pris(undefined), /pris saknas/, "ett pris som saknas får inte bli 0");
 // 129.92 * 10000 blir 1299199,99... i flyttal och visades som "99.99999999976717 k".
 for (const b of BOE) assert.ok(!b.beta || Number.isInteger(b.beta), `${b.vad}: betapriset måste vara hela koppar`);
 assert.equal(pris(BOE.find((b) => b.vad === "Warchief Kilt").beta), "129 g 92 s");
@@ -89,6 +94,10 @@ assert.equal(dag("2026-12-09"), 34);
 assert.equal(datum(START), "5 nov");
 assert.deepEqual([pct(START), pct("2026-11-12"), pct(SLUT)], [0, (7 / 49) * 100, 100]);
 assert.ok(MILSTOLPAR.every(([d]) => dag(d) > 0 && dag(d) < dag(SLUT)));
+// Är säljperioden över ska raden säga det från dagen efter. Varor som säljs till schemats kant har inget slut.
+assert.deepEqual(["2026-12-16", "2026-12-17"].map((d) => passerad("Elemental Fire: högst 8 s", d)), ["", "Perioden slutade 16 dec"]);
+assert.equal(passerad("Waylaid Crates", "2026-12-17"), "Perioden slutade 26 nov");
+assert.deepEqual([passerad("Black Lotus", "2027-01-31"), passerad("Bronze Tube", "2027-01-31")], ["", ""]);
 // Tillverkning: kalkylerna ska stämma mot recepten, och försäljning måste ge vinst.
 const kostnad = (vad) => RECEPT.find((r) => r.vad === vad).kostnad;
 assert.equal(kostnad("Bronze Framework"), 652);
@@ -270,7 +279,13 @@ assert.deepEqual(JSON.parse(lager[KEY]), { "annan-flik": true, m1: true });
 assert.deepEqual(save("m1", false), { "annan-flik": true, m1: false });
 full = true;
 assert.equal(save("m2", true).m2, true, "bocken syns även när lagringen är full");
+assert.equal(alltSparat(), false, "sidan ska säga att bocken inte sparades");
+assert.equal(load().m2, true, "omläsning tappar inte den osparade");
 full = false;
+save("m3", true);
+assert.deepEqual([alltSparat(), JSON.parse(lager[KEY])], [true, { "annan-flik": true, m1: false, m2: true, m3: true }], "nästa sparning tar med den osparade");
+// Chrome återställer kryssrutorna vid Bakåt efter att de ritats.
+assert.match(app, /addEventListener\("pageshow", lasOm\)/);
 assert.deepEqual([nyId("p0-0", "p-kop"), nyId("p0-1", "p-kop"), nyId("plang1-0", "p-kop"), nyId("plan12-10", "plan-salj")], ["p-kop", "p-kop-2", "p-kop-3", "plan-salj"], "samma text får löpnummer");
 const nya = { m1: true, "p-kop": true };
 lager = {};

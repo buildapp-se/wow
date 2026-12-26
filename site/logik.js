@@ -1,9 +1,13 @@
 // Ren logik för bockarna och dungeonfärgen, utan DOM, så att site/test.mjs kan importera den. Inga importer: ?v= sätts bara i index.html och app.js.
 export const KEY = "wow-forever-bockar";
 // Läses om före varje sparning: två flikar skrev annars över varandras bockar.
-export const load = () => { try { const v = JSON.parse(localStorage.getItem(KEY)); if (v && typeof v === "object" && !Array.isArray(v)) return v; } catch {} return {}; };
-const skriv = (bockar) => { try { localStorage.setItem(KEY, JSON.stringify(bockar)); } catch {} return bockar; };
-export const save = (id, on) => skriv({ ...load(), [id]: on });
+// osparat: bockar som lagringen inte tog emot (full eller avstängd). De ligger kvar i minnet och följer med nästa sparning.
+let osparat = {};
+const lagrat = () => { try { const v = JSON.parse(localStorage.getItem(KEY)); if (v && typeof v === "object" && !Array.isArray(v)) return v; } catch {} return {}; };
+export const load = () => ({ ...lagrat(), ...osparat });
+const skriv = (bockar) => { try { localStorage.setItem(KEY, JSON.stringify(bockar)); osparat = {}; } catch {} return bockar; };
+export const save = (id, on) => { osparat[id] = on; return skriv(load()); };
+export const alltSparat = () => !Object.keys(osparat).length;
 // Bockarna hade nyckel efter plats i listan (p1-2, plang0-1, plan7-2): en ny rad flyttade sparade bockar till fel rad.
 // Nu nyckel efter text (bockId). flytt minns gammal nyckel till ny så att sparade bockar följer med en gång.
 // ponytail: samma text två gånger får -2, -3 i ordning, så bara identiska rader kan byta bock med varandra.

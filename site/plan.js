@@ -4,6 +4,8 @@ const g = 10000, s = 100;
 export const wh = (kind, id) => `https://www.wowhead.com/forever/${kind}=${id}`;
 
 export function pris(c) {
+  // Ett felstavat varunamn blev annars "högst 0" i tidslinjen. site/test.mjs stoppar publiceringen.
+  if (!Number.isFinite(c)) throw new Error(`pris saknas: ${c}`);
   if (c < 0) return `−${pris(-c)}`;
   const gold = Math.floor(c / g), silver = Math.floor((c % g) / s), kop = c % s;
   return [gold && `${String(gold).replace(/\B(?=(\d{3})+$)/g, " ")} g`, silver && `${silver} s`, kop && `${kop} k`].filter(Boolean).join(" ") || "0";
@@ -34,6 +36,12 @@ export const GANTT = [
   { varor: ["Stranglevine", "Pitchblende", "Pristine Scale", "Death Lotus", "Fel Crystal", "Torbernite", "Black Lotus", "Arcane Crystal"], kop: ["2026-11-19", "2026-12-03"], salj: ["2026-11-26", SLUT] },
   { varor: ["Elemental Fire", "Dreamfoil", "Heart of Fire"], kop: ["2026-11-19", "2026-12-01"], salj: ["2026-12-01", "2026-12-16"] },
 ];
+
+// Säljperioden för en vara i texten är över (idag som "2026-12-26"): sidan sade annars åt den som är på väg upp att köpa 40 Elemental Fire efter 16 dec. SLUT är schemats kant, inget slutdatum.
+export const passerad = (text, idag) => {
+  const r = GANTT.find((x) => x.salj[1] !== SLUT && x.salj[1] < idag && x.varor.some((v) => text.includes(v)));
+  return r ? `Perioden slutade ${datum(r.salj[1])}` : "";
+};
 
 // Det du tillverkar. Priser per styck i koppar, wow.gg EU Alliance PvE 23 dec, lägsta utköp, samma dag som Affärer i index.html (testet fäller om de skiljer sig). kostnad är det högsta du ska betala i material.
 export const RECEPT = [

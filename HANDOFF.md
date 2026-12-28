@@ -341,4 +341,4 @@ Mina val: råden i `TIPS` visas också som nästa steg när nivån inte är nåd
 
 Fällor: `nyId` får bara köras en gång per rad, därför delar panelen och tidslinjen `fasBockar`. En tom tidslinje är dold tills `app.js` fyllt den, annars skjuter svaret ner dess linje synligt (CLS 0,43 i 1280 px, 0,007 efter). `.plan-start` har egen `scroll-margin-top`: `ryms` sätts först när vyn synts, så länken från panelen hamnade annars bakom rubrikraden.
 
-Radnumren i `stryker.config.json` är rättade (de hade glidit sedan 26 december). Stryker är inte omkört, och Firefox och WebKit är inte provade. Skript i `%TEMP%\aifabriken-lanes\forska-wow\`: `check.mjs <adress> <mapp>`, `cls.mjs <adress> slow`, `ids.mjs <gammal> <ny>`.
+Radnumren i `stryker.config.json` är rättade (de hade glidit sedan 26 december). Stryker är inte omkört. `check.mjs` går igenom i Chromium, Firefox och WebKit, utom att WebKit inte ritar fokusring när pilarna byter val i en chiprad (samma i de gamla raderna, till exempel rutterna). Skript i `%TEMP%\aifabriken-lanes\forska-wow\`: `check.mjs <adress> <mapp>`, `cls.mjs <adress> slow`, `ids.mjs <gammal> <ny>`.

@@ -1,8 +1,8 @@
 import { PERKS, TREES, CLASSES, GOALS, CHALLENGES, REWARDS, buildFor, stegFor } from "./data.js?v=dev";
-import { PHASES, PLAN, PLATSER, RUTTER, BOE, golv, GANTT, MILSTOLPAR, RECEPT, START, SLUT, passerad, kopSlut, dag, pct, datum, pris, wh, bockId, DUNGEONKARTA } from "./plan.js?v=dev";
+import { PHASES, PLAN, PLATSER, RUTTER, BOE, golv, GANTT, MILSTOLPAR, RECEPT, START, SLUT, passerad, kopSlut, dag, pct, datum, pris, wh, bockId, DUNGEONKARTA, TIPS, STEG } from "./plan.js?v=dev";
 import { initSortable, sortable } from "./sortable.js?v=dev";
 import { GEAR } from "./mage.js?v=dev";
-import { KEY, load, save, alltSparat, nyId, flyttaGamla, valt, valj, farg } from "./logik.js?v=dev";
+import { KEY, load, save, alltSparat, nyId, flyttaGamla, valt, valj, farg, JAG, arNiva, lasJag, sparaJag, pa, dungeonsPa, forstaDungeon, gearNu, gearSnart, nastaSteg } from "./logik.js?v=dev";
 
 const $ = (s) => document.querySelector(s);
 
@@ -33,12 +33,14 @@ const idag = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Stockhol
 
 // Roadmap
 const medSlut = (t) => { const p = passerad(t, idag); return `<li>${t}${p && `. <strong>${p}</strong>`}</li>`; };
-$("#tidslinje").innerHTML = PHASES.map((f, i) => `<li>
+// Bockarna i en fas ritas också i "Här är du nu", med samma nyckel: nyId får bara köras en gång per rad.
+const fasBockar = new Map(PHASES.map((f, i) => [f, f.gor.map((t, n) => box(nyId(`p${i}-${n}`, bockId("p", t)), t)).join("")]));
+$("#tidslinje").innerHTML = PHASES.map((f, i) => `<li id="fas-${i}">
   <div class="tid"><b>${f.nar}</b>${f.tim ? `<small>${f.tim}</small>` : ""}</div>
   <div class="steg-kort">
     <h3>${f.titel}</h3>
     <div class="kolumner">
-      <div><h4>Gör</h4>${f.gor.map((t, n) => box(nyId(`p${i}-${n}`, bockId("p", t)), t)).join("")}</div>
+      <div><h4>Gör</h4>${fasBockar.get(f)}</div>
       ${f.kop ? `<div><h4>Köp</h4><ul>${f.kop.map(medSlut).join("")}</ul></div>` : ""}
       ${f.salj ? `<div><h4>Sälj</h4><ul>${f.salj.map(medSlut).join("")}</ul></div>` : ""}
       ${f.inte ? `<div class="inte"><h4>Gör inte</h4><ul>${f.inte.map((t) => `<li>${t}</li>`).join("")}</ul></div>` : ""}
@@ -125,7 +127,7 @@ $("#plan tbody").innerHTML = PLAN.map((f, n) => {
   const kapital = f.rader.filter((r) => r.typ === "Spara" && r.kop && !kopSlut(r.vad, idag)).reduce((a, r) => a + r.antal * r.kop, 0);
   const cell = `<th class="plan-fas" scope="rowgroup" rowspan="${f.rader.length + 1}"><div><b>${f.fas}</b><small>${f.tid}</small>
     ${f.budget ? `<small>${f.budget}</small>` : ""}${kapital ? `<small>Spara för högst ${pris(kapital)}</small>` : ""}</div></th>`;
-  return `<tr class="plan-start">${cell}<td colspan="9" class="plan-gor">${f.gor.map((t, i) => box(nyId(`plang${n}-${i}`, bockId("plang", t)), lankar(t))).join("")}</td></tr>`
+  return `<tr class="plan-start" id="handel-plan-${n}">${cell}<td colspan="9" class="plan-gor">${f.gor.map((t, i) => box(nyId(`plang${n}-${i}`, bockId("plang", t)), lankar(t))).join("")}</td></tr>`
     + f.rader.map((r, i) => `<tr>
     <td class="kryss"><label class="bock"><input type="checkbox" data-id="${nyId(`plan${n}-${i}`, bockId("plan", `${r.typ} ${r.vad}`))}" aria-label="Klart: ${r.vad}"></label></td>
     <td><span class="typ ${typKlass[r.typ]}">${r.typ}</span></td>
@@ -177,23 +179,95 @@ function count() {
   $("#nasta").textContent = next ? `Nästa belöning: ${next.name} vid ${next.at} poäng.` : "Alla belöningar upplåsta.";
 }
 
+// Här är du nu: bara det som gäller den valda karaktären på dess nivå.
+let jag = lasJag();
+const jagNiva = $("#jagniva");
+const vemVal = [...document.querySelectorAll("[name=vem]")];
+// Warriorns föremål står som HTML: läses en gång, innan någon sorterat tabellen.
+const JAGGEAR = {
+  mage: GEAR.map(([, plats, id, namn, krav, , kalla]) => ({ plats, lank: `<a href="${wh("item", id)}" rel="noopener">${namn}</a>`, krav, kalla })),
+  warrior: [...$("table[data-sort-key=gear-warrior] tbody").rows].map(({ cells: c }) => ({ plats: c[1].textContent, lank: c[2].innerHTML, krav: Number(c[3].textContent), kalla: c[5].textContent })),
+};
+const DROPPKOLUMN = { mage: 3, rogue: 4 };
+const droppar = (d, vem) => vem in DROPPKOLUMN ? [...$("table[data-sort-key=dungeons] tbody").rows].find((r) => r.cells[1].querySelector("strong").textContent === d.namn).cells[DROPPKOLUMN[vem]].innerHTML : "";
+const vidare = (href, text) => `<p class="vidare"><a href="${href}">${text}</a></p>`;
+const lista = (rader) => `<ul>${rader.map((r) => `<li>${r}</li>`).join("")}</ul>`;
+const jagSvar = (vem, n) => {
+  const mage = vem === "mage", faser = pa(PHASES, n), dungeons = dungeonsPa(DUNGEONKARTA, n), forsta = forstaDungeon(DUNGEONKARTA);
+  // Tvåhandsvapnen är för Warriorn före Revenge på nivå 14.
+  const gear = (JAGGEAR[vem] ?? []).filter((r) => n < 14 || r.plats !== "Tvåhand"), nu = gearNu(gear, n), snart = gearSnart(gear, n);
+  const foremal = (rader) => lista(rader.map((r) => `${r.plats}: ${r.lank}, nivå ${r.krav}<small>${r.kalla}</small>`));
+  const steg = nastaSteg([...STEG, ...(TIPS[vem] ?? []).map((t) => ({ niva: t.fran, text: t.text }))], vem, n);
+  return `<div><h3>Gör nu</h3>
+    ${mage ? `${faser.map((f) => fasBockar.get(f)).join("")}<h4 class="inte">Gör inte</h4>${lista(faser.flatMap((f) => f.inte))}` : lista(pa(TIPS[vem], n).map((t) => t.text))}
+    ${vem === "warlock" || vem === "rogue" ? vidare("#roadmap-main-och-alts", "Main och alts: jobb och yrken") : ""}
+    ${vidare(`#handel-plan-${PLAN.indexOf(pa(PLAN, n)[0])}`, mage || vem === "warlock" ? "Köp och sälj på din nivå" : "Handel på din nivå (main och bank-alt)")}</div>
+  <div><h3>Dungeons för nivå ${n}</h3>
+    ${dungeons.length ? lista(dungeons.slice(0, 4).map((d) => `<a href="${wh("zone", d.wz)}" rel="noopener"><strong>${d.namn}</strong></a>, ${d.lo} till ${d.hi}, ${d.zon}. ${d.alliance} quests ${d.delas ? "i hela komplexet" : "för Alliance"}<small>${droppar(d, vem)}</small>`))
+      : `<p>Inga dungeons med Alliance-quests på nivå ${n}. Den första är ${forsta.namn} från nivå ${forsta.lo}.</p>`}
+    ${vidare("#dungeonlista", "Alla dungeons efter nivå")}</div>
+  ${nu.length || snart.length ? `<div><h3>Utrustning</h3>
+    ${nu.length ? `<h4>Kan bäras nu</h4>${foremal(nu)}` : ""}${snart.length ? `<h4>Snart</h4>${foremal(snart)}` : ""}
+    ${vidare(`#karaktarer-foremal-niva-for-niva-${vem}`, "Alla föremål nivå för nivå")}</div>` : ""}
+  ${steg.length || n === 60 ? `<div><h3>Nästa steg</h3>
+    ${n === 60 ? vidare(`#fas-${PHASES.length - 1}`, "Raids: Barrow Deeps, Hyjal och Onyxia") : `<dl>${steg.map(([niva, texter]) => `<div><dt>Nivå ${niva}</dt>${texter.map((t) => `<dd>${t}</dd>`).join("")}</div>`).join("")}</dl>`}</div>` : ""}`;
+};
+const VALJ = $("#jagstatus").textContent;
+const ritaJag = (sparat = true) => {
+  const n = Number(jagNiva.value), visas = jag.vem && arNiva(n);
+  $("#jagsvar").innerHTML = visas ? jagSvar(jag.vem, n) : "";
+  mynt($("#jagsvar"));
+  $("#jagstatus").textContent = visas ? `Visar ${jag.vem[0].toUpperCase()}${jag.vem.slice(1)}, nivå ${n}.${sparat ? "" : " Webbläsaren kunde inte spara valet, så det gäller bara det här besöket."}` : VALJ;
+  // Tidslinjen är mainens. På 60 gäller två faser: den sista är den som pågår.
+  document.querySelector(".har")?.classList.remove("har");
+  document.querySelector(".harmarke")?.remove();
+  if (!visas || jag.vem !== "mage") return;
+  const li = $(`#fas-${PHASES.indexOf(pa(PHASES, n).at(-1))}`);
+  li.classList.add("har");
+  li.querySelector(".tid").insertAdjacentHTML("beforeend", '<strong class="harmarke">Du är här</strong>');
+};
+const visaJag = () => {
+  for (const r of vemVal) r.checked = r.value === jag.vem;
+  jagNiva.value = jag.niva[jag.vem] ?? "";
+  ritaJag();
+};
+visaJag();
+const andraJag = () => {
+  const n = Number(jagNiva.value);
+  // Tomt eller ogiltigt fält rör inte den sparade nivån.
+  if (jag.vem && arNiva(n)) jag.niva[jag.vem] = n;
+  ritaJag(sparaJag(jag));
+  visaBockar();
+};
+jagNiva.addEventListener("input", andraJag);
+const bytVem = (vem) => {
+  // Skrevs nivån före första valet av karaktär gäller den för den valda.
+  if (jag.vem || !jagNiva.value) jagNiva.value = jag.niva[vem] ?? "";
+  jag.vem = vem;
+  andraJag();
+};
+
 saved = flyttaGamla(saved);
 const visaBockar = () => { document.querySelectorAll("input[data-id]").forEach((i) => { i.checked = !!saved[i.dataset.id]; }); count(); };
 visaBockar();
 // En bock i en annan flik syns direkt här.
 const lasOm = () => { saved = load(); visaBockar(); };
-addEventListener("storage", (e) => { if (e.key === KEY) lasOm(); });
+addEventListener("storage", (e) => {
+  if (e.key === JAG) { jag = lasJag(); visaJag(); }
+  if (e.key === KEY || e.key === JAG) lasOm();
+});
 // Bakåt i Chrome återställer rutorna som de såg ut när man lämnade sidan, efter att bockarna ritats: ändringar från en annan flik syntes inte.
 addEventListener("pageshow", lasOm);
 
 document.addEventListener("change", (e) => {
+  if (e.target.name === "vem") return bytVem(e.target.value); // sparas mellan dagarna, inte bara i fliken
   if (e.target.type === "radio") valj(e.target.name, e.target.value);
   if (e.target.name === "klass" || e.target.name === "mal") return renderBuild();
   if (e.target.name === "rutt") { renderRutt(); mynt($("#rutt")); return; }
   if (e.target.type !== "checkbox" || !e.target.dataset.id) return;
   saved = save(e.target.dataset.id, e.target.checked);
   $("#sparfel").hidden = alltSparat();
-  count();
+  visaBockar(); // samma bock kan stå både i tidslinjen och i Här är du nu
 });
 
 // En sida i taget. Länkar på formen #handel går att dela.
@@ -231,7 +305,7 @@ function visa() {
     hopp.setAttribute("role", "navigation");
     hopp.setAttribute("aria-label", "På den här sidan");
     hopp.append(...[...under.children].map((a) => a.cloneNode(true)));
-    sektion.querySelector(":scope > .vyrubrik, :scope > header").after(hopp);
+    sektion.querySelector(":scope > .vyrubrik, :scope > .jag").after(hopp);
   }
   // På mobil scrollar menyn i sidled: håll den aktiva länken synlig, annars syns inte var man är.
   if (aktiv && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = aktiv.offsetLeft - (nav.clientWidth - aktiv.offsetWidth) / 2;

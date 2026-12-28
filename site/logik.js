@@ -1,4 +1,4 @@
-// Ren logik för bockarna och dungeonfärgen, utan DOM, så att site/test.mjs kan importera den. Inga importer: ?v= sätts bara i index.html och app.js.
+// Ren logik för bockarna, valen, "Här är du nu" och dungeonfärgen, utan DOM, så att site/test.mjs kan importera den. Inga importer: ?v= sätts bara i index.html och app.js.
 export const KEY = "wow-forever-bockar";
 // Läses om före varje sparning: två flikar skrev annars över varandras bockar.
 // osparat: bockar som lagringen inte tog emot (full eller avstängd). De ligger kvar i minnet och följer med nästa sparning.
@@ -36,3 +36,31 @@ export const valt = (namn, standard, giltiga) => {
 export const valj = (namn, v) => { try { sessionStorage.setItem(`wow-forever-${namn}`, v); } catch {} };
 // Dungeonmarkörens färg efter lägsta nivå, en färg per tio nivåer från 10.
 export const farg = (lo) => ["#7ee07e", "#d8e26a", "#ffcf6b", "#ff9f5a", "#ff6b6b"][Math.min(4, Math.max(0, Math.floor((lo - 10) / 10)))];
+
+// "Här är du nu": karaktär och nivå, en nivå per karaktär. Ligger kvar mellan dagarna, till skillnad från valen ovan.
+export const JAG = "wow-forever-jag";
+export const VEM = ["mage", "warlock", "rogue", "warrior", "hunter"];
+export const arNiva = (n) => Number.isInteger(n) && n >= 1 && n <= 60;
+// Trasig eller okänd data betyder "inte valt".
+export const lasJag = () => {
+  let v = null;
+  try { v = JSON.parse(localStorage.getItem(JAG)); } catch {}
+  return { vem: VEM.includes(v?.vem) ? v.vem : null, niva: Object.fromEntries(VEM.filter((x) => arNiva(v?.niva?.[x])).map((x) => [x, v.niva[x]])) };
+};
+// false när lagringen inte tar emot: valet gäller då bara det här besöket.
+export const sparaJag = (jag) => { try { localStorage.setItem(JAG, JSON.stringify(jag)); return true; } catch { return false; } };
+// Rader som gäller på nivån. till räknas inte in, och rader utan fran (före släppet, Alltid) hör inte till någon nivå.
+export const pa = (rader, n) => rader.filter((r) => r.fran <= n && n < (r.till ?? Infinity));
+export const dungeonsPa = (karta, n) => karta.filter((d) => d.alliance > 0 && d.lo <= n && n <= d.hi).sort((a, b) => b.alliance - a.alliance || a.lo - b.lo);
+export const forstaDungeon = (karta) => karta.filter((d) => d.alliance > 0).sort((a, b) => a.lo - b.lo)[0];
+// Högsta kravet per plats som går att bära, bara det från de senaste tio nivåerna, nyast först.
+export const gearNu = (gear, n) => {
+  const nyast = gear.filter((r) => r.krav <= n && r.krav >= n - 10).sort((a, b) => b.krav - a.krav);
+  return nyast.filter((r, i) => nyast.findIndex((x) => x.plats === r.plats) === i).slice(0, 5);
+};
+export const gearSnart = (gear, n) => gear.filter((r) => r.krav > n && r.krav <= n + 3).sort((a, b) => a.krav - b.krav).slice(0, 3);
+// De tre närmaste nivåerna där något öppnas, med allt som öppnas på var och en: [[35, ["...", "..."]], ...].
+export const nastaSteg = (steg, vem, n) => {
+  const kvar = steg.filter((s) => s.niva > n && (!s.vem || s.vem.includes(vem)));
+  return [...new Set(kvar.map((s) => s.niva))].sort((a, b) => a - b).slice(0, 3).map((niva) => [niva, kvar.filter((s) => s.niva === niva).map((s) => s.text)]);
+};

@@ -2,7 +2,7 @@
   "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
   "testRunner": "command",
   "commandRunner": { "command": "node site/test.mjs" },
-  "mutate": ["site/data.js:99-134", "site/plan.js:1-30", "site/plan.js:41-44", "site/plan.js:115-115", "site/plan.js:197-197", "site/plan.js:329-329", "site/sortable.js", "site/logik.js"],
+  "mutate": ["site/data.js:99-134", "site/plan.js:1-30", "site/plan.js:41-50", "site/plan.js:121-121", "site/plan.js:203-203", "site/plan.js:335-335", "site/sortable.js", "site/logik.js"],
   "reporters": ["clear-text", "progress", "json", "html"],
   "coverageAnalysis": "off",
   "concurrency": 2

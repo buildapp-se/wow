@@ -6,8 +6,8 @@ import { fileURLToPath } from "node:url";
 import { PERKS, CLASSES, GOALS, CHALLENGES, buildFor, buildError, stegFor } from "./data.js";
 import { GEAR } from "./mage.js";
 import { numberOf, cellValue, compareValues, orderedRows, sortable, initSortable } from "./sortable.js";
-import { wh, HANDEL, PLAN, PLATSER, RUTTER, BOE, AH, golv, PHASES, RECEPT, GANTT, MILSTOLPAR, START, SLUT, passerad, kopSlut, dag, pct, datum, pris, rikt, bockId } from "./plan.js";
-import { KEY, load, save, alltSparat, nyId, flyttaGamla, valt, valj, farg } from "./logik.js";
+import { wh, HANDEL, PLAN, PLATSER, RUTTER, BOE, AH, golv, PHASES, RECEPT, GANTT, MILSTOLPAR, START, SLUT, passerad, kopSlut, dag, pct, datum, pris, rikt, bockId, DUNGEONKARTA, TIPS, STEG } from "./plan.js";
+import { KEY, load, save, alltSparat, nyId, flyttaGamla, valt, valj, farg, JAG, VEM, arNiva, lasJag, sparaJag, pa, dungeonsPa, forstaDungeon, gearNu, gearSnart, nastaSteg } from "./logik.js";
 
 assert.equal(Object.keys(PERKS).length, 21, "Blizzard anger 21 perkar");
 assert.equal(CHALLENGES.reduce((a, c) => a + c.points, 0), 65, "Blizzard anger 65 utmaningar");
@@ -310,4 +310,62 @@ assert.deepEqual([valt("niva", ""), valt("rutt", "dagens", ["dagens", "yrken"]),
 assert.match(html, /<input id="dniva"[^>]* autocomplete="off"/);
 assert.match(readFileSync(new URL("./app.js", import.meta.url), "utf8"), /<input type="radio" autocomplete="off"/);
 assert.deepEqual([1, 10, 19, 20, 30, 40, 50, 60].map(farg), ["#7ee07e", "#7ee07e", "#7ee07e", "#d8e26a", "#ffcf6b", "#ff9f5a", "#ff6b6b", "#ff6b6b"]);
+
+// Här är du nu: varje nivå har en fas i tidslinjen, en grupp i Köp och sälj och råd för varje karaktär. Gränsnivån hör till den övre.
+assert.deepEqual([1, 9, 10, 20, 39, 40, 59, 60].map((n) => pa(PHASES, n).map((f) => f.nar).join("+")), ["Nivå 1 till 10", "Nivå 1 till 10", "Nivå 10 till 20", "Nivå 20 till 30", "Nivå 30 till 40", "Nivå 40 till 50", "Nivå 50 till 60", "60 till 9 dec+9 dec och framåt"]);
+assert.deepEqual([1, 19, 20, 60].map((n) => pa(PLAN, n)[0].fas), ["Nivå 1 till 20", "Nivå 1 till 20", "Nivå 20 till 30", "Nivå 60 till raid"]);
+for (let n = 1; n <= 60; n++) {
+  assert.equal(pa(PHASES, n).length, n === 60 ? 2 : 1, `nivå ${n}: fas`);
+  assert.equal(pa(PLAN, n).length, n === 60 ? 2 : 1, `nivå ${n}: grupp i PLAN`);
+  assert.ok(pa(PHASES, n).every((f) => f.inte?.length), `nivå ${n}: gör inte`);
+  for (const vem of VEM) assert.ok(vem === "mage" || pa(TIPS[vem], n).length, `nivå ${n}: råd för ${vem}`);
+}
+assert.deepEqual(pa(TIPS.hunter, 24).some((t) => /Hawk/.test(t.text)), false);
+assert.ok(pa(TIPS.hunter, 25).some((t) => /Hawk/.test(t.text)));
+// Dungeons: bara de med Alliance-quests, flest först, sedan lägst nivå.
+const dungeonnamn = (n) => dungeonsPa(DUNGEONKARTA, n).map((d) => d.namn);
+assert.deepEqual([dungeonnamn(12), dungeonnamn(13), dungeonnamn(20)], [[], ["Hall of Thanes"], ["Wailing Caverns", "Deadmines", "Hall of Thanes", "Ruins of Lordaeron"]]);
+assert.deepEqual(dungeonnamn(25), ["Deadmines", "Blackfathom Deeps", "Stormwind Stockade"]);
+assert.deepEqual(dungeonnamn(60).slice(0, 4), ["Dire Maul East", "Dire Maul West och North", "Blackrock Depths", "Lower Blackrock Spire"]);
+assert.deepEqual(dungeonsPa([{ lo: 1, hi: 5 }, { lo: 1, hi: 5, alliance: 0 }], 3), []);
+assert.equal(forstaDungeon(DUNGEONKARTA).namn, "Hall of Thanes");
+for (let n = 13; n <= 60; n++) assert.ok(dungeonnamn(n).length, `nivå ${n}: texten säger att den första kommer senare`);
+// Dropparna hämtas ur HTML-tabellen på namnet: ett namn som skiljer sig kastar och tömmer panelen.
+const dropptabell = html.match(/<table data-sort-key="dungeons">[\s\S]*?<\/table>/)[0];
+assert.deepEqual([...dropptabell.matchAll(/<tr><td[^>]*>(\d+) till (\d+)<\/td><td><strong>([^<]*)<\/strong>/g)].map((m) => `${m[3]} ${m[1]} ${m[2]}`).sort(), DUNGEONKARTA.map((d) => `${d.namn} ${d.lo} ${d.hi}`).sort());
+assert.match(dropptabell, /<th>Var<\/th><th>Mage \(main\)<\/th><th>Rogue \(alt\)<\/th>/, "app.js läser kolumn 3 och 4");
+// Utrustning: båda listorna som panelen läser dem.
+const warriorGear = [...html.match(/<table data-sort-key="gear-warrior">[\s\S]*?<\/table>/)[0].matchAll(/<tr><td>[^<]*<\/td><td>([^<]*)<\/td><td><a [^>]*>.*?<\/a><\/td><td>(\d+)<\/td>/g)].map((m) => ({ plats: m[1], krav: +m[2] }));
+assert.ok(warriorGear.length > 100 && warriorGear.some((r) => r.plats === "Tvåhand"), "Warrior-tabellen har bytt form");
+for (const gear of [GEAR.map(([, plats, , , krav]) => ({ plats, krav })), warriorGear]) for (let n = 1; n <= 60; n++) {
+  const nu = gearNu(gear, n), snart = gearSnart(gear, n);
+  assert.ok(nu.length <= 5 && nu.every((r) => r.krav <= n && r.krav >= n - 10), `nivå ${n}: kan bäras nu`);
+  assert.equal(new Set(nu.map((r) => r.plats)).size, nu.length, `nivå ${n}: samma plats två gånger`);
+  assert.ok(nu.every((r) => !gear.some((x) => x.plats === r.plats && x.krav <= n && x.krav > r.krav)), `nivå ${n}: nyare finns`);
+  assert.ok(snart.length <= 3 && snart.every((r) => r.krav > n && r.krav <= n + 3), `nivå ${n}: snart`);
+}
+const prov = [["Ring", 10], ["Hals", 20], ["Ring", 20], ["Ben", 9], ["Hals", 23], ["Ben", 21], ["Ring", 24]].map(([plats, krav]) => ({ plats, krav }));
+assert.deepEqual([gearNu(prov, 20), gearSnart(prov, 20)], [[prov[1], prov[2]], [prov[5], prov[4]]]);
+// Nästa steg: allt på de tre närmaste nivåerna, och andras steg syns inte.
+assert.deepEqual(nastaSteg(STEG, "hunter", 38).map(([n, t]) => [n, t.length]), [[40, 2], [52, 1], [60, 2]]);
+assert.deepEqual(nastaSteg(STEG, "mage", 30).map(([n]) => n), [35, 40, 50]);
+assert.deepEqual(nastaSteg(STEG, "warlock", 39)[0], [40, ["Dual spec: 50 g hos din klasslärare"]]);
+assert.deepEqual(nastaSteg(STEG, "mage", 60), []);
+// Valet sparas mellan dagarna, en nivå per karaktär. Trasigt betyder "inte valt".
+assert.equal(JAG, "wow-forever-jag", "ny nyckel tappar det sparade valet");
+assert.deepEqual([0, 1, 60, 61, 1.5, NaN, "38", null].map(arNiva), [false, true, true, false, false, false, false, false]);
+const inget = { vem: null, niva: {} };
+lager = {};
+assert.deepEqual(lasJag(), inget);
+for (const trasig of ["{trasig", "[]", "null", "3", '"mage"', '{"vem":"paladin","niva":{"paladin":38}}', '{"vem":["mage"],"niva":[38]}']) { lager = { [JAG]: trasig }; assert.deepEqual(lasJag(), inget, trasig); }
+for (const n of [0, 61, "abc", "38", 1.5, null, [38]]) { lager = { [JAG]: JSON.stringify({ vem: "mage", niva: { mage: n, hunter: 22 } }) }; assert.deepEqual(lasJag(), { vem: "mage", niva: { hunter: 22 } }, `nivå ${n}`); }
+lager = {};
+assert.equal(sparaJag({ vem: "mage", niva: { mage: 38, hunter: 22 } }), true);
+assert.deepEqual([Object.keys(lager), lasJag()], [["wow-forever-jag"], { vem: "mage", niva: { mage: 38, hunter: 22 } }]);
+full = true;
+assert.equal(sparaJag({ vem: "mage", niva: { mage: 39 } }), false, "sidan ska säga att valet inte sparades");
+full = false;
+// Knapparna i HTML är samma karaktärer som koden känner till, och länkarna ur app.js finns.
+assert.deepEqual([...html.matchAll(/name="vem" value="(\w+)"/g)].map((m) => m[1]), VEM);
+for (const id of ["roadmap-main-och-alts", "karaktarer-foremal-niva-for-niva-mage", "karaktarer-foremal-niva-for-niva-warrior", "dungeonlista"]) assert.ok(html.includes(`id="${id}"`), id);
 console.log("ok");

@@ -135,7 +135,7 @@ export const PLAN = [
     { typ: "Samla", vad: "Copper Ore", antal: "Allt", saljText: "Över 2 gånger vendor", rutt: "copper" },
     { typ: "Spara", vad: "Waylaid Crate", id: 248549, antal: 40, kop: 3 * s, salj: 20 * s, plats: "ahSw", nar: "12 till 26 nov" },
   ] },
-  { fas: "Nivå 1 till 20", tid: "Också låga alts. 5 till 8 nov", budget: "Högst 20 % av kassan. Klassträning runt 2 g", gor: ["Engineering hos [plats:bronk]. Mining till 65 och smält Bronze (1 Copper Bar plus 1 Tin Bar ger 2)"], rader: [
+  { fas: "Nivå 1 till 20", fran: 1, till: 20, tid: "Också låga alts. 5 till 8 nov", budget: "Högst 20 % av kassan. Klassträning runt 2 g", gor: ["Engineering hos [plats:bronk]. Mining till 65 och smält Bronze (1 Copper Bar plus 1 Tin Bar ger 2)"], rader: [
     { typ: "Köp", vad: "Bronze Bar, bara om du inte bryter själv", antal: 50, kop: 8 * s, saljText: "Eget bruk", plats: "ahSw" },
     { typ: "Samla", vad: "Tin Ore", antal: "Allt", saljText: "Eget bruk", rutt: "tin" },
     { typ: "Samla", vad: "Linen Cloth till bank-alten", antal: 532, saljText: "Eget bruk", var: "Humanoider på vägen" },
@@ -145,14 +145,14 @@ export const PLAN = [
     { typ: "Sälj", vad: "Bronze Tube du gör själv, Engineering 105", id: 4371, antal: 25, kop: mat("Bronze Tube"), salj: rikt("Bronze Tube").salj, plats: "ahSw", nar: "Direkt, i 8-stackar" },
     { typ: "Sälj", vad: "Bank-alten, Tailoring 25: Brown Linen Robe, disenchanta", id: 6238, antal: "Så länge det går runt", kopText: "Under 98 k i material", saljText: "Dust och Essence, annars vendor 98 k", plats: "ahSw", nar: "Direkt" },
   ] },
-  { fas: "Nivå 20 till 30", tid: "8 till 9 nov", budget: "Köp inget nytt att spara: mount först. Klassträning runt 11 g", gor: ["Expert Engineering hos [plats:springspindle]. Smält Iron på Mining 125 och Gold på 155"], rader: [
+  { fas: "Nivå 20 till 30", fran: 20, till: 30, tid: "8 till 9 nov", budget: "Köp inget nytt att spara: mount först. Klassträning runt 11 g", gor: ["Expert Engineering hos [plats:springspindle]. Smält Iron på Mining 125 och Gold på 155"], rader: [
     { typ: "Köp", vad: "Gold Bar till Gold Power Core, 1 ger 3", antal: "Efter behov", kop: 9 * s, saljText: "Eget bruk", plats: "ahSw" },
     { typ: "Samla", vad: "Wool Cloth till bank-alten", antal: 63, saljText: "Eget bruk", var: "Humanoider på vägen" },
     { typ: "Samla", vad: "Medium Leather, din sambo flår", antal: "Allt", kopText: "Beta 2 s 69 k", saljText: "Eget bruk eller AH", var: "Wetlands, Ashenvale" },
     { typ: "Sälj", vad: "Bronze Framework, bara för att levla yrket", id: 4382, antal: 18, kop: mat("Bronze Framework"), salj: rikt("Bronze Framework").salj, plats: "ahSw", nar: "Direkt, i 4-stackar" },
     { typ: "Sälj", vad: "Malm och bars du inte använder", antal: "Överskott", saljText: "Över 2 gånger vendor", plats: "ahSw", nar: "Löpande" },
   ] },
-  { fas: "Nivå 30 till 40", tid: "9 till 13 nov", budget: "Ha 120 g på nivå 40: 100 g Apprentice Riding med första mounten (90 g vid Honored), 18 g klassträning. Träning 30 till 38 kostar runt 30 g på vägen. Köp inget att spara. Varorna här ger högst runt 25 g, resten måste bli questguld och BoE (ej uppmätt)", gor: ["Artisan Engineering hos [plats:buzzek] från nivå 35. Kontrollera [plats:graphed] på nivå 36+. Riding på 40"], rader: [
+  { fas: "Nivå 30 till 40", fran: 30, till: 40, tid: "9 till 13 nov", budget: "Ha 120 g på nivå 40: 100 g Apprentice Riding med första mounten (90 g vid Honored), 18 g klassträning. Träning 30 till 38 kostar runt 30 g på vägen. Köp inget att spara. Varorna här ger högst runt 25 g, resten måste bli questguld och BoE (ej uppmätt)", gor: ["Artisan Engineering hos [plats:buzzek] från nivå 35. Kontrollera [plats:graphed] på nivå 36+. Riding på 40"], rader: [
     { typ: "Samla", vad: "Iron Ore och Gold Ore", antal: "Allt", saljText: "Eget bruk", rutt: "arathi" },
     { typ: "Samla", vad: "Silk Cloth till bank-alten", antal: "1 048", saljText: "Eget bruk", var: "Humanoider på vägen" },
     { typ: "Samla", vad: "Heavy Leather, din sambo flår", antal: "Allt", saljText: "Över 2 gånger vendor", var: "Stranglethorn, Dustwallow" },
@@ -162,7 +162,7 @@ export const PLAN = [
     { typ: "Sälj", vad: "Waylaid Crates", antal: "Alla", saljText: "15 till 30 s", plats: "ahSw", nar: "Senast 26 nov" },
     { typ: "Sälj", vad: "Pristine Leather, Frilled Lichen, bara om mountpengarna saknas", antal: "Det som behövs", saljText: priser("Pristine Leather", "Frilled Lichen"), plats: "ahSw", nar: "Direkt" },
   ] },
-  { fas: "Nivå 40 till 50", tid: "13 till 19 nov", budget: "Mount först, sedan högst 30 % av kassan. Klassträning runt 50 g, plus dual spec 50 g", gor: ["Dual spec för 50 g hos din Mage-lärare, se Missa inte"], rader: [
+  { fas: "Nivå 40 till 50", fran: 40, till: 50, tid: "13 till 19 nov", budget: "Mount först, sedan högst 30 % av kassan. Klassträning runt 50 g, plus dual spec 50 g", gor: ["Dual spec för 50 g hos din Mage-lärare, se Missa inte"], rader: [
     { typ: "Samla", vad: "Mithril Ore", antal: "Allt", saljText: "Eget bruk", rutt: "mithril" },
     { typ: "Samla", vad: "Thick Leather, din sambo flår", antal: "Allt", saljText: "Över 2 gånger vendor", var: "Feralas, Tanaris, Hinterlands" },
     { typ: "Spara", vad: "Pristine Leather", id: 249427, antal: 20, ...rikt("Pristine Leather"), tak: 5 * g, plats: "ahSw", nar: "Från 19 nov" },
@@ -171,7 +171,7 @@ export const PLAN = [
       { typ: "Spara", vad, id, antal: 5, ...rikt(vad), tak: 20 * g, plats: "ahSw", nar: "Från 22 nov" })),
     { typ: "Sälj", vad: "Mithril Casing, Engineering 215: 3 Mithril Bar", id: 10561, antal: 5, kop: mat("Mithril Casing"), salj: rikt("Mithril Casing").salj, plats: "ahSw", nar: "Bara med egna Mithril Bar: köpta kostar mer än AH ger" },
   ] },
-  { fas: "Nivå 50 till 60", tid: "19 till 25 nov", budget: "Högst 30 % av kassan, börja uppifrån. Klassträning runt 140 g, varav 41 g på nivå 60", gor: ["Starta Dragonkin Menace hos [plats:helendis]"], rader: [
+  { fas: "Nivå 50 till 60", fran: 50, till: 60, tid: "19 till 25 nov", budget: "Högst 30 % av kassan, börja uppifrån. Klassträning runt 140 g, varav 41 g på nivå 60", gor: ["Starta Dragonkin Menace hos [plats:helendis]"], rader: [
     { typ: "Samla", vad: "Thorium Ore till Engineering 300", antal: 93, saljText: "Eget bruk", rutt: "thorium" },
     { typ: "Samla", vad: "Runecloth till Engineering 300", id: 14047, antal: 21, saljText: "Eget bruk", var: "På vägen, annars AH" },
     ...[["Stranglevine", 249274], ["Pitchblende", 249426], ["Pristine Scale", 249429], ["Death Lotus", 248822], ["Fel Crystal", 248819], ["Torbernite", 248820]].map(([vad, id]) => (
@@ -182,13 +182,13 @@ export const PLAN = [
     { typ: "Spara", vad: "Dreamfoil", id: 13463, antal: 40, ...rikt("Dreamfoil"), plats: "ahSw", nar: "1 till 16 dec" },
     { typ: "Spara", vad: "Heart of Fire", id: 7077, antal: 10, ...rikt("Heart of Fire"), plats: "ahSw", nar: "1 till 16 dec" },
   ] },
-  { fas: "Nivå 60 till raid", tid: "25 nov till 9 dec", budget: "Epic mount kostar 200 g utöver ridningen. Sälj det du sparat. Köp bara under maxpris", gor: ["Journeyman Riding 1 000 g, 900 g vid Honored. Drakefire Amulet klar. PvP Rank 3"], rader: [
+  { fas: "Nivå 60 till raid", fran: 60, tid: "25 nov till 9 dec", budget: "Epic mount kostar 200 g utöver ridningen. Sälj det du sparat. Köp bara under maxpris", gor: ["Journeyman Riding 1 000 g, 900 g vid Honored. Drakefire Amulet klar. PvP Rank 3"], rader: [
     { typ: "Sälj", vad: "Pristine Leather, Frilled Lichen", antal: "Allt", saljText: priser("Pristine Leather", "Frilled Lichen"), plats: "ahSw", nar: "Löpande" },
     { typ: "Sälj", vad: "Rosecap, Bauxite, Pristine Hide", antal: "Allt", saljText: priser("Rosecap", "Bauxite", "Pristine Hide"), plats: "ahSw", nar: "Löpande" },
     { typ: "Sälj", vad: "Det du sparat på nivå 50 till 60", antal: "Allt", saljText: "Riktpriset där", plats: "ahSw", nar: "Löpande" },
     { typ: "Sälj", vad: "Elemental Fire, Dreamfoil, Heart of Fire", antal: "Hälften", saljText: priser("Elemental Fire", "Dreamfoil", "Heart of Fire"), plats: "ahSw", nar: "Från 1 dec" },
   ] },
-  { fas: "Raids", tid: "Från 9 dec", gor: ["Fortsätt flippa under taket hos [plats:graphed]. Gift of Galloping för 150 g först när epic är betald"], rader: [
+  { fas: "Raids", fran: 60, tid: "Från 9 dec", gor: ["Fortsätt flippa under taket hos [plats:graphed]. Gift of Galloping för 150 g först när epic är betald"], rader: [
     { typ: "Sälj", vad: "Resten av fire-varorna, helst kvällen före raid", antal: "Allt", saljText: "Riktpriset och uppåt", plats: "ahSw", nar: "Senast 16 dec" },
   ] },
 ];
@@ -334,7 +334,7 @@ export const BOE = [
 // Min egen gräns: halva AH-priset om minst tre är ute, annars halva betapriset, annars grans.
 export const golv = (b) => { const bas = b.fa ? b.beta : b.ah ?? b.beta; return bas ? Math.round(bas / 2 / s) * s : (b.grans ?? 100) * g; };
 
-// Tidslinjen. Samma priser och antal som PLAN: ändra båda.
+// Tidslinjen. Samma priser och antal som PLAN: ändra båda. fran och till är nivåer, till räknas inte in: nivå 10 hör till "Nivå 10 till 20".
 const hos = (id) => `<button type="button" class="plats" data-plats="${id}">${PLATSER[id].namn}</button>`;
 export const PHASES = [
   {
@@ -348,59 +348,111 @@ export const PHASES = [
     inte: ["Slåss inte om mål i fullsatta startzoner: gå vidare"],
   },
   {
-    nar: "Nivå 1 till 10", titel: "Bygg grunden", tim: "Första kvällen",
+    fran: 1, till: 10, nar: "Nivå 1 till 10", titel: "Bygg grunden", tim: "Första kvällen",
     gor: [`Väskan: Grund and Gozwin hos ${hos("grund")}, senast nivå 7`, "Cooking, First Aid och Mining i första staden", "Sätt Hearthstone vid första värdshuset", `The Great Outdoors hos ${hos("eric")} från nivå 4`, `Ställ bank-alten vid ${hos("ahSw")} och logga ut där. När den levlas: Book Return hos ${hos("dughan")} före nivå 7, gratis väska`, "Posta all Linen till bank-alten, och några silver så att den kan köpa"],
     kop: [`Bronze Tube hos ${hos("billibub")}: högst 8 s 42 k, 2 st per besök, om AH är över 15 s`, "Waylaid Crate: högst 3 s, 40 st"],
     salj: ["Bronze Tube från Billibub: 15 s eller mer. 23 dec låg AH på 5 s 55 k: köp inte då", "Copper Ore du inte behöver: över 10 k, annars behåll"],
     inte: ["Sälj inte Linen: bank-alten gör Brown Linen Robe och disenchantar", "Köp inte levlingsprylar på AH", "Sälj inte handelsvaror till vendor: posta till alten"],
   },
   {
-    nar: "Nivå 10 till 20", titel: "Yrket börjar betala",
+    fran: 10, till: 20, nar: "Nivå 10 till 20", titel: "Yrket börjar betala",
     gor: ["Talanger från nivå 10: följ Icy Veins-bygget, länken står under Karaktärer", `Engineering hos ${hos("bronk")}`, "Mage-quests på nivå 10 och 15: gratis utrustning", "Hall of Thanes 14 till 17 och Deadmines 18 till 22, med alla quests", "Möt din sambo i Westfall eller Loch Modan", "Posta varje Waylaid Crate och Scarce-material till bank-alten", "Legacy-fönstret (Y): första poängen på Bountiful Harvest, ditt val 11 nov"],
     kop: [`${hogst("Pristine Leather", "Frilled Lichen")}, 5 st var`, "Bronze Bar: högst 8 s, 50 st, bara om du inte bryter själv"],
     salj: ["Bank-alten: Strange Dust och Lesser Magic Essence från roben. Ger de mindre än 98 k per robe, sälj roben till vendor"],
     inte: ["Grinda inte kill-XP ihop: kill-XP delas, quest-XP inte", "Sälj inte Scarce under riktpriset i tabellen på Köp och sälj"],
   },
   {
-    nar: "Nivå 20 till 30", titel: "AoE och mount-pengar", tim: "Nivå 30 vid 18 till 22 h",
+    fran: 20, till: 30, nar: "Nivå 20 till 30", titel: "AoE och mount-pengar", tim: "Nivå 30 vid 18 till 22 h",
     gor: ["Teleport på 20", `Expert Engineering hos ${hos("springspindle")}`, "Gör 25 Bronze Tubes på 105 till 125", "Gör 18 Bronze Framework på 159 till 170", "Mage-quest på nivå 26", "Stockade 23 till 29, Excavation Site från 26, City of Dalaran 28 till 33 med quests"],
     salj: [`Bronze Tube: 8-stackar, runt ${pris(rikt("Bronze Tube").salj)} styck`, `Bronze Framework: 4-stackar, runt ${pris(rikt("Bronze Framework").salj)} styck`, "Malm du inte behöver: över 2 gånger vendor"],
     inte: ["Köp inget att spara: mount först", "Kör inte dungeons utan quests för XP: den är låg. Undantag: de som krävs för Spelunker-poängen", "Återställ inte talanger i onödan: priset stiger"],
   },
   {
-    nar: "Nivå 30 till 40", titel: "Mount", tim: "Ha 120 g på nivå 40",
+    fran: 30, till: 40, nar: "Nivå 30 till 40", titel: "Mount", tim: "Ha 120 g på nivå 40",
     gor: ["Riverglades 36 till 44, Drowned City 35 till 40", `Artisan Engineering hos ${hos("buzzek")} i Gadgetzan från nivå 35`, `Nivå 36+: kontrollera priserna hos ${hos("graphed")}`, "Nivå 40: Apprentice Riding och portaler"],
     kop: ["1 Gold Bar plus 3 Iron Bar: högst 18 s tillsammans, blir 3 Gyrochronatom"],
     salj: [`Gyrochronatom: runt ${pris(rikt("Gyrochronatom").salj)}, högst 5 st åt gången. Vendorn ger 7 s 50 k, så AH lönar sig först över 7 s 90 k`, "Waylaid Crate: 15 till 30 s, alla senast 26 nov", `Pristine Leather från ${pris(rikt("Pristine Leather").salj)}, bara om mountpengarna saknas`],
     inte: ["Spekulera inte med mount-pengarna"],
   },
   {
-    nar: "Nivå 40 till 50", titel: "Börja investera", tim: "Mount först, sedan högst 30 % av kassan",
+    fran: 40, till: 50, nar: "Nivå 40 till 50", titel: "Börja investera", tim: "Mount först, sedan högst 30 % av kassan",
     gor: ["Dual spec för 50 g hos din Mage-lärare: Frost AoE och Frost solo", "Badlands, Tanaris, Feralas, Hinterlands", `Nifty Stopwatch: This Is Going to Be Hard hos ${hos("lotwil")}`, "Krol'dok Stronghold med quests"],
     kop: [`${hogst("Pristine Leather", "Frilled Lichen")}, 20 st var`, `${hogst("Rosecap", "Bauxite", "Pristine Hide")}, 5 st var`],
     salj: ["Blåa BoE: kolla AH-priset, betan gav 10 till 250 g", `Mithril Casing: runt ${pris(rikt("Mithril Casing").salj)}, 5 st, bara med egna Mithril Bar`],
     inte: ["Betala aldrig mer än 45 g för något Mister Graphed säljer för 50 g", "Sälj aldrig en BoE till vendor: då binds den"],
   },
   {
-    nar: "Nivå 50 till 60", titel: "Raid-förberedelser", tim: "60 vid 103 till 124 h",
+    fran: 50, till: 60, nar: "Nivå 50 till 60", titel: "Raid-förberedelser", tim: "60 vid 103 till 124 h",
     gor: [`Starta Dragonkin Menace hos ${hos("helendis")}`, "Alcaz 48 till 53, Blackrock Depths 52 till 60", "Bryt 93 Thorium till Engineering 265 till 300, se rutten på Köp och sälj"],
     kop: [`${hogst("Stranglevine", "Pitchblende", "Pristine Scale", "Death Lotus", "Fel Crystal", "Torbernite")}, 3 st var`, `${hogst("Black Lotus", "Arcane Crystal")}, 2 st var`, `${hogst("Elemental Fire", "Dreamfoil")}, 40 st var`, `${hogst("Heart of Fire")}, 10 st`],
     salj: [priser("Pristine Leather", "Frilled Lichen"), `${priser("Rosecap", "Bauxite", "Pristine Hide")}, från 22 nov`],
     inte: ["Sälj inte ditt Thorium: du behöver det själv"],
   },
   {
-    nar: "60 till 9 dec", titel: "Epic och Onyxia", tim: "6 h om dagen ger 60 runt 25 nov",
+    fran: 60, nar: "60 till 9 dec", titel: "Epic och Onyxia", tim: "6 h om dagen ger 60 runt 25 nov",
     gor: ["Journeyman Riding: 1 000 g, 900 g vid Honored", "Drakefire Amulet klar: The True Masters, Blackrock Depths, Stormwind, Upper Blackrock Spire", "Bygg fire resistance till Onyxia", "PvP Rank 3 för en Legacy-poäng"],
     kop: ["Epic mount: 200 g utöver ridningen"],
     salj: ["Det du sparat på nivå 50 till 60: riktpriset i tabellen på Köp och sälj, från 26 nov", `Hälften av fire-varorna från 1 dec: ${priser("Elemental Fire", "Dreamfoil", "Heart of Fire")}`],
     inte: ["Köp inte Gift of Galloping för 150 g före epic mount"],
   },
   {
-    nar: "9 dec och framåt", titel: "Raids", tim: "Barrow Deeps, Hyjal, Onyxia",
+    fran: 60, nar: "9 dec och framåt", titel: "Raids", tim: "Barrow Deeps, Hyjal, Onyxia",
     gor: ["Barrow Deeps 10, Hyjal 20, Onyxia 40", "Amuletten i väskan, den behöver inte bäras", "Raidklarningar ger Legacy-poäng"],
     salj: ["Resten av fire-varorna, helst kvällen före raid: riktpriset och uppåt, senast 16 dec"],
     inte: ["Lagra inte fire-varor efter första veckorna"],
   },
+];
+
+// "Här är du nu" överst i Roadmap. Bara sådant som redan står i index.html eller ovan: ändra båda.
+// Tidslinjen är skriven för mainen, så de andra får egna råd. till räknas inte in.
+export const TIPS = {
+  warlock: [
+    { fran: 1, text: "Stå vid AH med väskor och tyg. Spela den när main saknar rested" },
+    { fran: 1, text: "Mount från klassquest" },
+  ],
+  rogue: [
+    { fran: 1, text: "Flå och plocka örter, med Bountiful Harvest som mainen. Örterna går till den som gör Alchemy" },
+    { fran: 1, text: "Spela den när main saknar rested" },
+  ],
+  warrior: [
+    { fran: 1, till: 14, text: "Kör tvåhandsvapen tills du lärt dig Revenge på nivå 14" },
+    { fran: 10, till: 15, text: "Lägg de första fem talangpoängen i Shield Specialization" },
+    { fran: 14, till: 20, text: "Byt till enhandsvapen och sköld när du lärt dig Revenge" },
+    { fran: 14, text: "Välj utrustning med Stamina och Strength: de väger tyngst" },
+    { fran: 1, till: 40, text: "Använd mail fram till 40" },
+    { fran: 40, till: 50, text: "Använd plate när du lärt dig det hos tränaren" },
+  ],
+  hunter: [
+    { fran: 1, text: "Skicka petten först och låt den slå 2 till 3 slag innan du skjuter" },
+    { fran: 16, text: "Lägg Immolation Trap: bästa skadan per mana" },
+    { fran: 16, text: "Skaffa en björn för Swipe" },
+    { fran: 20, till: 25, text: "Ta Pathfinding på nivå 20 till 21" },
+    { fran: 25, text: "Ta Summon Hawk och håll hawks uppe" },
+    { fran: 30, till: 40, text: "Ta Intimidation" },
+    { fran: 40, text: "Ta Bestial Wrath, sedan Marksmanship" },
+    { fran: 1, text: "Gör Camp Tent när du har 20 i Leatherworking (yrkets skill, inte din nivå)" },
+  ],
+};
+// Det som öppnas på en nivå. vem saknas när det gäller alla. Warlocken får sin mount från en klassquest, så ridningen står inte för den.
+const RIDER = ["mage", "rogue", "warrior", "hunter"];
+export const STEG = [
+  { niva: 4, text: "The Great Outdoors: lär dig campa" },
+  { niva: 7, text: "Sista nivån för den gratis väskan" },
+  { niva: 10, text: "Mage-quest med gratis utrustning", vem: ["mage"] },
+  { niva: 14, text: "Cozy Sleeping Bag: upp till 3 % mer XP och en väska med 12 platser" },
+  { niva: 15, text: "Mage-quest med gratis utrustning", vem: ["mage"] },
+  { niva: 20, text: "Teleport", vem: ["mage"] },
+  { niva: 25, text: "Första Legacy-poängen" },
+  { niva: 26, text: "Mage-quest", vem: ["mage"] },
+  { niva: 30, text: "Mage-quest: Icefury Wand, kräver SM Library", vem: ["mage"] },
+  { niva: 35, text: "Mage-quest: Celestial Orb, i Uldaman", vem: ["mage"] },
+  { niva: 35, text: "Nifty Stopwatch: This Is Going to Be Hard i Badlands" },
+  { niva: 40, text: "Apprentice Riding: 100 g, 90 g vid Honored", vem: RIDER },
+  { niva: 40, text: "Dual spec: 50 g hos din klasslärare" },
+  { niva: 50, text: "Mage-quest: Arcane Crystal Pendant", vem: ["mage"] },
+  { niva: 52, text: "Börja på Drakefire Amulet: Dragonkin Menace i Burning Steppes" },
+  { niva: 60, text: "Journeyman Riding: 1 000 g, 900 g vid Honored. Mounten kostar 200 g till", vem: RIDER },
+  { niva: 60, text: "Raids: Barrow Deeps, Hyjal och Onyxia" },
 ];
 
 // Dungeonkartan. x och y är procent av Wowheads kontinentbild (classicplus -3 = Eastern Kingdoms, -6 = Kalimdor).

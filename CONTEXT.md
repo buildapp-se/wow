@@ -6,7 +6,7 @@ Privat samlingssida för oss som börjar spela WoW: Forever (släpp 5 november 2
 
 ## Innehåll
 
-Åtta vyer, en i taget via länkar med `#`: Roadmap (tidslinje plus main och alts), Missa inte, Köp och sälj (tabell per nivå, tillverkning, malm, Gantt-schema, arbitrage), Mål, Karaktärer, Dungeons, Legacy, Addons. Text i `site/index.html`, tidslinje och handelslista i `site/plan.js`, Legacy-data och byggen i `site/data.js`, bockarnas sparning i `site/logik.js` (utan DOM, så att testet kan importera den).
+Åtta vyer, en i taget via länkar med `#`: Roadmap ("Här är du nu", tidslinje, main och alts), Missa inte, Köp och sälj (tabell per nivå, tillverkning, malm, Gantt-schema, arbitrage), Mål, Karaktärer, Dungeons, Legacy, Addons. "Här är du nu" visar för vald karaktär och nivå vad som gäller nu, dungeons, utrustning (bara Mage och Warrior har listor) och nästa steg. Den läser `PHASES`, `PLAN`, `DUNGEONKARTA`, `GEAR` och tabellerna i `index.html`; råden till de andra karaktärerna (`TIPS`) och det som öppnas per nivå (`STEG`) står i `site/plan.js` och upprepar fakta från `index.html`: ändra båda. Text i `site/index.html`, tidslinje och handelslista i `site/plan.js`, Legacy-data och byggen i `site/data.js`, bockarnas sparning i `site/logik.js` (utan DOM, så att testet kan importera den).
 
 ## Gruppen
 
@@ -25,7 +25,7 @@ Patriks beslut 2026-11-02, ersätter säkerhetsmärkningen och faktakollen i fö
 
 ## Teknik
 
-Statisk sida på GitHub Pages utan byggsteg, förutom att deployen byter `?v=dev` mot commit-id i filadresserna. JS och CSS cachas 4 h och HTML 10 min, så utan versionen möter ny HTML gammal `app.js` och sidan blir tom. Nya filer måste få `?v=dev` där de laddas, och nya moduler en `modulepreload`-rad i `index.html` med samma adress. `node site/test.mjs` (också i Actions) fäller publiceringen om ett Legacy-bygge inte går att köpa enligt grindarna, om summorna inte stämmer, om ett handelspris saknar marginal eller går över Graphed-taket, om `noindex` saknas eller om tankstreck eller Gemini-text smyger sig in. `site/404.html` ersätter GitHub Pages engelska 404 under /wow/ (absoluta adresser, eftersom den visas på alla saknade sökvägar). Testet kör inte `app.js` (den rör DOM:en) men fäller syntaxfel, saknade importer och id:n. Tabellsortering kopierad från `elwyn-dash/public/sortable.js`. Bockar sparas i `localStorage`, per webbläsare, med nyckel efter radens text utan priser och siffror (`bockId` i `site/plan.js`): ändrad formulering tappar bocken, nya priser och nya rader gör det inte. Tar lagringen inte emot en bock säger sidan det. Varor vars säljperiod i `GANTT` är över märks av `passerad` i `site/plan.js`, från dagen efter. Scrolläget sparas i `history.state` av `app.js` (`scrollRestoration` är `manual`), så omladdning och Bakåt behåller platsen. Val av rutt, klass, mål och nivå ligger i `sessionStorage` (`valt` i `site/logik.js`) och gäller fliken ut. Laddar inte modulerna visar `stil.css` en ruta om att ladda om efter 6 s. Typsnitten (Barlow, Barlow Condensed, latin) ligger i `site/fonts/` och laddas från `stil.css`, utan preload: preload gjorde FCP 200 ms sämre på Slow 4G.
+Statisk sida på GitHub Pages utan byggsteg, förutom att deployen byter `?v=dev` mot commit-id i filadresserna. JS och CSS cachas 4 h och HTML 10 min, så utan versionen möter ny HTML gammal `app.js` och sidan blir tom. Nya filer måste få `?v=dev` där de laddas, och nya moduler en `modulepreload`-rad i `index.html` med samma adress. `node site/test.mjs` (också i Actions) fäller publiceringen om ett Legacy-bygge inte går att köpa enligt grindarna, om summorna inte stämmer, om ett handelspris saknar marginal eller går över Graphed-taket, om `noindex` saknas eller om tankstreck eller Gemini-text smyger sig in. `site/404.html` ersätter GitHub Pages engelska 404 under /wow/ (absoluta adresser, eftersom den visas på alla saknade sökvägar). Testet kör inte `app.js` (den rör DOM:en) men fäller syntaxfel, saknade importer och id:n. Tabellsortering kopierad från `elwyn-dash/public/sortable.js`. Bockar sparas i `localStorage`, per webbläsare, med nyckel efter radens text utan priser och siffror (`bockId` i `site/plan.js`): ändrad formulering tappar bocken, nya priser och nya rader gör det inte. Tar lagringen inte emot en bock säger sidan det. Varor vars säljperiod i `GANTT` är över märks av `passerad` i `site/plan.js`, från dagen efter. Scrolläget sparas i `history.state` av `app.js` (`scrollRestoration` är `manual`), så omladdning och Bakåt behåller platsen. Karaktär och nivå i "Här är du nu" ligger i `localStorage` (`wow-forever-jag`, en nivå per karaktär, `lasJag` i `site/logik.js`) och finns kvar mellan dagarna. Val av rutt, klass, mål och nivå under Dungeons ligger i `sessionStorage` (`valt` i `site/logik.js`) och gäller fliken ut. Laddar inte modulerna visar `stil.css` en ruta om att ladda om efter 6 s. Typsnitten (Barlow, Barlow Condensed, latin) ligger i `site/fonts/` och laddas från `stil.css`, utan preload: preload gjorde FCP 200 ms sämre på Slow 4G.
 
 Kartan använder Wowheads zonbilder direkt från `wow.zamimg.com` (`classicplus/maps/enus/zoom/ID.jpg`), med egna nålar i procent. Slutar bilderna fungera finns koordinaterna kvar i texten. Malmrutterna är förberäknade slingor över Wowheads spawnpunkter (kortaste väg, rak linje): de tar inte hänsyn till terräng.
 
@@ -51,7 +51,7 @@ graph LR
     DATA[plan.js, data.js, mage.js och logik.js]
   end
 
-  LS[(localStorage bockar)]
+  LS[(localStorage bockar, karaktär och nivå)]
   MAPS[Wowheads zonbilder wow.zamimg.com]
 
   TEST --> VER
@@ -69,7 +69,7 @@ graph LR
 
 - Frontend: statisk HTML, CSS och vanilla JS, inget ramverk och inget byggsteg
 - Kod: JavaScript
-- Data: `site/plan.js` och `site/data.js`, bockar i localStorage, ingen backend
+- Data: `site/plan.js` och `site/data.js`, bockar, karaktär och nivå i localStorage, ingen backend
 - Tester: `node site/test.mjs`, fäller publiceringen i Actions
 - CI: GitHub Actions testar, versionsmärker filadresserna och publicerar vid push till `main`
 - Hosting: GitHub Pages, buildapp.se/wow, olistad med noindex

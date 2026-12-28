@@ -4,7 +4,7 @@ status: active
 currentGoal: "Handlingsplanen på buildapp.se/wow hålls aktuell efter släppet 2026-11-05, med riktiga AH-priser."
 nextAction: "Kontrollera i spelet om Mister Graphed säljer mer än Gift of Galloping (P1), och stäm av yrkeskrav och Legacy-kostnad mot spelet (P1)."
 blockers: []
-reviewedAt: 2026-12-26
+reviewedAt: 2026-12-29
 ---
 
 # Handoff
@@ -332,3 +332,13 @@ Skript i `%TEMP%\aifabriken-lanes\round6-wow\`: `inj.mjs <adress>` (lagringen), 
 ## 2026-12-26: köpperioder i Spara (session EdgeDeck-batch): klar
 
 Patrik sade ja till att märka varor vars köpperiod är slut. `kopSlut` i `site/plan.js`, test i `site/test.mjs`, sett i Chrome vid 393 och 1 280 px. Raderna under Sälj är orörda: de går fortfarande att sälja.
+
+## 2026-12-29: Här är du nu (agent, worktree `_wt/wow-1229c`, gren `forska/2026-12-29`): klar
+
+Inga håll för wow i `aifabriken/config/repo-holds.json`. Valt efter jämförelse med levlingsaddons, som alla börjar med "vad nu, vad sedan"; bara idén är lånad. Detaljer i BACKLOG och CONTEXT.
+
+Mina val: råden i `TIPS` visas också som nästa steg när nivån inte är nådd. Nästa steg visar de tre närmaste nivåerna, inte tre rader, annars föll ridningen på 40 bort bakom en quest på samma nivå. Warlocken får ingen rad om ridning, eftersom altplanen säger att mounten kommer från en klassquest. Warriorn får inga tvåhandsvapen från nivå 14, som texten i Karaktärer säger. På mobil står innehållslistan i Roadmap under panelen.
+
+Fällor: `nyId` får bara köras en gång per rad, därför delar panelen och tidslinjen `fasBockar`. En tom tidslinje är dold tills `app.js` fyllt den, annars skjuter svaret ner dess linje synligt (CLS 0,43 i 1280 px, 0,007 efter). `.plan-start` har egen `scroll-margin-top`: `ryms` sätts först när vyn synts, så länken från panelen hamnade annars bakom rubrikraden.
+
+Radnumren i `stryker.config.json` är rättade (de hade glidit sedan 26 december). Stryker är inte omkört, och Firefox och WebKit är inte provade. Skript i `%TEMP%\aifabriken-lanes\forska-wow\`: `check.mjs <adress> <mapp>`, `cls.mjs <adress> slow`, `ids.mjs <gammal> <ny>`.

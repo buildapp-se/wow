@@ -2,7 +2,7 @@ import { PERKS, TREES, CLASSES, GOALS, CHALLENGES, REWARDS, buildFor, stegFor } 
 import { PHASES, PLAN, PLATSER, RUTTER, BOE, golv, GANTT, MILSTOLPAR, RECEPT, START, SLUT, passerad, kopSlut, dag, pct, datum, pris, wh, bockId, DUNGEONKARTA, TIPS, STEG } from "./plan.js?v=dev";
 import { initSortable, sortable } from "./sortable.js?v=dev";
 import { GEAR } from "./mage.js?v=dev";
-import { KEY, load, save, alltSparat, nyId, flyttaGamla, valt, valj, farg, JAG, arNiva, lasJag, sparaJag, pa, dungeonsPa, forstaDungeon, gearNu, gearSnart, nastaSteg } from "./logik.js?v=dev";
+import { KEY, load, save, alltSparat, nyId, flyttaGamla, valt, valj, farg, JAG, arNiva, lasJag, sparaJag, pa, dungeonsPa, forstaDungeon, gearNu, gearSnart, nastaSteg, oppnat, bareFran } from "./logik.js?v=dev";
 
 const $ = (s) => document.querySelector(s);
 
@@ -186,7 +186,7 @@ const vemVal = [...document.querySelectorAll("[name=vem]")];
 // Warriorns föremål står som HTML: läses en gång, innan någon sorterat tabellen.
 const JAGGEAR = {
   mage: GEAR.map(([, plats, id, namn, krav, , kalla]) => ({ plats, lank: `<a href="${wh("item", id)}" rel="noopener">${namn}</a>`, krav, kalla })),
-  warrior: [...$("table[data-sort-key=gear-warrior] tbody").rows].map(({ cells: c }) => ({ plats: c[1].textContent, lank: c[2].innerHTML, krav: Number(c[3].textContent), kalla: c[5].textContent })),
+  warrior: [...$("table[data-sort-key=gear-warrior] tbody").rows].map(({ cells: c }) => ({ plats: c[1].textContent, lank: c[2].innerHTML, krav: bareFran(Number(c[3].textContent), c[5].textContent), kalla: c[5].textContent })),
 };
 const DROPPKOLUMN = { mage: 3, rogue: 4 };
 const droppar = (d, vem) => vem in DROPPKOLUMN ? [...$("table[data-sort-key=dungeons] tbody").rows].find((r) => r.cells[1].querySelector("strong").textContent === d.namn).cells[DROPPKOLUMN[vem]].innerHTML : "";
@@ -195,17 +195,19 @@ const lista = (rader) => `<ul>${rader.map((r) => `<li>${r}</li>`).join("")}</ul>
 const jagSvar = (vem, n) => {
   const mage = vem === "mage", faser = pa(PHASES, n), dungeons = dungeonsPa(DUNGEONKARTA, n), forsta = forstaDungeon(DUNGEONKARTA);
   // Tvåhandsvapnen är för Warriorn före Revenge på nivå 14.
-  const gear = (JAGGEAR[vem] ?? []).filter((r) => n < 14 || r.plats !== "Tvåhand"), nu = gearNu(gear, n), snart = gearSnart(gear, n);
+  const gear = (JAGGEAR[vem] ?? []).filter((r) => r.plats !== "Tvåhand" || (n < 14 && r.krav < 14)), nu = gearNu(gear, n), snart = gearSnart(gear, n);
   const foremal = (rader) => lista(rader.map((r) => `${r.plats}: ${r.lank}, nivå ${r.krav}<small>${r.kalla}</small>`));
   const steg = nastaSteg([...STEG, ...(TIPS[vem] ?? []).map((t) => ({ niva: t.fran, text: t.text }))], vem, n);
+  const nytt = oppnat(STEG, vem, n).filter((s) => !mage || !s.iFas);
   return `<div><h3>Gör nu</h3>
     ${mage ? `${faser.map((f) => fasBockar.get(f)).join("")}<h4 class="inte">Gör inte</h4>${lista(faser.flatMap((f) => f.inte))}` : lista(pa(TIPS[vem], n).map((t) => t.text))}
+    ${nytt.length ? `<h4>Nyligen öppnat</h4>${lista(nytt.map((s) => `Nivå ${s.niva}: ${s.text}`))}` : ""}
     ${vem === "warlock" || vem === "rogue" ? vidare("#roadmap-main-och-alts", "Main och alts: jobb och yrken") : ""}
     ${vidare(`#handel-plan-${PLAN.indexOf(pa(PLAN, n)[0])}`, mage || vem === "warlock" ? "Köp och sälj på din nivå" : "Handel på din nivå (main och bank-alt)")}</div>
   <div><h3>Dungeons för nivå ${n}</h3>
     ${dungeons.length ? lista(dungeons.slice(0, 4).map((d) => `<a href="${wh("zone", d.wz)}" rel="noopener"><strong>${d.namn}</strong></a>, ${d.lo} till ${d.hi}, ${d.zon}. ${d.alliance} quests ${d.delas ? "i hela komplexet" : "för Alliance"}<small>${droppar(d, vem)}</small>`))
       : `<p>Inga dungeons med Alliance-quests på nivå ${n}. Den första är ${forsta.namn} från nivå ${forsta.lo}.</p>`}
-    ${vidare("#dungeonlista", "Alla dungeons efter nivå")}</div>
+    ${vidare("#dungeonlista", dungeons.length > 4 ? `${dungeons.length - 4} till passar: se alla dungeons` : "Alla dungeons efter nivå")}</div>
   ${nu.length || snart.length ? `<div><h3>Utrustning</h3>
     ${nu.length ? `<h4>Kan bäras nu</h4>${foremal(nu)}` : ""}${snart.length ? `<h4>Snart</h4>${foremal(snart)}` : ""}
     ${vidare(`#karaktarer-foremal-niva-for-niva-${vem}`, "Alla föremål nivå för nivå")}</div>` : ""}
@@ -217,7 +219,8 @@ const ritaJag = (sparat = true) => {
   const n = Number(jagNiva.value), visas = jag.vem && arNiva(n);
   $("#jagsvar").innerHTML = visas ? jagSvar(jag.vem, n) : "";
   mynt($("#jagsvar"));
-  $("#jagstatus").textContent = visas ? `Visar ${jag.vem[0].toUpperCase()}${jag.vem.slice(1)}, nivå ${n}.${sparat ? "" : " Webbläsaren kunde inte spara valet, så det gäller bara det här besöket."}` : VALJ;
+  $("#jagstatus").textContent = visas ? `Visar ${jag.vem[0].toUpperCase()}${jag.vem.slice(1)}, nivå ${n}.${sparat ? "" : " Webbläsaren kunde inte spara valet, så det gäller bara det här besöket."}`
+    : jagNiva.validity.badInput || (jagNiva.value && !arNiva(n)) ? "Nivån ska vara ett heltal från 1 till 60." : VALJ;
   // Tidslinjen är mainens. På 60 gäller två faser: den sista är den som pågår.
   document.querySelector(".har")?.classList.remove("har");
   document.querySelector(".harmarke")?.remove();
@@ -257,6 +260,8 @@ addEventListener("storage", (e) => {
   if (e.key === KEY || e.key === JAG) lasOm();
 });
 // Bakåt i Chrome återställer rutorna som de såg ut när man lämnade sidan, efter att bockarna ritats: ändringar från en annan flik syntes inte.
+// Karaktär och nivå läses om bara när sidan kommer ur bakåtcachen: annars har skriptet nyss läst dem.
+addEventListener("pageshow", (e) => { if (e.persisted) { jag = lasJag(); visaJag(); } });
 addEventListener("pageshow", lasOm);
 
 document.addEventListener("change", (e) => {

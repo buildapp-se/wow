@@ -6,7 +6,7 @@ Privat samlingssida för oss som börjar spela WoW: Forever (släpp 5 november 2
 
 ## Innehåll
 
-Åtta vyer, en i taget via länkar med `#`: Roadmap ("Här är du nu", tidslinje, main och alts), Missa inte, Köp och sälj (tabell per nivå, tillverkning, malm, Gantt-schema, arbitrage), Mål, Karaktärer, Dungeons, Legacy, Addons. "Här är du nu" visar för vald karaktär och nivå vad som gäller nu, dungeons, utrustning (bara Mage och Warrior har listor) och nästa steg. Den läser `PHASES`, `PLAN`, `DUNGEONKARTA`, `GEAR` och tabellerna i `index.html`; råden till de andra karaktärerna (`TIPS`) och det som öppnas per nivå (`STEG`) står i `site/plan.js` och upprepar fakta från `index.html`: ändra båda. Text i `site/index.html`, tidslinje och handelslista i `site/plan.js`, Legacy-data och byggen i `site/data.js`, bockarnas sparning i `site/logik.js` (utan DOM, så att testet kan importera den).
+Åtta vyer, en i taget via länkar med `#`: Roadmap ("Här är du nu", tidslinje, main och alts), Missa inte, Köp och sälj (tabell per nivå, tillverkning, malm, Gantt-schema, arbitrage), Mål, Karaktärer, Dungeons, Legacy, Addons. "Här är du nu" visar för vald karaktär och nivå vad som gäller nu, dungeons, utrustning (bara Mage och Warrior har listor), det som öppnats de senaste fem nivåerna och nästa steg. Den läser `PHASES`, `PLAN`, `DUNGEONKARTA`, `GEAR` och tabellerna i `index.html`; råden till de andra karaktärerna (`TIPS`) och det som öppnas per nivå (`STEG`) står i `site/plan.js` och upprepar fakta från `index.html`: ändra båda. Text i `site/index.html`, tidslinje och handelslista i `site/plan.js`, Legacy-data och byggen i `site/data.js`, bockarnas sparning i `site/logik.js` (utan DOM, så att testet kan importera den).
 
 ## Gruppen
 

@@ -59,6 +59,10 @@ export const gearNu = (gear, n) => {
   return nyast.filter((r, i) => nyast.findIndex((x) => x.plats === r.plats) === i).slice(0, 5);
 };
 export const gearSnart = (gear, n) => gear.filter((r) => r.krav > n && r.krav <= n + 3).sort((a, b) => a.krav - b.krav).slice(0, 3);
+// Föremålets krav, eller uppdragets när källan säger "(nivå 33)" och det är högre.
+export const bareFran = (krav, kalla) => Math.max(krav, Number(kalla.match(/\(nivå (\d+)\)/)?.[1] ?? 0));
+// Det som öppnats på nivån eller de fyra före. till räknas inte in.
+export const oppnat = (steg, vem, n) => steg.filter((s) => s.niva <= n && n < (s.till ?? s.niva + 5) && (!s.vem || s.vem.includes(vem)));
 // De tre närmaste nivåerna där något öppnas, med allt som öppnas på var och en: [[35, ["...", "..."]], ...].
 export const nastaSteg = (steg, vem, n) => {
   const kvar = steg.filter((s) => s.niva > n && (!s.vem || s.vem.includes(vem)));

@@ -69,3 +69,8 @@
 - [ ] `[P2]` `needs-triage` Utrustning och dungeondroppar för Hunter, så att sambon får lika mycket i "Här är du nu" som Mage och Warrior. Kräver många uppslag hos Wowhead, som spärrar efter runt 100 sidor.
 - [ ] `[P3]` `needs-triage` Raidvy för nivå 60 med bosslista och tid till veckans nollställning. Kräver en säker källa för när EU nollställs, ingen hittad.
 - [ ] `[P3]` `needs-triage` Sökruta över alla vyer för föremål, NPC:er och quests.
+- [x] `[P2]` (2026-12-29, granskning) "Här är du nu" tappade det som öppnas precis när man nådde nivån: Hunter på 40 såg varken ridning eller dual spec, Mage på 40 ingen ridning, och på nivå 7 försvann "Sista nivån för den gratis väskan". Nu står det under "Nyligen öppnat" i fem nivåer (väskan bara på 7). `use.mjs` i Chromium och WebKit, 393 och 1280 px: 30 fel före i vardera, 0 efter (räknar också raderna nedan utom dungeonlistan, som är sedd i skärmbild).
+- [x] `[P2]` (2026-12-29, granskning) Warrior på nivå 1 till 5 fick rådet att bära Defender of Dalaran, som kommer från ett uppdrag på nivå 33. Panelen räknar nu med uppdragets nivå, och föreslår inget tvåhandsvapen som kräver 14, när alten ska byta till sköld.
+- [x] `[P3]` (2026-12-29, granskning) Nivå 0, 61 eller 38,5 gav bara "Välj karaktär och skriv din nivå". Nu: "Nivån ska vara ett heltal från 1 till 60."
+- [x] `[P3]` (2026-12-29, granskning) Dungeonlistan i panelen visar fyra men sade inte att fler passar (sex på nivå 40, nio på 60). Länken säger nu "2 till passar: se alla dungeons".
+- [x] `[P3]` (2026-12-29, granskning) Kom sidan ur webbläsarens bakåtcache visades den gamla nivån om en annan flik bytt den, och nästa ändring skrev över den nya. Läses nu om vid `pageshow`.

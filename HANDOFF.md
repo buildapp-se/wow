@@ -342,3 +342,11 @@ Mina val: råden i `TIPS` visas också som nästa steg när nivån inte är nåd
 Fällor: `nyId` får bara köras en gång per rad, därför delar panelen och tidslinjen `fasBockar`. En tom tidslinje är dold tills `app.js` fyllt den, annars skjuter svaret ner dess linje synligt (CLS 0,43 i 1280 px, 0,007 efter). `.plan-start` har egen `scroll-margin-top`: `ryms` sätts först när vyn synts, så länken från panelen hamnade annars bakom rubrikraden.
 
 Radnumren i `stryker.config.json` är rättade (de hade glidit sedan 26 december). Stryker är inte omkört. `check.mjs` går igenom i Chromium, Firefox och WebKit, utom att WebKit inte ritar fokusring när pilarna byter val i en chiprad (samma i de gamla raderna, till exempel rutterna). Skript i `%TEMP%\aifabriken-lanes\forska-wow\`: `check.mjs <adress> <mapp>`, `cls.mjs <adress> slow`, `ids.mjs <gammal> <ny>`.
+
+## 2026-12-29: granskning av Här är du nu (agent, worktree `_wt/wow-1229cr`, gren `forska-prov/2026-12-29`): klar
+
+Hela diffen 26ebb82 till 4bd91eb läst av en agent som inte skrivit den, och panelen använd i headless Chromium och WebKit, 393 och 1280 px. Inget som inte hör till ändringen: inga beroenden, externa anrop, CSP- eller CI-ändringar. Fem fel rättade, detaljer i BACKLOG.
+
+`oppnat` i `site/logik.js` håller kvar det som öppnats i fem nivåer; `till` på en rad i `STEG` förkortar det, och `iFas` döljer raden för mainen när tidslinjens fas redan säger samma sak. `bareFran` läser "(nivå 33)" ur källtexten i Warrior-tabellen.
+
+Prövat utan fel: bockar sparade före ändringen (också de med platsnyckel), omladdning, två flikar, Bakåt, full lagring, piltangenter, axe och sidscroll i 320, 393 och 1280 px. Bakåtcachen är provad med en egen `pageshow`-händelse, inte den riktiga. Kvar: WebKit ritar ingen fokusring när pilarna byter val i en chiprad (samma i de gamla raderna), men det valda chipet är gult. Skript i `%TEMP%\aifabriken-lanes\forska-prov-wow\`: `use.mjs <adress> <chromium|webkit>`.

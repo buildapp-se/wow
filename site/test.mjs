@@ -7,7 +7,7 @@ import { PERKS, CLASSES, GOALS, CHALLENGES, buildFor, buildError, stegFor } from
 import { GEAR } from "./mage.js";
 import { numberOf, cellValue, compareValues, orderedRows, sortable, initSortable } from "./sortable.js";
 import { wh, HANDEL, PLAN, PLATSER, RUTTER, BOE, AH, golv, PHASES, RECEPT, GANTT, MILSTOLPAR, START, SLUT, passerad, kopSlut, dag, pct, datum, pris, rikt, bockId, DUNGEONKARTA, TIPS, STEG } from "./plan.js";
-import { KEY, load, save, alltSparat, nyId, flyttaGamla, valt, valj, farg, JAG, VEM, arNiva, lasJag, sparaJag, pa, dungeonsPa, forstaDungeon, gearNu, gearSnart, nastaSteg } from "./logik.js";
+import { KEY, load, save, alltSparat, nyId, flyttaGamla, valt, valj, farg, JAG, VEM, arNiva, lasJag, sparaJag, pa, dungeonsPa, forstaDungeon, gearNu, gearSnart, nastaSteg, oppnat, bareFran } from "./logik.js";
 
 assert.equal(Object.keys(PERKS).length, 21, "Blizzard anger 21 perkar");
 assert.equal(CHALLENGES.reduce((a, c) => a + c.points, 0), 65, "Blizzard anger 65 utmaningar");
@@ -351,6 +351,14 @@ assert.deepEqual(nastaSteg(STEG, "hunter", 38).map(([n, t]) => [n, t.length]), [
 assert.deepEqual(nastaSteg(STEG, "mage", 30).map(([n]) => n), [35, 40, 50]);
 assert.deepEqual(nastaSteg(STEG, "warlock", 39)[0], [40, ["Dual spec: 50 g hos din klasslärare"]]);
 assert.deepEqual(nastaSteg(STEG, "mage", 60), []);
+// Det som öppnas på nivån står kvar i fem nivåer: i nästa steg försvinner det precis när man når dit.
+const nytt = (vem, n) => oppnat(STEG, vem, n).map((x) => x.text.split(":")[0]);
+assert.deepEqual([39, 40, 44, 45].map((n) => nytt("hunter", n)), [["Nifty Stopwatch"], ["Apprentice Riding", "Dual spec"], ["Apprentice Riding", "Dual spec"], []]);
+assert.deepEqual([6, 7, 8].map((n) => nytt("rogue", n)), [["The Great Outdoors"], ["The Great Outdoors", "Sista nivån för den gratis väskan"], ["The Great Outdoors"]]);
+assert.deepEqual([nytt("warlock", 40), nytt("hunter", 60), nytt("mage", 50)], [["Dual spec"], ["Journeyman Riding"], ["Mage-quest"]]);
+for (const vem of VEM) for (const { niva, vem: bara } of STEG) if (!bara || bara.includes(vem)) assert.ok(nytt(vem, niva).length || niva === 60, `${vem}: inget om nivå ${niva} när man når den`);
+// Uppdraget kan kräva högre nivå än föremålet: Defender of Dalaran bärs från 1 men kommer från ett uppdrag på 33.
+assert.deepEqual([bareFran(1, "Quest: Heart of Disruption (nivå 33)"), bareFran(34, "Quest (nivå 33)"), bareFran(20, "Du själv, Engineering 225 (Expert från nivå 20)")], [33, 34, 20]);
 // Valet sparas mellan dagarna, en nivå per karaktär. Trasigt betyder "inte valt".
 assert.equal(JAG, "wow-forever-jag", "ny nyckel tappar det sparade valet");
 assert.deepEqual([0, 1, 60, 61, 1.5, NaN, "38", null].map(arNiva), [false, true, true, false, false, false, false, false]);

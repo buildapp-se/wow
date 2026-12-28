@@ -433,26 +433,26 @@ export const TIPS = {
     { fran: 1, text: "Gör Camp Tent när du har 20 i Leatherworking (yrkets skill, inte din nivå)" },
   ],
 };
-// Det som öppnas på en nivå. vem saknas när det gäller alla. Warlocken får sin mount från en klassquest, så ridningen står inte för den.
+// Det som öppnas på en nivå. vem saknas när det gäller alla. Warlocken får sin mount från en klassquest, så ridningen står inte för den. till: när raden inte längre gäller (annars fem nivåer). iFas: mainens fas säger det redan.
 const RIDER = ["mage", "rogue", "warrior", "hunter"];
 export const STEG = [
-  { niva: 4, text: "The Great Outdoors: lär dig campa" },
-  { niva: 7, text: "Sista nivån för den gratis väskan" },
-  { niva: 10, text: "Mage-quest med gratis utrustning", vem: ["mage"] },
+  { niva: 4, text: "The Great Outdoors: lär dig campa", iFas: true },
+  { niva: 7, till: 8, text: "Sista nivån för den gratis väskan", iFas: true },
+  { niva: 10, text: "Mage-quest med gratis utrustning", vem: ["mage"], iFas: true },
   { niva: 14, text: "Cozy Sleeping Bag: upp till 3 % mer XP och en väska med 12 platser" },
-  { niva: 15, text: "Mage-quest med gratis utrustning", vem: ["mage"] },
-  { niva: 20, text: "Teleport", vem: ["mage"] },
+  { niva: 15, text: "Mage-quest med gratis utrustning", vem: ["mage"], iFas: true },
+  { niva: 20, text: "Teleport", vem: ["mage"], iFas: true },
   { niva: 25, text: "Första Legacy-poängen" },
-  { niva: 26, text: "Mage-quest", vem: ["mage"] },
+  { niva: 26, text: "Mage-quest", vem: ["mage"], iFas: true },
   { niva: 30, text: "Mage-quest: Icefury Wand, kräver SM Library", vem: ["mage"] },
   { niva: 35, text: "Mage-quest: Celestial Orb, i Uldaman", vem: ["mage"] },
   { niva: 35, text: "Nifty Stopwatch: This Is Going to Be Hard i Badlands" },
   { niva: 40, text: "Apprentice Riding: 100 g, 90 g vid Honored", vem: RIDER },
-  { niva: 40, text: "Dual spec: 50 g hos din klasslärare" },
+  { niva: 40, text: "Dual spec: 50 g hos din klasslärare", iFas: true },
   { niva: 50, text: "Mage-quest: Arcane Crystal Pendant", vem: ["mage"] },
-  { niva: 52, text: "Börja på Drakefire Amulet: Dragonkin Menace i Burning Steppes" },
-  { niva: 60, text: "Journeyman Riding: 1 000 g, 900 g vid Honored. Mounten kostar 200 g till", vem: RIDER },
-  { niva: 60, text: "Raids: Barrow Deeps, Hyjal och Onyxia" },
+  { niva: 52, text: "Börja på Drakefire Amulet: Dragonkin Menace i Burning Steppes", iFas: true },
+  { niva: 60, text: "Journeyman Riding: 1 000 g, 900 g vid Honored. Mounten kostar 200 g till", vem: RIDER, iFas: true },
+  { niva: 60, till: 60, text: "Raids: Barrow Deeps, Hyjal och Onyxia" },
 ];
 
 // Dungeonkartan. x och y är procent av Wowheads kontinentbild (classicplus -3 = Eastern Kingdoms, -6 = Kalimdor).

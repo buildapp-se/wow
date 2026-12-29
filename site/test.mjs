@@ -323,6 +323,7 @@ for (let n = 1; n <= 60; n++) {
 }
 assert.deepEqual(pa(TIPS.hunter, 24).some((t) => /Hawk/.test(t.text)), false);
 assert.ok(pa(TIPS.hunter, 25).some((t) => /Hawk/.test(t.text)));
+assert.ok(pa(TIPS.hunter, 16).some((t) => /Buliwyf/.test(t.text)), "första geväret kommer på 16 och kräver träning");
 // Dungeons: bara de med Alliance-quests, flest först, sedan lägst nivå.
 const dungeonnamn = (n) => dungeonsPa(DUNGEONKARTA, n).map((d) => d.namn);
 assert.deepEqual([dungeonnamn(12), dungeonnamn(13), dungeonnamn(20)], [[], ["Hall of Thanes"], ["Wailing Caverns", "Deadmines", "Hall of Thanes", "Ruins of Lordaeron"]]);
@@ -335,6 +336,7 @@ for (let n = 13; n <= 60; n++) assert.ok(dungeonnamn(n).length, `nivå ${n}: tex
 const dropptabell = html.match(/<table data-sort-key="dungeons">[\s\S]*?<\/table>/)[0];
 assert.deepEqual([...dropptabell.matchAll(/<tr><td[^>]*>(\d+) till (\d+)<\/td><td><strong>([^<]*)<\/strong>/g)].map((m) => `${m[3]} ${m[1]} ${m[2]}`).sort(), DUNGEONKARTA.map((d) => `${d.namn} ${d.lo} ${d.hi}`).sort());
 assert.match(dropptabell, /<th>Var<\/th><th>Mage \(main\)<\/th><th>Rogue \(alt\)<\/th><th>Hunter \(sambon\)<\/th><th>Gör innan<\/th>/, "app.js läser kolumn 3 och 4 och lägger Hunter efter dem");
+assert.doesNotMatch(dropptabell, /på Wowhead än/, "Hunter-kolumnen på samma rad visar droppar: skriv datum i stället för \"än\"");
 // Utrustning: båda listorna som panelen läser dem.
 const warriorGear = [...html.match(/<table data-sort-key="gear-warrior">[\s\S]*?<\/table>/)[0].matchAll(/<tr><td>[^<]*<\/td><td>([^<]*)<\/td><td><a [^>]*>.*?<\/a><\/td><td>(\d+)<\/td>/g)].map((m) => ({ plats: m[1], krav: +m[2] }));
 assert.ok(warriorGear.length > 100 && warriorGear.some((r) => r.plats === "Tvåhand"), "Warrior-tabellen har bytt form");
@@ -361,8 +363,9 @@ const varde = ([plats, , , , stats]) => plats === "Avstånd" ? summa(stats, /([\
 for (const plats of new Set(HUNTERGEAR.map((r) => r[0]))) if (plats !== "Avstånd, AH") HUNTERGEAR.filter((r) => r[0] === plats).forEach((r, i, a) => {
   if (i) assert.ok(r[3] > a[i - 1][3] && (plats === "Avstånd" ? varde(r) > varde(a[i - 1]) : varde(r) >= varde(a[i - 1])), `${r[2]}: sämre än ${a[i - 1][2]}`);
 });
-const jaktvapen = (n) => { const v = vapen(HUNTERGEAR.map(([plats, , namn, krav]) => ({ plats, namn, krav })), n); return [v.nu?.namn, v.nasta?.namn]; };
-assert.deepEqual([1, 18, 19, 28, 42, 57, 60].map(jaktvapen), [[undefined, "Militia Bow"], ["Calibrated Blunderbuss", "Venomstrike"], ["Venomstrike", "Fallenroot Longbow"], ["Golemsight Long Gun", "Spellsever Crossbow"], ["Arch of the Covenant", "Megashot Rifle"], ["Carapace Spine Crossbow", "Deep Jungle Rifle"], ["Deep Jungle Rifle", undefined]]);
+// Ett vapen räknas från dungeonens lägsta nivå när den är högre än kravet: på 56 går Stratholme (58 till 60) inte att köra.
+const jaktvapen = (n) => { const v = vapen(HUNTERGEAR.map(([plats, , namn, krav, , , dungeon]) => ({ plats, namn, krav, lo: DUNGEONKARTA.find((d) => d.namn === dungeon)?.lo })), n); return [v.nu?.namn, v.nasta?.namn]; };
+assert.deepEqual([1, 18, 19, 23, 28, 43, 44, 57, 60].map(jaktvapen), [[undefined, "Militia Bow"], ["Calibrated Blunderbuss", "Venomstrike"], ["Venomstrike", "Fallenroot Longbow"], ["Venomstrike", "Fallenroot Longbow"], ["Golemsight Long Gun", "Spellsever Crossbow"], ["Frosty Blunderbuss", "Arch of the Covenant"], ["Arch of the Covenant", "Megashot Rifle"], ["Blackcrow", "Deep Jungle Rifle"], ["Deep Jungle Rifle", undefined]]);
 assert.deepEqual(vapen([["Avstånd", 9], ["Hals", 5], ["Avstånd", 3]].map(([plats, krav]) => ({ plats, krav })), 6), { nu: { plats: "Avstånd", krav: 3 }, nasta: { plats: "Avstånd", krav: 9 } }, "ordningen i listan spelar ingen roll");
 // Nästa steg: allt på de tre närmaste nivåerna, och andras steg syns inte.
 assert.deepEqual(nastaSteg(STEG, "hunter", 38).map(([n, t]) => [n, t.length]), [[40, 2], [52, 1], [60, 2]]);

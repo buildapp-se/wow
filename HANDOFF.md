@@ -360,3 +360,11 @@ Mina val: vapnet fick ett eget kort före "Gör nu", eftersom det låg 1 034 px 
 Källor: tooltips från `nether.wowhead.com/forever/tooltip/item/<id>` (77 föremål och 10 quests, 0,9 s mellan anropen, ingen spärr). Mail på 40 och Leatherworking-skill per recept från warcraft.wiki.gg (Hunter abilities (Forever), Forever leatherworking patterns). Questbelöningar visar inget krav i tooltipen: krav är questens nivå. Vilken quest som ger Bravo's Armbands, Cultist's Armguards och Satyrhide Armbands, och vilken dungeon några av de nya bossarna hör till, kommer från timesaver.gg och Warcraft Tavern, inte från Wowhead.
 
 Fällor: wikins API spärrar en anropare med bara "Mozilla/5.0" som User-Agent. `gearNu` tappar ett föremål efter tio nivåer, därför har vapnet en egen funktion (`vapen` i `site/logik.js`). Åtta kolumner fick inte plats i dungeontabellen i 1280 px förrän första kolumnen smalnade av. Stryker är inte omkört. Skript i `%TEMP%\aifabriken-lanes\forska3-wow\`: `tips.mjs` (hämtning), `jmf.mjs` (raderna mot tooltipen), `check.mjs [adress]` (webbläsaren).
+
+## 2026-12-29: granskning av utrustning för Hunter (agent, worktree `_wt/wow-1229fr`, gren `forska3-prov/2026-12-29`): klar
+
+Hela diffen edc98fa till 0c2edaa läst av en agent som inte skrivit den, och panelen använd i headless Chromium och WebKit, 320, 393 och 1280 px. Inget som inte hör till ändringen: inga beroenden, externa anrop, CSP- eller CI-ändringar. Fyra fel rättade, detaljer i BACKLOG. `vapen` i `site/logik.js` tar nu också `lo`, dungeonens lägsta nivå ur `DUNGEONKARTA`. Utrustning ("Kan bäras nu") räknar fortfarande bara på kravet, som för Mage.
+
+Prövat utan fel: de 74 raderna mot de sparade tooltipsen (namn, krav, tal, boss), de tio questbelöningarna utom Beastslayer's Trident mot wikins föremålssidor och den mot en sökträff där, alla nivåer 1 till 60, nivå 0, 61, negativ, decimal och tom, omladdning, sparat val och bockar från före ändringen, Bakåt, bara tangentbord, sortering åt båda hållen, axe och sidscroll. Stryker är inte omkört.
+
+Fälla: "var" direkt efter ett pris ("10 s var i Classic") läses som "fanns". Skript i `%TEMP%\aifabriken-lanes\forska3-prov-wow\`: `use.mjs <adress eller mapp> <chromium|webkit> <namn>`, `wiki.py` (questbelöningar och bossar).

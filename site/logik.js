@@ -60,9 +60,12 @@ export const gearNu = (gear, n) => {
 };
 export const gearSnart = (gear, n) => gear.filter((r) => r.krav > n && r.krav <= n + 3).sort((a, b) => a.krav - b.krav).slice(0, 3);
 // Avståndsvapnet på nivån och nästa, hur långt bort det än är. undefined när det inte finns något. gearNu räcker inte: den tappar vapnet efter tio nivåer.
+// Räknas från dungeonens lägsta nivå (lo) när den är högre än kravet: på 56 går Stratholme (58 till 60) inte att köra. Kommer två på samma nivå gäller det bästa, som har högst krav.
 export const vapen = (gear, n) => {
-  const rad = gear.filter((r) => r.plats === "Avstånd").sort((a, b) => a.krav - b.krav);
-  return { nu: rad.filter((r) => r.krav <= n).at(-1), nasta: rad.find((r) => r.krav > n) };
+  const fran = (r) => Math.max(r.krav, r.lo ?? 0);
+  const rad = gear.filter((r) => r.plats === "Avstånd").sort((a, b) => fran(b) - fran(a) || b.krav - a.krav);
+  const nasta = Math.min(...rad.map(fran).filter((x) => x > n));
+  return { nu: rad.find((r) => fran(r) <= n), nasta: rad.find((r) => fran(r) === nasta) };
 };
 // Föremålets krav, eller uppdragets när källan säger "(nivå 33)" och det är högre.
 export const bareFran = (krav, kalla) => Math.max(krav, Number(kalla.match(/\(nivå (\d+)\)/)?.[1] ?? 0));

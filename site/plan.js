@@ -424,6 +424,7 @@ export const TIPS = {
   ],
   hunter: [
     { fran: 1, text: "Skicka petten först och låt den slå 2 till 3 slag innan du skjuter" },
+    { fran: 14, till: 35, text: "Lär dig gun hos Buliwyf Stonehand i Ironforge och crossbow hos Woo Ping i Stormwind innan du jagar ett sådant vapen (i Classic 10 s per vapentyp)" },
     { fran: 16, text: "Lägg Immolation Trap: bästa skadan per mana" },
     { fran: 16, text: "Skaffa en björn för Swipe" },
     { fran: 20, till: 25, text: "Ta Pathfinding på nivå 20 till 21" },

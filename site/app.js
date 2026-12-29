@@ -188,10 +188,13 @@ const vemVal = [...document.querySelectorAll("[name=vem]")];
 const JAGGEAR = {
   mage: GEAR.map(([, plats, id, namn, krav, , kalla]) => ({ plats, lank: `<a href="${wh("item", id)}" rel="noopener">${namn}</a>`, krav, kalla })),
   warrior: [...$("table[data-sort-key=gear-warrior] tbody").rows].map(({ cells: c }) => ({ plats: c[1].textContent, lank: c[2].innerHTML, krav: bareFran(Number(c[3].textContent), c[5].textContent), kalla: c[5].textContent })),
-  hunter: HUNTERGEAR.map(([plats, id, namn, krav, stats, kalla, dungeon]) => ({ plats, lank: `<a href="${wh("item", id)}" rel="noopener">${namn}</a>`, krav, stats, boss: kalla, dungeon, kalla: dungeon ? `${kalla}, ${dungeon}` : kalla })),
+  hunter: HUNTERGEAR.map(([plats, id, namn, krav, stats, kalla, dungeon]) => {
+    const d = DUNGEONKARTA.find((x) => x.namn === dungeon);
+    return { plats, lank: `<a href="${wh("item", id)}" rel="noopener">${namn}</a>`, krav, stats, boss: kalla, dungeon, lo: d?.lo, hi: d?.hi, kalla: dungeon ? `${kalla}, ${dungeon}` : kalla };
+  }),
 };
 const DROPPKOLUMN = { mage: 3, rogue: 4 };
-const hunterDroppar = (namn) => JAGGEAR.hunter.filter((r) => r.dungeon === namn).map((r) => `${r.lank} (${r.plats.split(",")[0].toLowerCase()}, ${r.stats}, ${r.boss.replace("Quest:", "quest")})`);
+const hunterDroppar = (namn) => JAGGEAR.hunter.filter((r) => r.dungeon === namn).map((r) => `${r.lank} (${r.plats.split(",")[0].toLowerCase()}, nivå ${r.krav}, ${r.stats}, ${r.boss.replace("Quest:", "quest")})`);
 const droppar = (d, vem) => vem === "hunter" ? hunterDroppar(d.namn).slice(0, 3).join("<br>") : vem in DROPPKOLUMN ? [...$("table[data-sort-key=dungeons] tbody").rows].find((r) => r.cells[1].querySelector("strong").textContent === d.namn).cells[DROPPKOLUMN[vem]].innerHTML : "";
 const vidare = (href, text) => `<p class="vidare"><a href="${href}">${text}</a></p>`;
 const medSmall = (t) => t && `<small>${t}</small>`;
@@ -203,7 +206,7 @@ const jagSvar = (vem, n) => {
   const foremal = (rader) => lista(rader.map((r) => `${r.plats}: ${r.lank}, nivå ${r.krav}<small>${r.kalla}</small>`));
   // Hunterns skada sitter i avståndsvapnet: det får ett eget kort överst, så att det syns utan att scrolla på mobil.
   const skott = vem === "hunter" ? vapen(JAGGEAR.hunter, n) : null;
-  const ettVapen = (rubrik, r) => r ? `<h4>${rubrik}</h4>${lista([`${r.lank}, nivå ${r.krav}, ${r.stats}<small>${r.kalla}</small>`])}` : "";
+  const ettVapen = (rubrik, r) => r ? `<h4>${rubrik}</h4>${lista([`${r.lank}, nivå ${r.krav}, ${r.stats}<small>${r.kalla}${r.lo ? ` (nivå ${r.lo} till ${r.hi})` : ""}</small>`])}` : "";
   const steg = nastaSteg([...STEG, ...(TIPS[vem] ?? []).map((t) => ({ niva: t.fran, text: t.text }))], vem, n);
   const nytt = oppnat(STEG, vem, n).filter((s) => !mage || !s.iFas);
   return `${skott ? `<div><h3>Ditt vapen</h3>${ettVapen("Nu", skott.nu)}${ettVapen("Nästa", skott.nasta)}</div>` : ""}<div><h3>Gör nu</h3>

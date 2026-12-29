@@ -231,7 +231,7 @@ const kvallSvar = (vem, n, ihop, med) => {
   const val = ihop.filter((d) => d.namn in DUNGEONQUESTS);
   return val.length ? `<div class="kvall"><h3>Kvällens dungeon</h3>
     <div class="chips" role="radiogroup" aria-label="Kvällens dungeon">${chipHtml("kvall", val.map((d) => [d.namn, d.namn]), kvallsval(val, jag.kvall[vem]).namn)}</div>
-    <p id="kvallstatus" aria-live="polite"></p>${med ? `<p>Bockarna gäller ${stor(vem)}. Går questen att dela räcker det att en av er hämtar den.</p>` : ""}
+    <p id="kvallstatus" aria-live="polite"></p>${med ? `<p>Bockarna gäller ${stor(vem)}. Går questen att dela räcker det att en av er hämtar den, om den andra har nivån och har gjort det som står efter Först.</p>` : ""}
     <div id="kvallista"></div>
     <p><small>Quests från Warcraft Tavern och Wowhead, lästa 29 december.</small></p></div>` : "";
 };
@@ -243,7 +243,7 @@ const ritaKvall = () => {
   if (!vald) return;
   const d = DUNGEONKARTA.find((x) => x.namn === vald.value), { grupper, inne, senare } = kvallsquests(DUNGEONQUESTS[d.namn], GIVARE, jag.vem, Number(jagNiva.value));
   $("#kvallista").innerHTML = `${grupper.map(([ort, rader]) => `<section><h4>${ort}</h4>${rader.map(kvallsrad).join("")}</section>`).join("")}
-    ${senare.length ? `<p>${senare.length} till går att hämta senare: ${senare.map((q) => `${q.namn} från nivå ${q.niva}`).join(", ")}.</p>` : ""}
+    ${senare.length ? `<section><h4>Går att hämta senare</h4>${lista(senare.map((q) => `${q.namn}, från nivå ${q.niva}, hos ${GIVARE[q.hos].namn}${medSmall(q.not ?? "")}`))}</section>` : ""}
     ${inne.length ? `<section><h4>Får du inne</h4>${lista(inne.map((q) => `<a href="${wh("quest", q.id)}" rel="noopener">${q.namn}</a><small>${stor(q.hos)}.${q.dela ? " Går att dela." : ""}</small>`))}</section>` : ""}
     ${vidare(`#dropp-${DUNGEONKARTA.indexOf(d)}`, `Droppar och kedjor: ${d.namn}`)}`;
   kvallStatus();

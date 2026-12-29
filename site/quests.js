@@ -3,6 +3,7 @@
 // Namn och koordinater: nether.wowhead.com/forever/tooltip/quest|npc/<id>. Taverns quest-id för Gnomeregan och Blackfathom Deeps är Season of Discovery och finns inte i Forever.
 // Har en givare två lägen i tooltipen gäller det första: det stämmer med zonbilden och Tavern (Redridge Mountains, Eastern Plaguelands). Archmage Tervosh är undantaget, han står i Theramore.
 // Blackrock Depths, Blackrock Spire, Dire Maul, Scholomance och Stratholme har bara det som går att hämta innan och det som startar inne, inte fortsättningarna.
+// Bijou's Belongings: Tavern länkar till Hordes quest (4982), Alliance har 5001 (warcraft.wiki.gg).
 // Saknas: Ragefire Chasm, Shadowfang Keep och Scarlet Monastery: Graveyard (inga quests för Alliance), Shaper's Terrace (räknas inte i DUNGEONKARTA).
 
 // Samma form som PLATSER i plan.js, så att kartrutan kan visa dem. Nyckeln är npc-id.
@@ -304,7 +305,7 @@ export const DUNGEONQUESTS = {
     { id: 4862, namn: "En-Ay-Es-Tee-Why", hos: 10260, dela: true },
     { id: 4866, namn: "Mother's Milk", hos: 9563, dela: true },
     { id: 4788, namn: "The Final Tablets", hos: 10460, not: "Först: The Prophecy of Mosh'aru i Zul'Farrak, och kedjan efter den." },
-    { id: 4982, namn: "Bijou's Belongings", hos: "hos Bijou, på avsatsen ovanför Hordemar City", dela: true, inne: true },
+    { id: 5001, namn: "Bijou's Belongings", hos: "hos Bijou, på avsatsen ovanför Hordemar City", dela: true, inne: true },
     { id: 4867, namn: "Urok Doomhowl", hos: "hos Warosh, i Hordemar City", inne: true },
     { id: 4742, namn: "Seal of Ascension", hos: "hos Vaelan", inne: true },
   ],

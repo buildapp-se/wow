@@ -398,3 +398,11 @@ Fällor: Warcraft Taverns quest-id för Gnomeregan och Blackfathom Deeps finns i
 Prov: `node site/test.mjs`, tolv fel införda ett i taget och alla fällda. Stryker är inte omkört, och diffen är inte granskad av en separat agent. Skript i `%TEMP%\aifabriken-lanes\forska7-wow\`: `prov.mjs <adress>` (båda motorerna, axe på panelen), `kolla.mjs` (id och namn mot sparade tooltips), `gen.mjs` och `data.txt` (gör `quests.js`).
 
 Live 2026-12-29 15:50: de fem ändrade filerna på buildapp.se/wow är samma som i 49563b7, `prov.mjs https://buildapp.se/wow/` går igenom i Chromium och WebKit i 320, 393 och 1280 px, och skärmbilderna i 393 och 1280 px är granskade. `kolla.mjs` omkörd: 0 skillnader.
+
+## 2026-12-29: granskning av Kvällens dungeon (agent, worktree `_wt/wow-1229jr`, gren `forska7-prov/2026-12-29`): klar
+
+Inga håll för wow i `aifabriken/config/repo-holds.json`. Hela diffen 5fb7e90 till f41b69c läst av en agent som inte skrivit den, och kortet använt i headless Chromium och WebKit, 320, 393 och 1280 px. Inget som inte hör till ändringen: inga beroenden, externa anrop, CSP- eller CI-ändringar. Tre fel rättade, detaljer i BACKLOG.
+
+Datan jämförd på nytt: `site/quests.js` mot Warcraft Taverns guider (givare, delbarhet, nivå) och 154 av questerna mot warcraft.wiki.gg (fraktion, nivå, givare). Enda felet var Bijou's Belongings. Nivå 30 på Moderas två quests stämmer: förkedjan An Alarming Request kräver 30, fast wikin anger 24 på questerna själva. Delbarheten för The Sunken Temple och A Fine Mess är olika på två ställen i samma guide, så de är omärkta.
+
+Prövat utan fel: sparat val och bockar från före ändringen, trasigt sparat val, full lagring, två flikar, omladdning mitt i, Bakåt, piltangent, nivå 0, 61, negativ, decimal och tom, länken till Droppar och quests, axe, sidscroll, och alla fem karaktärer på nivå 1 till 60 i varje dungeon. Stryker är inte omkört. Skript i `%TEMP%\aifabriken-lanes\forska7-prov-wow\`: `use.mjs <chromium|webkit> [mapp eller adress] [namn]`, `jmf.py` (mot Tavern), `wiki.mjs` (mot wikin).

@@ -441,11 +441,17 @@ for (const [d, rader] of Object.entries(DUNGEONQUESTS)) {
     assert.ok(Number.isInteger(q.id) && q.namn && q.hos, `${d}: ${q.namn} är ofullständig`);
     assert.ok(q.inne ? typeof q.hos === "string" && !q.ort : q.hos in GIVARE !== !!q.ort, `${q.namn}: saknar plats eller givare`);
     assert.ok(!q.vem || VEM.includes(q.vem), `${q.namn}: klass ${q.vem}`);
+    assert.ok(!q.niva || q.inne || q.hos in GIVARE, `${q.namn}: raden under Går att hämta senare behöver en givare`);
     assert.ok(!q.niva || (q.niva > karta.lo && q.niva <= karta.hi), `${q.namn}: kravet ${q.niva} gör ingen skillnad i ${d}`);
     assert.ok(!/\d (g|s|k)(?![a-zåäö])/.test(`${q.namn} ${q.hos} ${q.not}`), `${q.namn}: blir mynt`);
     assert.ok(!/[<>"&]/.test(`${q.namn}${q.hos}${q.not}`), `${q.namn}: tecken som bryter HTML`);
     for (const x of Object.values(DUNGEONQUESTS).flat()) if (x.id === q.id) assert.deepEqual([x.namn, x.hos, x.not], [q.namn, q.hos, q.not], `${q.namn}: olika på två flyglar`);
   }
+}
+// Samma namn finns ofta som två quests, en för Horde. Kortet och tabellen Droppar och quests ska länka till samma.
+for (const [, id, text] of html.matchAll(/quest=(\d+)"[^>]*>(.*?)<\/a>/g)) {
+  const samma = Object.values(DUNGEONQUESTS).flat().filter((q) => q.namn === text.replace(/<[^>]+>/g, "").replaceAll("&#39;", "'"));
+  assert.ok(!samma.length || samma.some((q) => q.id === Number(id)), `${text}: quest ${id} i index.html, ${samma[0]?.id} i quests.js`);
 }
 const anvandaGivare = new Set(Object.values(DUNGEONQUESTS).flat().map((q) => String(q.hos)));
 for (const [k, g] of Object.entries(GIVARE)) {

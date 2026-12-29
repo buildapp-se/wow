@@ -368,3 +368,13 @@ Hela diffen edc98fa till 0c2edaa läst av en agent som inte skrivit den, och pan
 Prövat utan fel: de 74 raderna mot de sparade tooltipsen (namn, krav, tal, boss), de tio questbelöningarna utom Beastslayer's Trident mot wikins föremålssidor och den mot en sökträff där, alla nivåer 1 till 60, nivå 0, 61, negativ, decimal och tom, omladdning, sparat val och bockar från före ändringen, Bakåt, bara tangentbord, sortering åt båda hållen, axe och sidscroll. Stryker är inte omkört.
 
 Fälla: "var" direkt efter ett pris ("10 s var i Classic") läses som "fanns". Skript i `%TEMP%\aifabriken-lanes\forska3-prov-wow\`: `use.mjs <adress eller mapp> <chromium|webkit> <namn>`, `wiki.py` (questbelöningar och bossar).
+
+## 2026-12-29: Ihop med (agent, worktree `_wt/wow-1229h`, gren `forska5/2026-12-29`): klar
+
+Inga håll för wow i `aifabriken/config/repo-holds.json`. Valt efter jämförelse med gruppaddons och duo-guider; bara idén är lånad. Detaljer i BACKLOG och CONTEXT.
+
+Mina val: ett par har alltid exakt en Hunter, eftersom Patriks fyra spelas av samma person. Dungeons där båda har droppar kommer först, sedan flest quests. Passar ingen dungeon båda ligger den vanliga dungeonlistan kvar, eftersom kortet då inte upprepar den. Warriorn står som tank, så kortet ber bara om en healer. Säger Warriorns källa bara Scarlet Monastery, Dire Maul eller Blackrock Spire står föremålet på varje flygel med "flygel ej angiven". Warrior-tabellens "Krol'dok" heter nu "Krol'dok Stronghold", annars hittas inte droppen: enda ändringen i panelen för en.
+
+Källor: förmågor, nivåer och effekter ur `nether.wowhead.com/forever/tooltip/spell/<id>` (id per rad i `IHOP`) och wikins sidor "<Klass> abilities (Forever)". Freezing Trap: tooltipen och wikins lista säger 20, wikins egen sida 10. Healthstone binder inte (tooltipen för Soulstone säger "Binds when picked up", den gör det inte). XP-gränsen: Blizzards forum, tråd 2416343.
+
+Fällor: `mynt()` gör "8 s" till silver, skriv "sekunder" (testet fäller). `.dniva` och `.chip` har egen `display`, så `hidden` kräver regeln för `#ihop`. `scrollTo` är mjuk på sidan: mät med `behavior: "instant"`. Radnumren i `stryker.config.json` stämmer fortfarande, `IHOP` ligger efter dem. Stryker är inte omkört, och diffen är inte granskad av en separat agent. Skript i `%TEMP%\aifabriken-lanes\forska5-wow\`: `check.mjs <chromium|webkit|firefox> [adress]`, som jämför med `main/site` (utpackad `origin/main` före ändringen).

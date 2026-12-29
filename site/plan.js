@@ -434,6 +434,25 @@ export const TIPS = {
     { fran: 1, text: "Gör Camp Tent när du har 20 i Leatherworking (yrkets skill, inte din nivå)" },
   ],
 };
+// "Ihop med" i Här är du nu: Huntern (sambon) och en av Patriks karaktärer. par saknas när det gäller alla. fran och till gäller den i par, franHunter Huntern.
+// Förmågor och nivåer lästa 2026-12-29 ur Wowheads Forever-tooltips (nether.wowhead.com/forever/tooltip/spell/<id>, id sist på raden) och wikins sidor "<Klass> abilities (Forever)". Råden är mina.
+export const IHOP = [
+  { text: "Ta samma quests: quest-XP får båda fullt, kill-XP delas" }, // Karaktärer, Spela ihop
+  { par: ["mage"], text: "Magen lägger Arcane Intellect på er båda: Huntern använder också mana" }, // 1459
+  { par: ["mage"], fran: 4, till: 6, text: "Magen gör vatten åt er båda" }, // 5504
+  { par: ["mage"], fran: 6, text: "Magen gör vatten och mat åt er båda" }, // 5504, 587
+  { par: ["mage"], franHunter: 10, text: "Låt petten hålla fienden (Growl) innan Magen börjar skjuta" }, // 2649, petten från 10 (Tame Beast)
+  { par: ["mage"], fran: 10, text: "Frost Nova håller fiender på plats upp till 8 sekunder, så att båda hinner backa" }, // 122
+  { par: ["mage"], fran: 8, franHunter: 20, text: "Två extra fiender: Polymorph på den ena (djur eller humanoid), Freezing Trap på den andra. Skada bryter båda, så håll petten borta" }, // 118, 1499 (wikins egen sida säger 10, tooltipen och listan 20)
+  { par: ["warlock"], fran: 10, text: "Ge Huntern en Healthstone: den ger liv direkt" }, // 6201, föremål 5512 binder inte. Hur mycket skiljer sig: tooltipen 150, wikin 120
+  { par: ["warlock"], fran: 10, franHunter: 10, text: "Bestäm vems pet som håller fienden, annars studsar den mellan dem" }, // Voidwalker från 10, 2649
+  { par: ["rogue"], text: "Ni jagar båda läder med Agility: bestäm före bossen vem som ska ha det" },
+  { par: ["rogue"], franHunter: 10, text: "Låt petten slå först, så att Roguen slipper ta stryk" }, // 2649
+  { par: ["rogue"], fran: 10, text: "Sap på en humanoid före striden, upp till 25 sekunder. Skada bryter den" }, // 6770
+  { par: ["rogue"], franHunter: 20, text: "Freezing Trap tar nästa fiende. Skada bryter den" }, // 1499
+  { par: ["warrior"], fran: 10, franHunter: 10, text: "Warriorn håller fienden med Taunt, så stäng av pettens Growl i dungeons" }, // 355, 2649
+  { par: ["warrior"], franHunter: 20, text: "Freezing Trap på den extra fienden. Skada bryter den" }, // 1499
+];
 // Det som öppnas på en nivå. vem saknas när det gäller alla. Warlocken får sin mount från en klassquest, så ridningen står inte för den. till: när raden inte längre gäller (annars fem nivåer). iFas: mainens fas säger det redan.
 const RIDER = ["mage", "rogue", "warrior", "hunter"];
 export const STEG = [

@@ -7,8 +7,8 @@ import { PERKS, CLASSES, GOALS, CHALLENGES, buildFor, buildError, stegFor } from
 import { GEAR } from "./mage.js";
 import { HUNTERGEAR } from "./hunter.js";
 import { numberOf, cellValue, compareValues, orderedRows, sortable, initSortable } from "./sortable.js";
-import { wh, HANDEL, PLAN, PLATSER, RUTTER, BOE, AH, golv, PHASES, RECEPT, GANTT, MILSTOLPAR, START, SLUT, passerad, kopSlut, dag, pct, datum, pris, rikt, bockId, DUNGEONKARTA, TIPS, STEG } from "./plan.js";
-import { KEY, load, save, alltSparat, nyId, flyttaGamla, valt, valj, farg, JAG, VEM, arNiva, lasJag, sparaJag, pa, dungeonsPa, forstaDungeon, gearNu, gearSnart, vapen, nastaSteg, oppnat, bareFran } from "./logik.js";
+import { wh, HANDEL, PLAN, PLATSER, RUTTER, BOE, AH, golv, PHASES, RECEPT, GANTT, MILSTOLPAR, START, SLUT, passerad, kopSlut, dag, pct, datum, pris, rikt, bockId, DUNGEONKARTA, TIPS, STEG, IHOP } from "./plan.js";
+import { KEY, load, save, alltSparat, nyId, flyttaGamla, valt, valj, farg, JAG, VEM, arNiva, lasJag, sparaJag, pa, dungeonsPa, forstaDungeon, gearNu, gearSnart, vapen, nastaSteg, oppnat, bareFran, kanIhop, ihopDungeons, nastaIhop, xpGrans, ihopTips } from "./logik.js";
 
 assert.equal(Object.keys(PERKS).length, 21, "Blizzard anger 21 perkar");
 assert.equal(CHALLENGES.reduce((a, c) => a + c.points, 0), 65, "Blizzard anger 65 utmaningar");
@@ -383,17 +383,43 @@ assert.deepEqual([bareFran(1, "Quest: Heart of Disruption (nivå 33)"), bareFran
 // Valet sparas mellan dagarna, en nivå per karaktär. Trasigt betyder "inte valt".
 assert.equal(JAG, "wow-forever-jag", "ny nyckel tappar det sparade valet");
 assert.deepEqual([0, 1, 60, 61, 1.5, NaN, "38", null].map(arNiva), [false, true, true, false, false, false, false, false]);
-const inget = { vem: null, niva: {} };
+const inget = { vem: null, niva: {}, med: {} };
 lager = {};
 assert.deepEqual(lasJag(), inget);
 for (const trasig of ["{trasig", "[]", "null", "3", '"mage"', '{"vem":"paladin","niva":{"paladin":38}}', '{"vem":["mage"],"niva":[38]}']) { lager = { [JAG]: trasig }; assert.deepEqual(lasJag(), inget, trasig); }
-for (const n of [0, 61, "abc", "38", 1.5, null, [38]]) { lager = { [JAG]: JSON.stringify({ vem: "mage", niva: { mage: n, hunter: 22 } }) }; assert.deepEqual(lasJag(), { vem: "mage", niva: { hunter: 22 } }, `nivå ${n}`); }
+for (const n of [0, 61, "abc", "38", 1.5, null, [38]]) { lager = { [JAG]: JSON.stringify({ vem: "mage", niva: { mage: n, hunter: 22 } }) }; assert.deepEqual(lasJag(), { vem: "mage", niva: { hunter: 22 }, med: {} }, `nivå ${n}`); }
+// Ihop med: ett par har exakt en Hunter. Gamla sparade val saknar med, och allt okänt faller bort utan att resten tappas.
+for (const [sparat, kvar] of [[undefined, {}], [null, {}], ["hunter", {}], [["hunter"], {}], [{ mage: "hunter", hunter: "mage", rogue: "hunter" }, { mage: "hunter", rogue: "hunter", hunter: "mage" }], [{ mage: "mage", hunter: "hunter", warlock: "rogue", rogue: "paladin", paladin: "hunter", warrior: null }, {}], [{ mage: ["hunter"], hunter: 3, warrior: "hunter" }, { warrior: "hunter" }]]) { lager = { [JAG]: JSON.stringify({ vem: "mage", niva: { mage: 28 }, med: sparat }) }; assert.deepEqual(lasJag(), { vem: "mage", niva: { mage: 28 }, med: kvar }, JSON.stringify(sparat)); }
+assert.deepEqual(VEM.map((x) => VEM.filter((y) => kanIhop(x, y)).join()), ["hunter", "hunter", "hunter", "hunter", "mage,warlock,rogue,warrior"]);
 lager = {};
 assert.equal(sparaJag({ vem: "mage", niva: { mage: 38, hunter: 22 } }), true);
-assert.deepEqual([Object.keys(lager), lasJag()], [["wow-forever-jag"], { vem: "mage", niva: { mage: 38, hunter: 22 } }]);
+assert.deepEqual([Object.keys(lager), lasJag()], [["wow-forever-jag"], { vem: "mage", niva: { mage: 38, hunter: 22 }, med: {} }]);
 full = true;
 assert.equal(sparaJag({ vem: "mage", niva: { mage: 39 } }), false, "sidan ska säga att valet inte sparades");
 full = false;
+// Spela ihop: samma svar vem som än är först, och varje par får en dungeon eller besked om vad som krävs.
+const ihop = (a, b) => ihopDungeons(DUNGEONKARTA, a, b).map((d) => d.namn);
+for (const [a, b, namn] of [[28, 31, ["City of Dalaran", "Excavation Site: Wetlands", "Blackfathom Deeps", "Stormwind Stockade"]], [24, 28, ["Blackfathom Deeps", "Stormwind Stockade"]], [20, 24, ["Wailing Caverns", "Deadmines"]], [38, 45, ["Razorfen Downs", "Scarlet Monastery: Cathedral"]], [50, 58, ["Sunken Temple"]], [12, 14, []], [20, 35, []]]) assert.deepEqual(ihop(a, b), namn, `${a} och ${b}`);
+for (let a = 1; a <= 60; a++) for (let b = 1; b <= 60; b++) {
+  assert.deepEqual(ihop(a, b), ihop(b, a), `${a} och ${b}: olika svar åt andra hållet`);
+  const nasta = nastaIhop(DUNGEONKARTA, a, b);
+  assert.equal(nasta, nastaIhop(DUNGEONKARTA, b, a));
+  if (!ihop(a, b).length) assert.ok(nasta.lo > Math.min(a, b) && nasta.hi >= Math.max(a, b) && nasta.alliance > 0 && (nasta.lo <= Math.max(a, b) || Math.max(a, b) < 13), `${a} och ${b}: nästa`);
+  if (a >= 13 && b >= 13 && Math.abs(a - b) <= 2) assert.ok(ihop(a, b).length, `${a} och ${b}: ingen dungeon`);
+}
+assert.deepEqual([[20, 35], [12, 14], [5, 9], [27, 36]].map(([a, b]) => nastaIhop(DUNGEONKARTA, a, b).namn), ["City of Dalaran", "Hall of Thanes", "Hall of Thanes", "Gnomeregan"]);
+assert.deepEqual([[31, 26], [26, 31], [31, 27], [24, 10], [25, 20], [60, 1]].map(([a, b]) => xpGrans(DUNGEONKARTA, a, b)), [19, 19, null, null, 13, 48]);
+// Råden: rätt klass, nivåer som finns, och "sekunder" i ord eftersom mynt() gör "8 s" till silver.
+for (const t of IHOP) {
+  assert.ok(!t.par || t.par.every((x) => kanIhop(x, "hunter") && x !== "hunter"), t.text);
+  assert.ok([t.fran ?? 1, t.till ?? 60, t.franHunter ?? 1].every(arNiva) && t.text && !/\d (g|s|k)(?![a-zåäö])/.test(t.text), t.text);
+}
+const rad = (...x) => ihopTips(IHOP, ...x).map((t) => t.text).join("|");
+assert.deepEqual([rad("mage", 5, 1), rad("mage", 6, 1)].map((t) => [/vatten åt/.test(t), /vatten och mat/.test(t)]), [[true, false], [false, true]]);
+assert.deepEqual([[7, 20], [8, 19], [8, 20]].map(([m, h]) => /Polymorph/.test(rad("mage", m, h))), [false, false, true]);
+assert.ok(!/Polymorph|Sap|Taunt/.test(rad("warlock", 60, 60)));
+for (const vem of VEM.filter((x) => x !== "hunter")) assert.ok(ihopTips(IHOP, vem, 1, 1).length && ihopTips(IHOP, vem, 60, 60).length > 2, vem);
+assert.deepEqual([...html.matchAll(/name="med" value="(\w*)"/g)].map((m) => m[1]), ["", ...VEM]);
 // Knapparna i HTML är samma karaktärer som koden känner till, och länkarna ur app.js finns.
 assert.deepEqual([...html.matchAll(/name="vem" value="(\w+)"/g)].map((m) => m[1]), VEM);
 for (const id of ["roadmap-main-och-alts", "karaktarer-foremal-niva-for-niva-mage", "karaktarer-foremal-niva-for-niva-warrior", "karaktarer-foremal-niva-for-niva-hunter", "dungeonlista"]) assert.ok(html.includes(`id="${id}"`), id);

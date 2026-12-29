@@ -51,6 +51,18 @@
       </div>
       <p class="dniva"><label for="jagniva">Nivå</label> <input id="jagniva" type="number" min="1" max="60" inputmode="numeric" autocomplete="off"></p>
     </div>
+    <div class="jagval" id="ihop" hidden>
+      <span class="etikett" aria-hidden="true">Ihop med</span>
+      <div class="chips" role="radiogroup" aria-label="Ihop med">
+      <label class="chip"><input type="radio" autocomplete="off" name="med" value=""><span>Ensam</span></label>
+      <label class="chip"><input type="radio" autocomplete="off" name="med" value="mage"><span>Mage (main)</span></label>
+      <label class="chip"><input type="radio" autocomplete="off" name="med" value="warlock"><span>Warlock (bank)</span></label>
+      <label class="chip"><input type="radio" autocomplete="off" name="med" value="rogue"><span>Rogue (alt)</span></label>
+      <label class="chip"><input type="radio" autocomplete="off" name="med" value="warrior"><span>Warrior (alt)</span></label>
+      <label class="chip"><input type="radio" autocomplete="off" name="med" value="hunter"><span>Hunter (sambon)</span></label>
+      </div>
+      <p class="dniva" id="medrad" hidden><label for="medniva">Nivå</label> <input id="medniva" type="number" min="1" max="60" inputmode="numeric" autocomplete="off"></p>
+    </div>
     <p id="jagstatus" aria-live="polite">Välj karaktär och skriv din nivå, så visas bara det som gäller nu.</p>
     <div id="jagsvar"></div>
   </section>
@@ -76,7 +88,7 @@
     <li><strong>Logga alltid ut i värdshus eller stad.</strong> Rested byggs 5 % av en nivå per 8 h, upp till 150 %, och dubblar kill-XP.</li>
     <li><strong>Parkera alts från nivå 1 i stan redan första dagen.</strong> Rested fyller på i 10 dagar utan insats.</li>
     <li><strong>Byt karaktär när main tar slut på rested,</strong> och spela alten med full mätare.</li>
-    <li><strong>Levla vän-alten bara med vännerna.</strong> En hög spelare i gruppen stoppar kill-XP för alla, så kör inte main där.</li>
+    <li><strong>Levla vän-alten bara med vännerna.</strong> I en dungeon stoppar den som är mer än 12 nivåer över fienden kill-XP för alla, så kör inte main där.</li>
     <li><strong>Post mellan egna karaktärer går direkt</strong> och kostar 30 k per föremål. Ge alten saker från main utan AH.</li>
   </ul>
 </section>
@@ -701,7 +713,7 @@
   <tr><td>30 till 39</td><td>Sköld</td><td><a href="https://www.wowhead.com/forever/item=275049" rel="noopener"><strong>Farholde Bastion</strong></a></td><td>38</td><td data-sort-value="1436 armor">1 436 armor, 9 Str, 5 Sta</td><td>Quest: Bring Me His Head (Sergeant Riftan)</td></tr>
   <tr><td>30 till 39</td><td>Sköld</td><td><a href="https://www.wowhead.com/forever/item=4129" rel="noopener"><strong>Collection Plate</strong></a></td><td>30</td><td data-sort-value="1380 armor">1 380 armor, 2 Str, 9 Sta</td><td>Quest: Cracking Maury's Foot, Booty Bay</td></tr>
   <tr><td>40 till 49</td><td>Huvud</td><td><a href="https://www.wowhead.com/forever/item=7922" rel="noopener"><strong>Steel Plate Helm</strong></a></td><td>40</td><td>12 Str, 12 Sta</td><td>Du själv, Blacksmithing 190</td></tr>
-  <tr><td>40 till 49</td><td>Huvud</td><td><a href="https://www.wowhead.com/forever/item=275006" rel="noopener"><strong>Krol'dok Warplate Helmet</strong></a></td><td>41</td><td>19 Str, 10 Sta</td><td>Nar'gurk, Krol'dok</td></tr>
+  <tr><td>40 till 49</td><td>Huvud</td><td><a href="https://www.wowhead.com/forever/item=275006" rel="noopener"><strong>Krol'dok Warplate Helmet</strong></a></td><td>41</td><td>19 Str, 10 Sta</td><td>Nar'gurk, Krol'dok Stronghold</td></tr>
   <tr><td>40 till 49</td><td>Hals</td><td><a href="https://www.wowhead.com/forever/item=13089" rel="noopener"><strong>Skibi's Pendant</strong></a></td><td>44</td><td>5 Str, 13 Agi</td><td>BoE, köp på AH</td></tr>
   <tr><td>40 till 49</td><td>Axlar</td><td><a href="https://www.wowhead.com/forever/item=13066" rel="noopener"><strong>Wyrmslayer Spaulders</strong></a></td><td>46</td><td>12 Str, 8 Agi, 12 Sta</td><td>BoE, köp på AH</td></tr>
   <tr><td>40 till 49</td><td>Midja</td><td><a href="https://www.wowhead.com/forever/item=260184" rel="noopener"><strong>Cliff Walker's Cinch</strong></a></td><td>47</td><td>17 Str, 8 Agi, 9 Sta</td><td>Quest: Blackmaw Counter-Offensive</td></tr>
@@ -798,7 +810,8 @@
   <ul>
     <li>Kill-XP delas, quest-XP får alla fullt. Questa ihop, grinda inte.</li>
     <li>Gruppbonus: 3 spelare +16,6 %, 4 spelare +30 %, 5 spelare +40 %.</li>
-    <li>En hög spelare stoppar kill-XP för gruppen. Questföremål roterar mellan medlemmar.</li>
+    <li>I en dungeon ger fiender mer än 12 nivåer under den högsta i gruppen ingen kill-XP till någon. Questföremål roterar mellan medlemmar.</li>
+    <li>Är ni två? <a href="#roadmap">Välj Ihop med i Här är du nu</a>, så ser ni vilka dungeons som passar båda.</li>
     <li>Ingen Dungeon Finder och inga summons. Meeting stones är bara anslagstavlor.</li>
   </ul>
 </section>

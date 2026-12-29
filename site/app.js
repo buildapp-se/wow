@@ -1,9 +1,9 @@
 import { PERKS, TREES, CLASSES, GOALS, CHALLENGES, REWARDS, buildFor, stegFor } from "./data.js?v=dev";
-import { PHASES, PLAN, PLATSER, RUTTER, BOE, golv, GANTT, MILSTOLPAR, RECEPT, START, SLUT, passerad, kopSlut, dag, pct, datum, pris, wh, bockId, DUNGEONKARTA, TIPS, STEG } from "./plan.js?v=dev";
+import { PHASES, PLAN, PLATSER, RUTTER, BOE, golv, GANTT, MILSTOLPAR, RECEPT, START, SLUT, passerad, kopSlut, dag, pct, datum, pris, wh, bockId, DUNGEONKARTA, TIPS, STEG, IHOP } from "./plan.js?v=dev";
 import { initSortable, sortable } from "./sortable.js?v=dev";
 import { GEAR } from "./mage.js?v=dev";
 import { HUNTERGEAR } from "./hunter.js?v=dev";
-import { KEY, load, save, alltSparat, nyId, flyttaGamla, valt, valj, farg, JAG, arNiva, lasJag, sparaJag, pa, dungeonsPa, forstaDungeon, gearNu, gearSnart, vapen, nastaSteg, oppnat, bareFran } from "./logik.js?v=dev";
+import { KEY, load, save, alltSparat, nyId, flyttaGamla, valt, valj, farg, JAG, arNiva, lasJag, sparaJag, pa, dungeonsPa, forstaDungeon, gearNu, gearSnart, vapen, nastaSteg, oppnat, bareFran, kanIhop, ihopDungeons, nastaIhop, xpGrans, ihopTips } from "./logik.js?v=dev";
 
 const $ = (s) => document.querySelector(s);
 
@@ -183,7 +183,8 @@ function count() {
 // Här är du nu: bara det som gäller den valda karaktären på dess nivå.
 let jag = lasJag();
 const jagNiva = $("#jagniva");
-const vemVal = [...document.querySelectorAll("[name=vem]")];
+const vemVal = [...document.querySelectorAll("[name=vem]")], medVal = [...document.querySelectorAll("[name=med]")];
+const medNiva = $("#medniva");
 // Warriorns föremål står som HTML: läses en gång, innan någon sorterat tabellen.
 const JAGGEAR = {
   mage: GEAR.map(([, plats, id, namn, krav, , kalla]) => ({ plats, lank: `<a href="${wh("item", id)}" rel="noopener">${namn}</a>`, krav, kalla })),
@@ -195,11 +196,41 @@ const JAGGEAR = {
 };
 const DROPPKOLUMN = { mage: 3, rogue: 4 };
 const hunterDroppar = (namn) => JAGGEAR.hunter.filter((r) => r.dungeon === namn).map((r) => `${r.lank} (${r.plats.split(",")[0].toLowerCase()}, nivå ${r.krav}, ${r.stats}, ${r.boss.replace("Quest:", "quest")})`);
-const droppar = (d, vem) => vem === "hunter" ? hunterDroppar(d.namn).slice(0, 3).join("<br>") : vem in DROPPKOLUMN ? [...$("table[data-sort-key=dungeons] tbody").rows].find((r) => r.cells[1].querySelector("strong").textContent === d.namn).cells[DROPPKOLUMN[vem]].innerHTML : "";
+// Warriorns källa slutar med dungeonen. Säger den bara komplexet (Scarlet Monastery, Dire Maul) står raden på varje flygel. Tvåhandsvapen sist: alten bär sköld från 14.
+const warriorDroppar = (d) => JAGGEAR.warrior.map((r) => ({ ...r, plats: r.plats.toLowerCase(), delar: r.kalla.split(", ") })).filter((r) => [d.namn, d.delas].includes(r.delar.at(-1)))
+  .sort((a, b) => (a.plats === "tvåhand") - (b.plats === "tvåhand"))
+  .map((r) => `${r.lank.replace(/<\/?strong>/g, "")} (${[r.plats, `nivå ${r.krav}`, ...r.delar.slice(0, -1).map((x) => x.replace("Quest:", "quest")), r.delar.at(-1) !== d.namn && "flygel ej angiven"].filter(Boolean).join(", ")})`);
+const allaDroppar = (d, vem) => vem === "hunter" ? hunterDroppar(d.namn) : vem === "warrior" ? warriorDroppar(d) : vem in DROPPKOLUMN ? [...$("table[data-sort-key=dungeons] tbody").rows].find((r) => r.cells[1].querySelector("strong").textContent === d.namn).cells[DROPPKOLUMN[vem]].innerHTML.split("<br>") : [];
+// Mage och Rogue har redan ett urval i tabellen, de andra visar de tre första.
+const korta = (rader, vem) => (vem in DROPPKOLUMN ? rader : rader.slice(0, 3)).join("<br>");
+const droppar = (d, vem) => vem === "warrior" ? "" : korta(allaDroppar(d, vem), vem);
 const vidare = (href, text) => `<p class="vidare"><a href="${href}">${text}</a></p>`;
 const medSmall = (t) => t && `<small>${t}</small>`;
 const lista = (rader) => `<ul>${rader.map((r) => `<li>${r}</li>`).join("")}</ul>`;
-const jagSvar = (vem, n) => {
+const stor = (vem) => vem[0].toUpperCase() + vem.slice(1);
+const NIVA = { mage: "Magens nivå", warlock: "Warlockens nivå", rogue: "Roguens nivå", warrior: "Warriorns nivå", hunter: "Hunterns nivå" };
+const dungeonRad = (d) => `<a href="${wh("zone", d.wz)}" rel="noopener"><strong>${d.namn}</strong></a>, ${d.lo} till ${d.hi}, ${d.zon}. ${d.alliance} quests ${d.delas ? "i hela komplexet" : "för Alliance"}`;
+const LANK = /<a [^>]*item=(\d+)"[^>]*>.*?<\/a>/;
+// Kortet för två: spelare är [karaktär, nivå] för mig och den andra.
+const ihopSvar = (spelare) => {
+  const [[jagVem, a], [medVem, b]] = spelare, vem = jagVem === "hunter" ? medVem : jagVem, niva = Object.fromEntries(spelare);
+  const rader = ihopDungeons(DUNGEONKARTA, a, b).map((d) => ({ d, drop: spelare.map(([v]) => allaDroppar(d, v)) }));
+  const bada = (r) => r.drop.every((x) => x.some((t) => LANK.test(t)));
+  const visas = [...rader.filter(bada), ...rader.filter((r) => !bada(r))].slice(0, 4);
+  // Jämförs på hela listorna: ett föremål kan stå längre ner än de tre som visas.
+  const delade = ([x, y]) => { const id = (t) => t.match(LANK)?.[1]; return x.filter((t) => id(t) && y.some((u) => id(u) === id(t))).map((t) => t.match(LANK)[0]); };
+  const nasta = nastaIhop(DUNGEONKARTA, a, b), grans = xpGrans(DUNGEONKARTA, a, b), [lag, hog] = a < b ? [jagVem, medVem] : [medVem, jagVem];
+  return `<div class="ihop"><h3>Ihop: ${spelare.map(([v, n]) => `${stor(v)} ${n}`).join(" och ")}</h3>
+    <h4>Dungeons för er båda</h4>
+    ${visas.length ? `<p>En dungeon är byggd för fem. ${vem === "warrior" ? "Warriorn tankar, så ta med healer" : "Ta med tank och healer"} från gruppen.${vem === "warlock" ? " Warlock har ingen föremålslista än." : ""}</p>
+    <ul class="par">${visas.map(({ d, drop }) => { const krock = delade(drop); return `<li><div>${dungeonRad(d)}</div>${spelare.map(([v], i) => v === "warlock" ? "" : `<div><strong>${stor(v)}</strong><small>${korta(drop[i], v) || "Inget i våra listor"}</small></div>`).join("")}${krock.length ? `<p class="krock"><strong>Ni vill båda ha:</strong> ${krock.join(" och ")}. Bestäm innan ni går in.</p>` : ""}</li>`; }).join("")}</ul>
+    ${vidare("#dungeonlista", rader.length > 4 ? `${rader.length - 4} till passar er båda: se alla dungeons` : "Alla dungeons efter nivå")}`
+    : `<p>Ingen dungeon passar er båda än. ${nasta.lo > Math.max(a, b) ? `Den första är ${nasta.namn} från nivå ${nasta.lo}, när ni båda är där.` : `När ${stor(lag)} når ${nasta.lo} kan ni köra ${nasta.namn} (${nasta.lo} till ${nasta.hi}), så länge ${stor(hog)} inte har gått över ${nasta.hi}.`}</p>`}
+    <h4>Så spelar ni ihop</h4>
+    ${lista([...ihopTips(IHOP, vem, niva[vem], niva.hunter).map((t) => t.text), ...(grans ? [`I en dungeon ger fiender mer än 12 nivåer under den högsta av er ingen kill-XP till någon. Med nivå ${Math.max(a, b)} gäller det fiender under nivå ${grans}`] : [])])}
+    <p><small>Råden är mina, inte provade.</small></p></div>`;
+};
+const jagSvar = (vem, n, med, m) => {
   const mage = vem === "mage", faser = pa(PHASES, n), dungeons = dungeonsPa(DUNGEONKARTA, n), forsta = forstaDungeon(DUNGEONKARTA);
   // Tvåhandsvapnen är för Warriorn före Revenge på nivå 14.
   const gear = (JAGGEAR[vem] ?? []).filter((r) => !r.plats.startsWith("Avstånd") && (r.plats !== "Tvåhand" || (n < 14 && r.krav < 14))), nu = gearNu(gear, n), snart = gearSnart(gear, n);
@@ -209,15 +240,15 @@ const jagSvar = (vem, n) => {
   const ettVapen = (rubrik, r) => r ? `<h4>${rubrik}</h4>${lista([`${r.lank}, nivå ${r.krav}, ${r.stats}<small>${r.kalla}${r.lo ? ` (nivå ${r.lo} till ${r.hi})` : ""}</small>`])}` : "";
   const steg = nastaSteg([...STEG, ...(TIPS[vem] ?? []).map((t) => ({ niva: t.fran, text: t.text }))], vem, n);
   const nytt = oppnat(STEG, vem, n).filter((s) => !mage || !s.iFas);
-  return `${skott ? `<div><h3>Ditt vapen</h3>${ettVapen("Nu", skott.nu)}${ettVapen("Nästa", skott.nasta)}</div>` : ""}<div><h3>Gör nu</h3>
+  return `${med ? ihopSvar([[vem, n], [med, m]]) : ""}${skott ? `<div><h3>Ditt vapen</h3>${ettVapen("Nu", skott.nu)}${ettVapen("Nästa", skott.nasta)}</div>` : ""}<div><h3>Gör nu</h3>
     ${mage ? `${faser.map((f) => fasBockar.get(f)).join("")}<h4 class="inte">Gör inte</h4>${lista(faser.flatMap((f) => f.inte))}` : lista(pa(TIPS[vem], n).map((t) => t.text))}
     ${nytt.length ? `<h4>Nyligen öppnat</h4>${lista(nytt.map((s) => `Nivå ${s.niva}: ${s.text}`))}` : ""}
     ${vem === "warlock" || vem === "rogue" ? vidare("#roadmap-main-och-alts", "Main och alts: jobb och yrken") : ""}
     ${vidare(`#handel-plan-${PLAN.indexOf(pa(PLAN, n)[0])}`, mage || vem === "warlock" ? "Köp och sälj på din nivå" : "Handel på din nivå (main och bank-alt)")}</div>
-  <div><h3>Dungeons för nivå ${n}</h3>
-    ${dungeons.length ? lista(dungeons.slice(0, 4).map((d) => `<a href="${wh("zone", d.wz)}" rel="noopener"><strong>${d.namn}</strong></a>, ${d.lo} till ${d.hi}, ${d.zon}. ${d.alliance} quests ${d.delas ? "i hela komplexet" : "för Alliance"}${medSmall(droppar(d, vem))}`))
+  ${med && ihopDungeons(DUNGEONKARTA, n, m).length ? "" : `<div><h3>Dungeons för nivå ${n}</h3>
+    ${dungeons.length ? lista(dungeons.slice(0, 4).map((d) => `${dungeonRad(d)}${medSmall(droppar(d, vem))}`))
       : `<p>Inga dungeons med Alliance-quests på nivå ${n}. Den första är ${forsta.namn} från nivå ${forsta.lo}.</p>`}
-    ${vidare("#dungeonlista", dungeons.length > 4 ? `${dungeons.length - 4} till passar: se alla dungeons` : "Alla dungeons efter nivå")}</div>
+    ${vidare("#dungeonlista", dungeons.length > 4 ? `${dungeons.length - 4} till passar: se alla dungeons` : "Alla dungeons efter nivå")}</div>`}
   ${nu.length || snart.length ? `<div><h3>Utrustning</h3>
     ${nu.length ? `<h4>Kan bäras nu</h4>${foremal(nu)}` : ""}${snart.length ? `<h4>Snart</h4>${foremal(snart)}` : ""}
     ${vidare(`#karaktarer-foremal-niva-for-niva-${vem}`, "Alla föremål nivå för nivå")}</div>` : ""}
@@ -227,10 +258,13 @@ const jagSvar = (vem, n) => {
 const VALJ = $("#jagstatus").textContent;
 const ritaJag = (sparat = true) => {
   const n = Number(jagNiva.value), visas = jag.vem && arNiva(n);
-  $("#jagsvar").innerHTML = visas ? jagSvar(jag.vem, n) : "";
+  const med = jag.med[jag.vem], m = Number(medNiva.value), ihop = visas && med && arNiva(m);
+  const fel = (falt) => falt.validity.badInput || (falt.value && !arNiva(Number(falt.value)));
+  const medText = !med ? "" : ihop ? `, ihop med ${stor(med)}, nivå ${m}` : fel(medNiva) ? "" : `. Skriv ${NIVA[med]}, så visas vad som passar er båda`;
+  $("#jagsvar").innerHTML = visas ? jagSvar(jag.vem, n, ihop ? med : null, m) : "";
   mynt($("#jagsvar"));
-  $("#jagstatus").textContent = visas ? `Visar ${jag.vem[0].toUpperCase()}${jag.vem.slice(1)}, nivå ${n}.${sparat ? "" : " Webbläsaren kunde inte spara valet, så det gäller bara det här besöket."}`
-    : jagNiva.validity.badInput || (jagNiva.value && !arNiva(n)) ? "Nivån ska vara ett heltal från 1 till 60." : VALJ;
+  $("#jagstatus").textContent = visas && !(med && fel(medNiva)) ? `Visar ${stor(jag.vem)}, nivå ${n}${medText}.${sparat ? "" : " Webbläsaren kunde inte spara valet, så det gäller bara det här besöket."}`
+    : fel(jagNiva) || visas ? "Nivån ska vara ett heltal från 1 till 60." : VALJ;
   // Tidslinjen är mainens. På 60 gäller två faser: den sista är den som pågår.
   document.querySelector(".har")?.classList.remove("har");
   document.querySelector(".harmarke")?.remove();
@@ -239,24 +273,42 @@ const ritaJag = (sparat = true) => {
   li.classList.add("har");
   li.querySelector(".tid").insertAdjacentHTML("beforeend", '<strong class="harmarke">Du är här</strong>');
 };
+// Raden Ihop med följer den valda karaktären: bara de som kan spela med den, och den andras sparade nivå.
+const visaMed = () => {
+  const med = jag.med[jag.vem];
+  $("#ihop").hidden = !jag.vem;
+  for (const r of medVal) { r.checked = r.value === (med ?? ""); r.parentElement.hidden = r.value !== "" && !kanIhop(jag.vem, r.value); }
+  $("#medrad").hidden = !med;
+  $("#medrad label").textContent = NIVA[med] ?? "";
+  medNiva.value = jag.niva[med] ?? "";
+};
 const visaJag = () => {
+  visaMed();
   for (const r of vemVal) r.checked = r.value === jag.vem;
   jagNiva.value = jag.niva[jag.vem] ?? "";
   ritaJag();
 };
 visaJag();
 const andraJag = () => {
-  const n = Number(jagNiva.value);
+  const n = Number(jagNiva.value), med = jag.med[jag.vem], m = Number(medNiva.value);
   // Tomt eller ogiltigt fält rör inte den sparade nivån.
   if (jag.vem && arNiva(n)) jag.niva[jag.vem] = n;
+  if (med && arNiva(m)) jag.niva[med] = m;
   ritaJag(sparaJag(jag));
   visaBockar();
 };
 jagNiva.addEventListener("input", andraJag);
+medNiva.addEventListener("input", andraJag);
 const bytVem = (vem) => {
   // Skrevs nivån före första valet av karaktär gäller den för den valda.
   if (jag.vem || !jagNiva.value) jagNiva.value = jag.niva[vem] ?? "";
   jag.vem = vem;
+  visaMed();
+  andraJag();
+};
+const bytMed = (med) => {
+  if (med) jag.med[jag.vem] = med; else delete jag.med[jag.vem];
+  visaMed();
   andraJag();
 };
 
@@ -276,6 +328,7 @@ addEventListener("pageshow", lasOm);
 
 document.addEventListener("change", (e) => {
   if (e.target.name === "vem") return bytVem(e.target.value); // sparas mellan dagarna, inte bara i fliken
+  if (e.target.name === "med") return bytMed(e.target.value);
   if (e.target.type === "radio") valj(e.target.name, e.target.value);
   if (e.target.name === "klass" || e.target.name === "mal") return renderBuild();
   if (e.target.name === "rutt") { renderRutt(); mynt($("#rutt")); return; }

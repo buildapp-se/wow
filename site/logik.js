@@ -41,11 +41,13 @@ export const farg = (lo) => ["#7ee07e", "#d8e26a", "#ffcf6b", "#ff9f5a", "#ff6b6
 export const JAG = "wow-forever-jag";
 export const VEM = ["mage", "warlock", "rogue", "warrior", "hunter"];
 export const arNiva = (n) => Number.isInteger(n) && n >= 1 && n <= 60;
-// Trasig eller okänd data betyder "inte valt".
+// Den som spelar med mig, en per karaktär. Patriks fyra spelas av samma person, så ett par har alltid exakt en Hunter.
+export const kanIhop = (vem, med) => VEM.includes(vem) && VEM.includes(med) && (vem === "hunter") !== (med === "hunter");
+// Trasig eller okänd data betyder "inte valt". Saknas med spelar man ensam.
 export const lasJag = () => {
   let v = null;
   try { v = JSON.parse(localStorage.getItem(JAG)); } catch {}
-  return { vem: VEM.includes(v?.vem) ? v.vem : null, niva: Object.fromEntries(VEM.filter((x) => arNiva(v?.niva?.[x])).map((x) => [x, v.niva[x]])) };
+  return { vem: VEM.includes(v?.vem) ? v.vem : null, niva: Object.fromEntries(VEM.filter((x) => arNiva(v?.niva?.[x])).map((x) => [x, v.niva[x]])), med: Object.fromEntries(VEM.filter((x) => kanIhop(x, v?.med?.[x])).map((x) => [x, v.med[x]])) };
 };
 // false när lagringen inte tar emot: valet gäller då bara det här besöket.
 export const sparaJag = (jag) => { try { localStorage.setItem(JAG, JSON.stringify(jag)); return true; } catch { return false; } };
@@ -53,6 +55,14 @@ export const sparaJag = (jag) => { try { localStorage.setItem(JAG, JSON.stringif
 export const pa = (rader, n) => rader.filter((r) => r.fran <= n && n < (r.till ?? Infinity));
 export const dungeonsPa = (karta, n) => karta.filter((d) => d.alliance > 0 && d.lo <= n && n <= d.hi).sort((a, b) => b.alliance - a.alliance || a.lo - b.lo);
 export const forstaDungeon = (karta) => karta.filter((d) => d.alliance > 0).sort((a, b) => a.lo - b.lo)[0];
+// Spela ihop: dungeons som passar båda nivåerna, och annars den som öppnas först för den lägre medan den högre fortfarande passar.
+export const ihopDungeons = (karta, a, b) => dungeonsPa(karta, a).filter((d) => d.lo <= b && b <= d.hi);
+export const nastaIhop = (karta, a, b) => karta.filter((d) => d.alliance > 0 && d.lo > Math.min(a, b) && d.hi >= Math.max(a, b)).sort((x, y) => x.lo - y.lo || y.alliance - x.alliance)[0];
+// Fiender under den här nivån ger ingen kill-XP i en dungeon: mer än 12 nivåer under den högsta (Blizzard, Kaivax, 15 november 2026, https://us.forums.blizzard.com/en/wow/t/player-level-dungeon-xp-adjustment-november-14/2416343).
+// null när nivåerna ligger nära varandra, eller när den högsta är för låg för att någon dungeon ska beröras.
+export const xpGrans = (karta, a, b) => { const g = Math.max(a, b) - 12; return Math.abs(a - b) >= 5 && g >= forstaDungeon(karta).lo ? g : null; };
+// Råden för paret. fran och till gäller den andra klassen, franHunter Huntern. till räknas inte in.
+export const ihopTips = (tips, vem, niva, hunter) => tips.filter((t) => (!t.par || t.par.includes(vem)) && niva >= (t.fran ?? 1) && niva < (t.till ?? Infinity) && hunter >= (t.franHunter ?? 1));
 // Högsta kravet per plats som går att bära, bara det från de senaste tio nivåerna, nyast först.
 export const gearNu = (gear, n) => {
   const nyast = gear.filter((r) => r.krav <= n && r.krav >= n - 10).sort((a, b) => b.krav - a.krav);

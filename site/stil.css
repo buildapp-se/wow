@@ -73,6 +73,9 @@ h1 { font-size: clamp(2.1rem, 6vw, 4rem); font-weight: 700; line-height: .92; }
 .jag .dniva { display: flex; align-items: center; gap: 10px; margin: 0; }
 .jag .dniva label { font: 600 1.3rem "Barlow Condensed", sans-serif; }
 .jag .dniva input { padding: 0 6px 0 12px; border: 1px solid var(--dov); background: var(--papper); color: var(--krita); font-size: 1.25rem; font-weight: 600; }
+#ihop { margin-top: 10px; }
+#ihop[hidden], #ihop [hidden] { display: none; }
+.etikett { font: 600 1.3rem "Barlow Condensed", sans-serif; }
 #jagstatus { margin: 10px 0 0; color: var(--dov); }
 #jagsvar { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); gap: 0 32px; }
 #jagsvar > div { min-width: 0; margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--linje); }
@@ -83,6 +86,14 @@ h1 { font-size: clamp(2.1rem, 6vw, 4rem); font-weight: 700; line-height: .92; }
 #jagsvar li small { display: block; }
 #jagsvar .bock { align-items: flex-start; padding: 5px 0; line-height: 1.35; }
 #jagsvar .bock input { margin-top: 1px; }
+/* Ihop: en rad per dungeon, med bådas droppar bredvid varandra när de får plats */
+#jagsvar > .ihop { grid-column: 1 / -1; }
+#jagsvar .ihop > ul.par { list-style: none; max-width: none; padding: 0; }
+.par > li { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 0; padding: 10px 0; border-bottom: 1px solid var(--linje); }
+.par > li > div { flex: 1 1 220px; min-width: 0; }
+#jagsvar .ihop > p:not(.vidare) { margin: 4px 0 0; }
+.krock { flex: 1 0 100%; max-width: none; margin: 4px 0 0; }
+.krock strong { color: var(--mässing); }
 .vidare { margin: 4px 0 0; }
 .vidare a { display: inline-flex; align-items: center; min-height: 44px; }
 #jagsvar dl { margin: 0; }

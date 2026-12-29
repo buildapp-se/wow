@@ -3,7 +3,8 @@ import { PHASES, PLAN, PLATSER, RUTTER, BOE, golv, GANTT, MILSTOLPAR, RECEPT, ST
 import { initSortable, sortable } from "./sortable.js?v=dev";
 import { GEAR } from "./mage.js?v=dev";
 import { HUNTERGEAR } from "./hunter.js?v=dev";
-import { KEY, load, save, alltSparat, nyId, flyttaGamla, valt, valj, farg, JAG, arNiva, lasJag, sparaJag, pa, dungeonsPa, forstaDungeon, gearNu, gearSnart, vapen, nastaSteg, oppnat, bareFran, kanIhop, ihopDungeons, nastaIhop, xpGrans, ihopTips, LANK, delade } from "./logik.js?v=dev";
+import { GIVARE, DUNGEONQUESTS } from "./quests.js?v=dev";
+import { KEY, load, save, alltSparat, nyId, flyttaGamla, valt, valj, farg, JAG, arNiva, lasJag, sparaJag, pa, dungeonsPa, forstaDungeon, gearNu, gearSnart, vapen, nastaSteg, oppnat, bareFran, kanIhop, ihopDungeons, nastaIhop, xpGrans, ihopTips, LANK, delade, kvallsval, kvallsquests, kvallsbock, kvallsstatus } from "./logik.js?v=dev";
 
 const $ = (s) => document.querySelector(s);
 
@@ -12,10 +13,8 @@ let saved = load();
 const box = (id, label) => `<label class="bock"><input type="checkbox" data-id="${id}"><span>${label}</span></label>`;
 
 // autocomplete="off": webbläsaren återställer annars sitt eget minne av valet efter att innehållet ritats.
-const chips = (el, name, options, standard) => {
-  const value = valt(name, standard, options.map(([v]) => v));
-  el.innerHTML = options.map(([v, label]) => `<label class="chip"><input type="radio" autocomplete="off" name="${name}" value="${v}" ${v === value ? "checked" : ""}><span>${label}</span></label>`).join("");
-};
+const chipHtml = (name, options, value) => options.map(([v, label]) => `<label class="chip"><input type="radio" autocomplete="off" name="${name}" value="${v}" ${v === value ? "checked" : ""}><span>${label}</span></label>`).join("");
+const chips = (el, name, options, standard) => { el.innerHTML = chipHtml(name, options, valt(name, standard, options.map(([v]) => v))); };
 
 // Priser som mynt: "4 g 50 s" blir siffror med guld-, silver- och kopparmynt.
 const MYNT = { g: "guld", s: "silver", k: "koppar" };
@@ -96,7 +95,7 @@ const ruttHtml = (r) => {
   }).join("");
 };
 const platsHtml = (id) => {
-  const p = PLATSER[id];
+  const p = PLATSER[id] ?? GIVARE[id];
   return `<h4>${p.namn}</h4><p>${p.zonNamn} ${String(p.x).replace(".", ",")}, ${String(p.y).replace(".", ",")}. Skriv <code>/way ${p.x} ${p.y}</code> med TomTom. <a href="${platsUrl(p)}" rel="noopener">Öppna på Wowhead</a></p>${karta(p.zon, p.zonNamn, { nalar: [{ x: p.x, y: p.y, nr: 1, text: p.namn, url: platsUrl(p) }] })}`;
 };
 const dialog = $("#kartruta");
@@ -227,8 +226,34 @@ const ihopSvar = (spelare) => {
     ${lista([...ihopTips(IHOP, vem, niva[vem], niva.hunter).map((t) => t.text), ...(grans ? [`I en dungeon ger fiender mer än 12 nivåer under den högsta av er ingen kill-XP till någon. Med nivå ${Math.max(a, b)} gäller det fiender under nivå ${grans}`] : [])])}
     <p><small>Råden är mina, inte provade.</small></p></div>`;
 };
+// Kvällens dungeon: vad som ska hämtas innan ni går in. Listan ritas om för sig (ritaKvall), så att dungeonvalet behåller fokus och plats.
+const kvallSvar = (vem, n, ihop, med) => {
+  const val = ihop.filter((d) => d.namn in DUNGEONQUESTS);
+  return val.length ? `<div class="kvall"><h3>Kvällens dungeon</h3>
+    <div class="chips" role="radiogroup" aria-label="Kvällens dungeon">${chipHtml("kvall", val.map((d) => [d.namn, d.namn]), kvallsval(val, jag.kvall[vem]).namn)}</div>
+    <p id="kvallstatus" aria-live="polite"></p>${med ? `<p>Bockarna gäller ${stor(vem)}. Går questen att dela räcker det att en av er hämtar den.</p>` : ""}
+    <div id="kvallista"></div>
+    <p><small>Quests från Warcraft Tavern och Wowhead, lästa 29 december.</small></p></div>` : "";
+};
+const kvallsrad = (q) => `<div class="hamta">${box(kvallsbock(jag.vem, q.id), q.namn)}
+  <span>${q.hos in GIVARE ? `hos ${knapp("plats", q.hos, GIVARE[q.hos].namn)}` : q.hos}</span> <a href="${wh("quest", q.id)}" rel="noopener" aria-label="${q.namn} på Wowhead">Wowhead</a>
+  ${q.dela || q.not ? `<small>${[q.dela && "Går att dela.", q.not].filter(Boolean).join(" ")}</small>` : ""}</div>`;
+const ritaKvall = () => {
+  const vald = $("[name=kvall]:checked");
+  if (!vald) return;
+  const d = DUNGEONKARTA.find((x) => x.namn === vald.value), { grupper, inne, senare } = kvallsquests(DUNGEONQUESTS[d.namn], GIVARE, jag.vem, Number(jagNiva.value));
+  $("#kvallista").innerHTML = `${grupper.map(([ort, rader]) => `<section><h4>${ort}</h4>${rader.map(kvallsrad).join("")}</section>`).join("")}
+    ${senare.length ? `<p>${senare.length} till går att hämta senare: ${senare.map((q) => `${q.namn} från nivå ${q.niva}`).join(", ")}.</p>` : ""}
+    ${inne.length ? `<section><h4>Får du inne</h4>${lista(inne.map((q) => `<a href="${wh("quest", q.id)}" rel="noopener">${q.namn}</a><small>${stor(q.hos)}.${q.dela ? " Går att dela." : ""}</small>`))}</section>` : ""}
+    ${vidare(`#dropp-${DUNGEONKARTA.indexOf(d)}`, `Droppar och kedjor: ${d.namn}`)}`;
+  kvallStatus();
+};
+const kvallStatus = (tillagg = "") => {
+  const rutor = [...document.querySelectorAll("#kvallista input")], vald = $("[name=kvall]:checked");
+  if (vald) $("#kvallstatus").textContent = kvallsstatus(rutor.filter((r) => r.checked).length, rutor.length, DUNGEONKARTA.find((d) => d.namn === vald.value).zon) + tillagg;
+};
 const jagSvar = (vem, n, med, m) => {
-  const mage = vem === "mage", faser = pa(PHASES, n), dungeons = dungeonsPa(DUNGEONKARTA, n), forsta = forstaDungeon(DUNGEONKARTA);
+  const mage = vem === "mage", faser = pa(PHASES, n), dungeons = dungeonsPa(DUNGEONKARTA, n), ihop = med ? ihopDungeons(DUNGEONKARTA, n, m) : [], forsta = forstaDungeon(DUNGEONKARTA);
   // Tvåhandsvapnen är för Warriorn före Revenge på nivå 14.
   const gear = (JAGGEAR[vem] ?? []).filter((r) => !r.plats.startsWith("Avstånd") && (r.plats !== "Tvåhand" || (n < 14 && r.krav < 14))), nu = gearNu(gear, n), snart = gearSnart(gear, n);
   const foremal = (rader) => lista(rader.map((r) => `${r.plats}: ${r.lank}, nivå ${r.krav}<small>${r.kalla}</small>`));
@@ -237,12 +262,12 @@ const jagSvar = (vem, n, med, m) => {
   const ettVapen = (rubrik, r) => r ? `<h4>${rubrik}</h4>${lista([`${r.lank}, nivå ${r.krav}, ${r.stats}<small>${r.kalla}${r.lo ? ` (nivå ${r.lo} till ${r.hi})` : ""}</small>`])}` : "";
   const steg = nastaSteg([...STEG, ...(TIPS[vem] ?? []).map((t) => ({ niva: t.fran, text: t.text }))], vem, n);
   const nytt = oppnat(STEG, vem, n).filter((s) => !mage || !s.iFas);
-  return `${med ? ihopSvar([[vem, n], [med, m]]) : ""}${skott ? `<div><h3>Ditt vapen</h3>${ettVapen("Nu", skott.nu)}${ettVapen("Nästa", skott.nasta)}</div>` : ""}<div><h3>Gör nu</h3>
+  return `${med ? ihopSvar([[vem, n], [med, m]]) : ""}${skott ? `<div><h3>Ditt vapen</h3>${ettVapen("Nu", skott.nu)}${ettVapen("Nästa", skott.nasta)}</div>` : ""}${kvallSvar(vem, n, ihop.length ? ihop : dungeons, med)}<div><h3>Gör nu</h3>
     ${mage ? `${faser.map((f) => fasBockar.get(f)).join("")}<h4 class="inte">Gör inte</h4>${lista(faser.flatMap((f) => f.inte))}` : lista(pa(TIPS[vem], n).map((t) => t.text))}
     ${nytt.length ? `<h4>Nyligen öppnat</h4>${lista(nytt.map((s) => `Nivå ${s.niva}: ${s.text}`))}` : ""}
     ${vem === "warlock" || vem === "rogue" ? vidare("#roadmap-main-och-alts", "Main och alts: jobb och yrken") : ""}
     ${vidare(`#handel-plan-${PLAN.indexOf(pa(PLAN, n)[0])}`, mage || vem === "warlock" ? "Köp och sälj på din nivå" : "Handel på din nivå (main och bank-alt)")}</div>
-  ${med && ihopDungeons(DUNGEONKARTA, n, m).length ? "" : `<div><h3>Dungeons för nivå ${n}</h3>
+  ${ihop.length ? "" : `<div><h3>Dungeons för nivå ${n}</h3>
     ${dungeons.length ? lista(dungeons.slice(0, 4).map((d) => `${dungeonRad(d)}${medSmall(droppar(d, vem))}`))
       : `<p>Inga dungeons med Alliance-quests på nivå ${n}. Den första är ${forsta.namn} från nivå ${forsta.lo}.</p>`}
     ${vidare("#dungeonlista", dungeons.length > 4 ? `${dungeons.length - 4} till passar: se alla dungeons` : "Alla dungeons efter nivå")}</div>`}
@@ -252,6 +277,7 @@ const jagSvar = (vem, n, med, m) => {
   ${steg.length || n === 60 ? `<div><h3>Nästa steg</h3>
     ${n === 60 ? vidare(`#fas-${PHASES.length - 1}`, "Raids: Barrow Deeps, Hyjal och Onyxia") : `<dl>${steg.map(([niva, texter]) => `<div><dt>Nivå ${niva}</dt>${texter.map((t) => `<dd>${t}</dd>`).join("")}</div>`).join("")}</dl>`}</div>` : ""}`;
 };
+const OSPARAT = " Webbläsaren kunde inte spara valet, så det gäller bara det här besöket.";
 const VALJ = $("#jagstatus").textContent;
 const ritaJag = (sparat = true) => {
   const n = Number(jagNiva.value), visas = jag.vem && arNiva(n);
@@ -259,8 +285,9 @@ const ritaJag = (sparat = true) => {
   const fel = (falt) => falt.validity.badInput || (falt.value && !arNiva(Number(falt.value)));
   const medText = !med ? "" : ihop ? `, ihop med ${stor(med)}, nivå ${m}` : fel(medNiva) ? "" : `. Skriv ${NIVA[med]}, så visas vad som passar er båda`;
   $("#jagsvar").innerHTML = visas ? jagSvar(jag.vem, n, ihop ? med : null, m) : "";
+  ritaKvall();
   mynt($("#jagsvar"));
-  $("#jagstatus").textContent = visas && !(med && fel(medNiva)) ? `Visar ${stor(jag.vem)}, nivå ${n}${medText}.${sparat ? "" : " Webbläsaren kunde inte spara valet, så det gäller bara det här besöket."}`
+  $("#jagstatus").textContent = visas && !(med && fel(medNiva)) ? `Visar ${stor(jag.vem)}, nivå ${n}${medText}.${sparat ? "" : OSPARAT}`
     : fel(jagNiva) || visas ? "Nivån ska vara ett heltal från 1 till 60." : VALJ;
   // Tidslinjen är mainens. På 60 gäller två faser: den sista är den som pågår.
   document.querySelector(".har")?.classList.remove("har");
@@ -308,9 +335,16 @@ const bytMed = (med) => {
   visaMed();
   andraJag();
 };
+const bytKvall = (namn) => {
+  jag.kvall[jag.vem] = namn;
+  const sparat = sparaJag(jag);
+  ritaKvall();
+  visaBockar();
+  if (!sparat) kvallStatus(OSPARAT);
+};
 
 saved = flyttaGamla(saved);
-const visaBockar = () => { document.querySelectorAll("input[data-id]").forEach((i) => { i.checked = !!saved[i.dataset.id]; }); count(); };
+const visaBockar = () => { document.querySelectorAll("input[data-id]").forEach((i) => { i.checked = !!saved[i.dataset.id]; }); count(); kvallStatus(); };
 visaBockar();
 // En bock i en annan flik syns direkt här.
 const lasOm = () => { saved = load(); visaBockar(); };
@@ -326,6 +360,7 @@ addEventListener("pageshow", lasOm);
 document.addEventListener("change", (e) => {
   if (e.target.name === "vem") return bytVem(e.target.value); // sparas mellan dagarna, inte bara i fliken
   if (e.target.name === "med") return bytMed(e.target.value);
+  if (e.target.name === "kvall") return bytKvall(e.target.value);
   if (e.target.type === "radio") valj(e.target.name, e.target.value);
   if (e.target.name === "klass" || e.target.name === "mal") return renderBuild();
   if (e.target.name === "rutt") { renderRutt(); mynt($("#rutt")); return; }
@@ -391,7 +426,12 @@ for (const id of ["handel", "roadmap", "mal", "missa"]) mynt(document.getElement
 initSortable();
 $("#gear-hunter tbody").innerHTML = HUNTERGEAR.map(([plats, id, namn, krav, stats, kalla, dungeon]) => `<tr><td>${krav < 10 ? "1 till 9" : krav < 50 ? `${krav - krav % 10} till ${krav - krav % 10 + 9}` : "50 till 60"}</td><td>${plats}</td><td><a href="${wh("item", id)}" rel="noopener"><strong>${namn}</strong></a></td><td>${krav}</td><td>${stats}</td><td>${dungeon ? `${kalla}, ${dungeon}` : kalla}</td></tr>`).join("");
 // Hunterkolumnen i Droppar och quests, sist av karaktärerna: DROPPKOLUMN räknar kolumnerna före den.
-for (const r of $("table[data-sort-key=dungeons] tbody").rows) r.cells[4].insertAdjacentHTML("afterend", `<td>${hunterDroppar(r.cells[1].querySelector("strong").textContent).join("<br>")}</td>`);
+// Raden får ett id, dit länken i Kvällens dungeon går.
+for (const r of $("table[data-sort-key=dungeons] tbody").rows) {
+  const namn = r.cells[1].querySelector("strong").textContent;
+  r.id = `dropp-${DUNGEONKARTA.findIndex((d) => d.namn === namn)}`;
+  r.cells[4].insertAdjacentHTML("afterend", `<td>${hunterDroppar(namn).join("<br>")}</td>`);
+}
 $("#gear tbody").innerHTML = GEAR.map(([niva, plats, id, namn, krav, int, kalla]) => `<tr><td>${niva}</td><td>${plats}</td><td><a href="${wh("item", id)}" rel="noopener"><strong>${namn}</strong></a></td><td>${krav}</td><td>${int}</td><td>${kalla}</td></tr>`).join("");
 // Dungeonkartan: en markör per ingång. Instanser inom 2 % av varandra (Scarlet Monastery, Blackrock, Dire Maul) delar markör.
 const dgrupper = [];

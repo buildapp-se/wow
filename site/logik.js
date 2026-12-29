@@ -47,7 +47,8 @@ export const kanIhop = (vem, med) => VEM.includes(vem) && VEM.includes(med) && (
 export const lasJag = () => {
   let v = null;
   try { v = JSON.parse(localStorage.getItem(JAG)); } catch {}
-  return { vem: VEM.includes(v?.vem) ? v.vem : null, niva: Object.fromEntries(VEM.filter((x) => arNiva(v?.niva?.[x])).map((x) => [x, v.niva[x]])), med: Object.fromEntries(VEM.filter((x) => kanIhop(x, v?.med?.[x])).map((x) => [x, v.med[x]])) };
+  return { vem: VEM.includes(v?.vem) ? v.vem : null, niva: Object.fromEntries(VEM.filter((x) => arNiva(v?.niva?.[x])).map((x) => [x, v.niva[x]])), med: Object.fromEntries(VEM.filter((x) => kanIhop(x, v?.med?.[x])).map((x) => [x, v.med[x]])),
+    kvall: Object.fromEntries(VEM.filter((x) => typeof v?.kvall?.[x] === "string").map((x) => [x, v.kvall[x]])) };
 };
 // false när lagringen inte tar emot: valet gäller då bara det här besöket.
 export const sparaJag = (jag) => { try { localStorage.setItem(JAG, JSON.stringify(jag)); return true; } catch { return false; } };
@@ -66,6 +67,21 @@ export const ihopTips = (tips, vem, niva, hunter) => tips.filter((t) => (!t.par 
 // Länken till föremålet i en dropprad, och föremålen som står i bådas rader. En questbelöning får båda, så den är inget att bråka om.
 export const LANK = /<a [^>]*item=(\d+)"[^>]*>.*?<\/a>/;
 export const delade = (x, y) => { const id = (t) => t.match(LANK)?.[1]; return x.filter((t) => id(t) && !/quest/i.test(t.replace(LANK, "")) && y.some((u) => id(u) === id(t))).map((t) => t.match(LANK)[0]); };
+// Kvällens dungeon: den sparade om den fortfarande passar, annars den första.
+export const kvallsval = (dungeons, sparad) => dungeons.find((d) => d.namn === sparad) ?? dungeons[0];
+// Questerna för klassen: ute grupperade efter var de hämtas, flest först, och de som startar inne. senare: ute, men kräver högre nivå.
+export const kvallsquests = (rader, givare, vem, n) => {
+  const mina = rader.filter((q) => !q.vem || q.vem === vem), ute = mina.filter((q) => !q.inne), nu = (q) => n >= (q.niva ?? 1);
+  const ort = (q) => q.ort ?? givare[q.hos].zonNamn, hamtas = ute.filter(nu);
+  return {
+    grupper: [...new Set(hamtas.map(ort))].map((o) => [o, hamtas.filter((q) => ort(q) === o)]).sort((a, b) => b[1].length - a[1].length),
+    inne: mina.filter((q) => q.inne && nu(q)),
+    senare: ute.filter((q) => !nu(q)),
+  };
+};
+// En bock per karaktär: Mage och Rogue hämtar samma quest var för sig. Samma quest på flera flyglar är en bock.
+export const kvallsbock = (vem, id) => `dq-${vem}-${id}`;
+export const kvallsstatus = (klara, alla, zon) => !alla ? `Inget att hämta innan. Ingång: ${zon}.` : klara === alla ? `Allt hämtat. Ingång: ${zon}.` : `${klara} av ${alla} quests hämtade.`;
 // Högsta kravet per plats som går att bära, bara det från de senaste tio nivåerna, nyast först.
 export const gearNu = (gear, n) => {
   const nyast = gear.filter((r) => r.krav <= n && r.krav >= n - 10).sort((a, b) => b.krav - a.krav);

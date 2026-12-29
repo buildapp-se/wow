@@ -386,3 +386,13 @@ Inga håll för wow i `aifabriken/config/repo-holds.json`. Hela f101734 läst av
 Källor för flyglarna: Forever-tooltipen säger vem som släpper föremålet (Scarlet Leggings: Mograine), warcraft.wiki.gg var Herod, Ironspine, Mograine, Immol'thar, Hel'nurath och Valthalak finns, och sidans egen dungeontabell resten. Utan flygel med flit: Flintrock Shoulders, Scarlet Belt, Scarlet Gauntlets och Gordok Bracers of Power, ingen källa säger var.
 
 Prövat utan fel: gammalt sparat val, piltangent, nivå 0, 61, negativ, decimal och tom, omladdning, två flikar, Bakåt, axe på Roadmap, sidscroll, och alla fyra paren på nivå 1 till 60 med högst sex nivåers skillnad. Stryker är inte omkört. Skript i `%TEMP%\aifabriken-lanes\forska5-prov-wow\`: `use.mjs <chromium|webkit> <mapp eller adress> <namn>`.
+
+## 2026-12-29: Kvällens dungeon (agent, worktree `_wt/wow-1229j`, gren `forska7/2026-12-29`): klar
+
+Inga håll för wow i `aifabriken/config/repo-holds.json`. Nytt kort i "Här är du nu", ny fil `site/quests.js`, logiken i `site/logik.js` (`kvallsval`, `kvallsquests`, `kvallsbock`, `kvallsstatus`). Källor och undantag står överst i `site/quests.js`.
+
+Val på vägen: quests som kräver högre nivå än du har räknas inte utan nämns på en egen rad ("2 till går att hämta senare"). Dungeons där allt startar inne säger "Inget att hämta innan". Dungeonvalet ritar bara om listan, så fokus och rullning blir kvar. Raderna i Droppar och quests får id `dropp-<plats i DUNGEONKARTA>` av `app.js`, dit kortets länk går.
+
+Fällor: Warcraft Taverns quest-id för Gnomeregan och Blackfathom Deeps finns inte i Forever, använd Classic-id. James Halloran saknar känt npc-id och länkar till sin quest. Delbarheten kommer bara från Tavern och är inte provad i spelet.
+
+Prov: `node site/test.mjs`, tolv fel införda ett i taget och alla fällda. Stryker är inte omkört, och diffen är inte granskad av en separat agent. Skript i `%TEMP%\aifabriken-lanes\forska7-wow\`: `prov.mjs <adress>` (båda motorerna, axe på panelen), `kolla.mjs` (id och namn mot sparade tooltips), `gen.mjs` och `data.txt` (gör `quests.js`).

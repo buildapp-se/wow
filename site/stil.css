@@ -94,6 +94,17 @@ h1 { font-size: clamp(2.1rem, 6vw, 4rem); font-weight: 700; line-height: .92; }
 #jagsvar .ihop > p:not(.vidare) { margin: 4px 0 0; }
 .krock { flex: 1 0 100%; max-width: none; margin: 4px 0 0; }
 .krock strong { color: var(--mässing); }
+/* Kvällens dungeon: en grupp per stad eller zon, en rad per quest. Knappen till kartan står bredvid bocken, inte i den. */
+#jagsvar > .kvall { grid-column: 1 / -1; }
+.kvall p { margin: 10px 0 0; }
+#kvallstatus { font-size: 1.2rem; font-weight: 600; }
+#kvallista { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); gap: 0 32px; align-items: start; }
+#kvallista > section { min-width: 0; padding: 0; }
+#kvallista > p { grid-column: 1 / -1; }
+.hamta { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; padding: 0 0 6px 32px; border-bottom: 1px solid var(--linje); }
+#jagsvar .hamta .bock { flex: 1 1 100%; align-items: center; margin-left: -32px; padding: 0; }
+.hamta > a { display: inline-flex; align-items: center; min-height: 44px; }
+.hamta > small { flex: 1 1 100%; }
 .vidare { margin: 4px 0 0; }
 .vidare a { display: inline-flex; align-items: center; min-height: 44px; }
 #jagsvar dl { margin: 0; }
@@ -140,7 +151,7 @@ td.kryss .bock { justify-content: center; min-width: 44px; }
 .plan-fas b { display: block; font: 600 1.45rem/1.1 "Barlow Condensed", sans-serif; color: var(--mässing); }
 .plan-fas small { display: block; margin-top: 6px; line-height: 1.25; }
 .plan-start > * { border-top: 2px solid var(--krita); }
-@media (min-width: 921px) { .plan-start { scroll-margin-top: 60px; } } /* länken från Här är du nu: rubrikraden täcker annars nivån */
+@media (min-width: 921px) { .plan-start, tr[id^="dropp-"] { scroll-margin-top: 60px; } } /* länken från Här är du nu: rubrikraden täcker annars nivån */
 .plan-gor { background: var(--rut); }
 .plan-gor .bock { padding: 2px 0; }
 .typ { display: inline-block; min-width: 56px; padding: 1px 7px; text-align: center; color: #0e2f6e; font-size: .9rem; font-weight: 600; }

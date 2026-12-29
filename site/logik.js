@@ -63,6 +63,9 @@ export const nastaIhop = (karta, a, b) => karta.filter((d) => d.alliance > 0 && 
 export const xpGrans = (karta, a, b) => { const g = Math.max(a, b) - 12; return Math.abs(a - b) >= 5 && g >= forstaDungeon(karta).lo ? g : null; };
 // Råden för paret. fran och till gäller den andra klassen, franHunter Huntern. till räknas inte in.
 export const ihopTips = (tips, vem, niva, hunter) => tips.filter((t) => (!t.par || t.par.includes(vem)) && niva >= (t.fran ?? 1) && niva < (t.till ?? Infinity) && hunter >= (t.franHunter ?? 1));
+// Länken till föremålet i en dropprad, och föremålen som står i bådas rader. En questbelöning får båda, så den är inget att bråka om.
+export const LANK = /<a [^>]*item=(\d+)"[^>]*>.*?<\/a>/;
+export const delade = (x, y) => { const id = (t) => t.match(LANK)?.[1]; return x.filter((t) => id(t) && !/quest/i.test(t.replace(LANK, "")) && y.some((u) => id(u) === id(t))).map((t) => t.match(LANK)[0]); };
 // Högsta kravet per plats som går att bära, bara det från de senaste tio nivåerna, nyast först.
 export const gearNu = (gear, n) => {
   const nyast = gear.filter((r) => r.krav <= n && r.krav >= n - 10).sort((a, b) => b.krav - a.krav);

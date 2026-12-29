@@ -8,7 +8,7 @@ import { GEAR } from "./mage.js";
 import { HUNTERGEAR } from "./hunter.js";
 import { numberOf, cellValue, compareValues, orderedRows, sortable, initSortable } from "./sortable.js";
 import { wh, HANDEL, PLAN, PLATSER, RUTTER, BOE, AH, golv, PHASES, RECEPT, GANTT, MILSTOLPAR, START, SLUT, passerad, kopSlut, dag, pct, datum, pris, rikt, bockId, DUNGEONKARTA, TIPS, STEG, IHOP } from "./plan.js";
-import { KEY, load, save, alltSparat, nyId, flyttaGamla, valt, valj, farg, JAG, VEM, arNiva, lasJag, sparaJag, pa, dungeonsPa, forstaDungeon, gearNu, gearSnart, vapen, nastaSteg, oppnat, bareFran, kanIhop, ihopDungeons, nastaIhop, xpGrans, ihopTips } from "./logik.js";
+import { KEY, load, save, alltSparat, nyId, flyttaGamla, valt, valj, farg, JAG, VEM, arNiva, lasJag, sparaJag, pa, dungeonsPa, forstaDungeon, gearNu, gearSnart, vapen, nastaSteg, oppnat, bareFran, kanIhop, ihopDungeons, nastaIhop, xpGrans, ihopTips, delade } from "./logik.js";
 
 assert.equal(Object.keys(PERKS).length, 21, "Blizzard anger 21 perkar");
 assert.equal(CHALLENGES.reduce((a, c) => a + c.points, 0), 65, "Blizzard anger 65 utmaningar");
@@ -420,6 +420,14 @@ assert.deepEqual([[7, 20], [8, 19], [8, 20]].map(([m, h]) => /Polymorph/.test(ra
 assert.ok(!/Polymorph|Sap|Taunt/.test(rad("warlock", 60, 60)));
 for (const vem of VEM.filter((x) => x !== "hunter")) assert.ok(ihopTips(IHOP, vem, 1, 1).length && ihopTips(IHOP, vem, 60, 60).length > 2, vem);
 assert.deepEqual([...html.matchAll(/name="med" value="(\w*)"/g)].map((m) => m[1]), ["", ...VEM]);
+// "Ni vill båda ha": bara samma föremål från boss eller trash. Questbelöningen får båda.
+const drop = (id, text) => `<a href="https://www.wowhead.com/forever/item=${id}" rel="noopener">Quest ${id}</a> (${text})`;
+assert.deepEqual(delade([drop(1, "läder, Skum"), drop(2, "quest The Defias Brotherhood"), drop(3, "quest-belöning"), drop(4, "BoE från trash"), "Se Cathedral."], [drop(4, "axlar"), drop(3, "ben"), drop(2, "bröst"), drop(1, "rygg"), "Se Cathedral."]).map((t) => t.match(/item=(\d)/)[1]), ["1", "4"]);
+// Warriorns källa säger samma dungeon som Hunterns lista för samma boss eller quest: annars hamnar föremålet på fel flygel i kortet Ihop, eller saknas.
+const warriorKallor = [...html.match(/data-sort-key="gear-warrior"[\s\S]*?<\/table>/)[0].matchAll(/<td>([^<]*)<\/td><\/tr>/g)].map((m) => m[1]);
+assert.ok(warriorKallor.length > 60, `${warriorKallor.length} rader`);
+for (const k of warriorKallor) for (const [, , , , , boss, dungeon] of HUNTERGEAR) if (dungeon && k.startsWith(boss)) assert.ok(k.endsWith(`, ${dungeon}`), `${k}: Huntern har ${dungeon}`);
+for (const k of warriorKallor) assert.ok(!/^(?!Scarlet Centurion).+, (Scarlet Monastery|Dire Maul|Blackrock Spire)$/.test(k), `${k}: flygeln saknas`);
 // Knapparna i HTML är samma karaktärer som koden känner till, och länkarna ur app.js finns.
 assert.deepEqual([...html.matchAll(/name="vem" value="(\w+)"/g)].map((m) => m[1]), VEM);
 for (const id of ["roadmap-main-och-alts", "karaktarer-foremal-niva-for-niva-mage", "karaktarer-foremal-niva-for-niva-warrior", "karaktarer-foremal-niva-for-niva-hunter", "dungeonlista"]) assert.ok(html.includes(`id="${id}"`), id);

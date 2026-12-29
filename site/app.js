@@ -3,7 +3,7 @@ import { PHASES, PLAN, PLATSER, RUTTER, BOE, golv, GANTT, MILSTOLPAR, RECEPT, ST
 import { initSortable, sortable } from "./sortable.js?v=dev";
 import { GEAR } from "./mage.js?v=dev";
 import { HUNTERGEAR } from "./hunter.js?v=dev";
-import { KEY, load, save, alltSparat, nyId, flyttaGamla, valt, valj, farg, JAG, arNiva, lasJag, sparaJag, pa, dungeonsPa, forstaDungeon, gearNu, gearSnart, vapen, nastaSteg, oppnat, bareFran, kanIhop, ihopDungeons, nastaIhop, xpGrans, ihopTips } from "./logik.js?v=dev";
+import { KEY, load, save, alltSparat, nyId, flyttaGamla, valt, valj, farg, JAG, arNiva, lasJag, sparaJag, pa, dungeonsPa, forstaDungeon, gearNu, gearSnart, vapen, nastaSteg, oppnat, bareFran, kanIhop, ihopDungeons, nastaIhop, xpGrans, ihopTips, LANK, delade } from "./logik.js?v=dev";
 
 const $ = (s) => document.querySelector(s);
 
@@ -196,9 +196,9 @@ const JAGGEAR = {
 };
 const DROPPKOLUMN = { mage: 3, rogue: 4 };
 const hunterDroppar = (namn) => JAGGEAR.hunter.filter((r) => r.dungeon === namn).map((r) => `${r.lank} (${r.plats.split(",")[0].toLowerCase()}, nivå ${r.krav}, ${r.stats}, ${r.boss.replace("Quest:", "quest")})`);
-// Warriorns källa slutar med dungeonen. Säger den bara komplexet (Scarlet Monastery, Dire Maul) står raden på varje flygel. Tvåhandsvapen sist: alten bär sköld från 14.
+// Warriorns källa slutar med dungeonen. Säger den bara komplexet (Scarlet Monastery, Dire Maul) står raden på varje flygel, efter flygelns egna. Tvåhandsvapen sist: alten bär sköld från 14.
 const warriorDroppar = (d) => JAGGEAR.warrior.map((r) => ({ ...r, plats: r.plats.toLowerCase(), delar: r.kalla.split(", ") })).filter((r) => [d.namn, d.delas].includes(r.delar.at(-1)))
-  .sort((a, b) => (a.plats === "tvåhand") - (b.plats === "tvåhand"))
+  .sort((a, b) => (a.plats === "tvåhand") - (b.plats === "tvåhand") || (a.delar.at(-1) !== d.namn) - (b.delar.at(-1) !== d.namn))
   .map((r) => `${r.lank.replace(/<\/?strong>/g, "")} (${[r.plats, `nivå ${r.krav}`, ...r.delar.slice(0, -1).map((x) => x.replace("Quest:", "quest")), r.delar.at(-1) !== d.namn && "flygel ej angiven"].filter(Boolean).join(", ")})`);
 const allaDroppar = (d, vem) => vem === "hunter" ? hunterDroppar(d.namn) : vem === "warrior" ? warriorDroppar(d) : vem in DROPPKOLUMN ? [...$("table[data-sort-key=dungeons] tbody").rows].find((r) => r.cells[1].querySelector("strong").textContent === d.namn).cells[DROPPKOLUMN[vem]].innerHTML.split("<br>") : [];
 // Mage och Rogue har redan ett urval i tabellen, de andra visar de tre första.
@@ -210,20 +210,17 @@ const lista = (rader) => `<ul>${rader.map((r) => `<li>${r}</li>`).join("")}</ul>
 const stor = (vem) => vem[0].toUpperCase() + vem.slice(1);
 const NIVA = { mage: "Magens nivå", warlock: "Warlockens nivå", rogue: "Roguens nivå", warrior: "Warriorns nivå", hunter: "Hunterns nivå" };
 const dungeonRad = (d) => `<a href="${wh("zone", d.wz)}" rel="noopener"><strong>${d.namn}</strong></a>, ${d.lo} till ${d.hi}, ${d.zon}. ${d.alliance} quests ${d.delas ? "i hela komplexet" : "för Alliance"}`;
-const LANK = /<a [^>]*item=(\d+)"[^>]*>.*?<\/a>/;
 // Kortet för två: spelare är [karaktär, nivå] för mig och den andra.
 const ihopSvar = (spelare) => {
   const [[jagVem, a], [medVem, b]] = spelare, vem = jagVem === "hunter" ? medVem : jagVem, niva = Object.fromEntries(spelare);
   const rader = ihopDungeons(DUNGEONKARTA, a, b).map((d) => ({ d, drop: spelare.map(([v]) => allaDroppar(d, v)) }));
   const bada = (r) => r.drop.every((x) => x.some((t) => LANK.test(t)));
   const visas = [...rader.filter(bada), ...rader.filter((r) => !bada(r))].slice(0, 4);
-  // Jämförs på hela listorna: ett föremål kan stå längre ner än de tre som visas.
-  const delade = ([x, y]) => { const id = (t) => t.match(LANK)?.[1]; return x.filter((t) => id(t) && y.some((u) => id(u) === id(t))).map((t) => t.match(LANK)[0]); };
   const nasta = nastaIhop(DUNGEONKARTA, a, b), grans = xpGrans(DUNGEONKARTA, a, b), [lag, hog] = a < b ? [jagVem, medVem] : [medVem, jagVem];
   return `<div class="ihop"><h3>Ihop: ${spelare.map(([v, n]) => `${stor(v)} ${n}`).join(" och ")}</h3>
     <h4>Dungeons för er båda</h4>
     ${visas.length ? `<p>En dungeon är byggd för fem. ${vem === "warrior" ? "Warriorn tankar, så ta med healer" : "Ta med tank och healer"} från gruppen.${vem === "warlock" ? " Warlock har ingen föremålslista än." : ""}</p>
-    <ul class="par">${visas.map(({ d, drop }) => { const krock = delade(drop); return `<li><div>${dungeonRad(d)}</div>${spelare.map(([v], i) => v === "warlock" ? "" : `<div><strong>${stor(v)}</strong><small>${korta(drop[i], v) || "Inget i våra listor"}</small></div>`).join("")}${krock.length ? `<p class="krock"><strong>Ni vill båda ha:</strong> ${krock.join(" och ")}. Bestäm innan ni går in.</p>` : ""}</li>`; }).join("")}</ul>
+    <ul class="par">${visas.map(({ d, drop }) => { const krock = delade(...drop); return `<li><div>${dungeonRad(d)}</div>${spelare.map(([v], i) => v === "warlock" ? "" : `<div><strong>${stor(v)}</strong><small>${korta(drop[i], v) || "Inget i våra listor"}</small></div>`).join("")}${krock.length ? `<p class="krock"><strong>Ni vill båda ha:</strong> ${krock.join(" och ")}. Bestäm innan ni går in.</p>` : ""}</li>`; }).join("")}</ul>
     ${vidare("#dungeonlista", rader.length > 4 ? `${rader.length - 4} till passar er båda: se alla dungeons` : "Alla dungeons efter nivå")}`
     : `<p>Ingen dungeon passar er båda än. ${nasta.lo > Math.max(a, b) ? `Den första är ${nasta.namn} från nivå ${nasta.lo}, när ni båda är där.` : `När ${stor(lag)} når ${nasta.lo} kan ni köra ${nasta.namn} (${nasta.lo} till ${nasta.hi}), så länge ${stor(hog)} inte har gått över ${nasta.hi}.`}</p>`}
     <h4>Så spelar ni ihop</h4>

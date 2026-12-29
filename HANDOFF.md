@@ -378,3 +378,11 @@ Mina val: ett par har alltid exakt en Hunter, eftersom Patriks fyra spelas av sa
 Källor: förmågor, nivåer och effekter ur `nether.wowhead.com/forever/tooltip/spell/<id>` (id per rad i `IHOP`) och wikins sidor "<Klass> abilities (Forever)". Freezing Trap: tooltipen och wikins lista säger 20, wikins egen sida 10. Healthstone binder inte (tooltipen för Soulstone säger "Binds when picked up", den gör det inte). XP-gränsen: Blizzards forum, tråd 2416343.
 
 Fällor: `mynt()` gör "8 s" till silver, skriv "sekunder" (testet fäller). `.dniva` och `.chip` har egen `display`, så `hidden` kräver regeln för `#ihop`. `scrollTo` är mjuk på sidan: mät med `behavior: "instant"`. Radnumren i `stryker.config.json` stämmer fortfarande, `IHOP` ligger efter dem. Stryker är inte omkört, och diffen är inte granskad av en separat agent. Skript i `%TEMP%\aifabriken-lanes\forska5-wow\`: `check.mjs <chromium|webkit|firefox> [adress]`, som jämför med `main/site` (utpackad `origin/main` före ändringen).
+
+## 2026-12-29: granskning av Ihop med (agent, worktree `_wt/wow-1229hr`, gren `forska5-prov/2026-12-29`): klar
+
+Inga håll för wow i `aifabriken/config/repo-holds.json`. Hela f101734 läst av en agent som inte skrivit den, och kortet använt i headless Chromium och WebKit, 320, 393 och 1280 px. Inget som inte hör till ändringen: inga beroenden, externa anrop, CSP- eller CI-ändringar. Två fel rättade, detaljer i BACKLOG.
+
+Källor för flyglarna: Forever-tooltipen säger vem som släpper föremålet (Scarlet Leggings: Mograine), warcraft.wiki.gg var Herod, Ironspine, Mograine, Immol'thar, Hel'nurath och Valthalak finns, och sidans egen dungeontabell resten. Utan flygel med flit: Flintrock Shoulders, Scarlet Belt, Scarlet Gauntlets och Gordok Bracers of Power, ingen källa säger var.
+
+Prövat utan fel: gammalt sparat val, piltangent, nivå 0, 61, negativ, decimal och tom, omladdning, två flikar, Bakåt, axe på Roadmap, sidscroll, och alla fyra paren på nivå 1 till 60 med högst sex nivåers skillnad. Stryker är inte omkört. Skript i `%TEMP%\aifabriken-lanes\forska5-prov-wow\`: `use.mjs <chromium|webkit> <mapp eller adress> <namn>`.

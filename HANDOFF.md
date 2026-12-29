@@ -396,3 +396,5 @@ Val på vägen: quests som kräver högre nivå än du har räknas inte utan nä
 Fällor: Warcraft Taverns quest-id för Gnomeregan och Blackfathom Deeps finns inte i Forever, använd Classic-id. James Halloran saknar känt npc-id och länkar till sin quest. Delbarheten kommer bara från Tavern och är inte provad i spelet.
 
 Prov: `node site/test.mjs`, tolv fel införda ett i taget och alla fällda. Stryker är inte omkört, och diffen är inte granskad av en separat agent. Skript i `%TEMP%\aifabriken-lanes\forska7-wow\`: `prov.mjs <adress>` (båda motorerna, axe på panelen), `kolla.mjs` (id och namn mot sparade tooltips), `gen.mjs` och `data.txt` (gör `quests.js`).
+
+Live 2026-12-29 15:50: de fem ändrade filerna på buildapp.se/wow är samma som i 49563b7, `prov.mjs https://buildapp.se/wow/` går igenom i Chromium och WebKit i 320, 393 och 1280 px, och skärmbilderna i 393 och 1280 px är granskade. `kolla.mjs` omkörd: 0 skillnader.

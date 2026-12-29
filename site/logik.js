@@ -59,6 +59,11 @@ export const gearNu = (gear, n) => {
   return nyast.filter((r, i) => nyast.findIndex((x) => x.plats === r.plats) === i).slice(0, 5);
 };
 export const gearSnart = (gear, n) => gear.filter((r) => r.krav > n && r.krav <= n + 3).sort((a, b) => a.krav - b.krav).slice(0, 3);
+// Avståndsvapnet på nivån och nästa, hur långt bort det än är. undefined när det inte finns något. gearNu räcker inte: den tappar vapnet efter tio nivåer.
+export const vapen = (gear, n) => {
+  const rad = gear.filter((r) => r.plats === "Avstånd").sort((a, b) => a.krav - b.krav);
+  return { nu: rad.filter((r) => r.krav <= n).at(-1), nasta: rad.find((r) => r.krav > n) };
+};
 // Föremålets krav, eller uppdragets när källan säger "(nivå 33)" och det är högre.
 export const bareFran = (krav, kalla) => Math.max(krav, Number(kalla.match(/\(nivå (\d+)\)/)?.[1] ?? 0));
 // Det som öppnats på nivån eller de fyra före. till räknas inte in.

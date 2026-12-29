@@ -5,9 +5,10 @@ import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { PERKS, CLASSES, GOALS, CHALLENGES, buildFor, buildError, stegFor } from "./data.js";
 import { GEAR } from "./mage.js";
+import { HUNTERGEAR } from "./hunter.js";
 import { numberOf, cellValue, compareValues, orderedRows, sortable, initSortable } from "./sortable.js";
 import { wh, HANDEL, PLAN, PLATSER, RUTTER, BOE, AH, golv, PHASES, RECEPT, GANTT, MILSTOLPAR, START, SLUT, passerad, kopSlut, dag, pct, datum, pris, rikt, bockId, DUNGEONKARTA, TIPS, STEG } from "./plan.js";
-import { KEY, load, save, alltSparat, nyId, flyttaGamla, valt, valj, farg, JAG, VEM, arNiva, lasJag, sparaJag, pa, dungeonsPa, forstaDungeon, gearNu, gearSnart, nastaSteg, oppnat, bareFran } from "./logik.js";
+import { KEY, load, save, alltSparat, nyId, flyttaGamla, valt, valj, farg, JAG, VEM, arNiva, lasJag, sparaJag, pa, dungeonsPa, forstaDungeon, gearNu, gearSnart, vapen, nastaSteg, oppnat, bareFran } from "./logik.js";
 
 assert.equal(Object.keys(PERKS).length, 21, "Blizzard anger 21 perkar");
 assert.equal(CHALLENGES.reduce((a, c) => a + c.points, 0), 65, "Blizzard anger 65 utmaningar");
@@ -183,7 +184,7 @@ assert.match(html, /stil\.css\?v=dev/);
 assert.match(html, /<p id="laddfel"/);
 assert.match(readFileSync(new URL("./app.js", import.meta.url), "utf8").trimEnd(), /\$\("#laddfel"\)\.remove\(\);$/);
 const importer = readFileSync(new URL("./app.js", import.meta.url), "utf8").match(/from "\.\/[a-z]+\.js\?v=dev"/g);
-assert.equal(importer.length, 5);
+assert.equal(importer.length, 6);
 // app.js rör DOM:en och körs aldrig här: ett stavfel gav en tom sida med grön publicering. Syntax, importerade namn och id:n prövas därför.
 const app = readFileSync(new URL("./app.js", import.meta.url), "utf8");
 execFileSync(process.execPath, ["--check", fileURLToPath(new URL("./app.js", import.meta.url))]);
@@ -333,11 +334,11 @@ for (let n = 13; n <= 60; n++) assert.ok(dungeonnamn(n).length, `nivå ${n}: tex
 // Dropparna hämtas ur HTML-tabellen på namnet: ett namn som skiljer sig kastar och tömmer panelen.
 const dropptabell = html.match(/<table data-sort-key="dungeons">[\s\S]*?<\/table>/)[0];
 assert.deepEqual([...dropptabell.matchAll(/<tr><td[^>]*>(\d+) till (\d+)<\/td><td><strong>([^<]*)<\/strong>/g)].map((m) => `${m[3]} ${m[1]} ${m[2]}`).sort(), DUNGEONKARTA.map((d) => `${d.namn} ${d.lo} ${d.hi}`).sort());
-assert.match(dropptabell, /<th>Var<\/th><th>Mage \(main\)<\/th><th>Rogue \(alt\)<\/th>/, "app.js läser kolumn 3 och 4");
+assert.match(dropptabell, /<th>Var<\/th><th>Mage \(main\)<\/th><th>Rogue \(alt\)<\/th><th>Hunter \(sambon\)<\/th><th>Gör innan<\/th>/, "app.js läser kolumn 3 och 4 och lägger Hunter efter dem");
 // Utrustning: båda listorna som panelen läser dem.
 const warriorGear = [...html.match(/<table data-sort-key="gear-warrior">[\s\S]*?<\/table>/)[0].matchAll(/<tr><td>[^<]*<\/td><td>([^<]*)<\/td><td><a [^>]*>.*?<\/a><\/td><td>(\d+)<\/td>/g)].map((m) => ({ plats: m[1], krav: +m[2] }));
 assert.ok(warriorGear.length > 100 && warriorGear.some((r) => r.plats === "Tvåhand"), "Warrior-tabellen har bytt form");
-for (const gear of [GEAR.map(([, plats, , , krav]) => ({ plats, krav })), warriorGear]) for (let n = 1; n <= 60; n++) {
+for (const gear of [GEAR.map(([, plats, , , krav]) => ({ plats, krav })), warriorGear, HUNTERGEAR.map(([plats, , , krav]) => ({ plats, krav })).filter((r) => !r.plats.startsWith("Avstånd"))]) for (let n = 1; n <= 60; n++) {
   const nu = gearNu(gear, n), snart = gearSnart(gear, n);
   assert.ok(nu.length <= 5 && nu.every((r) => r.krav <= n && r.krav >= n - 10), `nivå ${n}: kan bäras nu`);
   assert.equal(new Set(nu.map((r) => r.plats)).size, nu.length, `nivå ${n}: samma plats två gånger`);
@@ -346,6 +347,23 @@ for (const gear of [GEAR.map(([, plats, , , krav]) => ({ plats, krav })), warrio
 }
 const prov = [["Ring", 10], ["Hals", 20], ["Ring", 20], ["Ben", 9], ["Hals", 23], ["Ben", 21], ["Ring", 24]].map(([plats, krav]) => ({ plats, krav }));
 assert.deepEqual([gearNu(prov, 20), gearSnart(prov, 20)], [[prov[1], prov[2]], [prov[5], prov[4]]]);
+// Hunter: varje rad hel, dungeonnamnen som i kartan (annars tappas droppen tyst), mail först från 40.
+assert.equal(new Set(HUNTERGEAR.map((r) => r[1])).size, HUNTERGEAR.length, "dubblett i HUNTERGEAR");
+for (const [plats, id, namn, krav, stats, kalla, dungeon] of HUNTERGEAR) {
+  assert.ok(plats && Number.isInteger(id) && namn && arNiva(krav) && stats && kalla, `${namn}: ofullständig`);
+  assert.ok(dungeon === "" || DUNGEONKARTA.some((d) => d.namn === dungeon), `${namn}: okänd dungeon ${dungeon}`);
+  assert.ok(!/^Mail/.test(stats) || krav >= 40, `${namn}: mail före 40`);
+  assert.equal(plats.startsWith("Avstånd"), /^\d+,\d\d dps/.test(stats), `${namn}: dps på avståndsvapen`);
+}
+// Nästa föremål på samma plats kräver högre nivå och är inte sämre: dps strikt uppåt, annars 2 x Agi + AP + 10 per procent hit eller crit.
+const summa = (stats, re) => [...stats.matchAll(re)].reduce((a, m) => a + Number(m[1].replace(",", ".")), 0);
+const varde = ([plats, , , , stats]) => plats === "Avstånd" ? summa(stats, /([\d,]+) dps/g) : 2 * summa(stats, /(\d+) Agi/g) + summa(stats, /(\d+) AP(?! till)/g) + 10 * summa(stats, /([\d,]+) % (?:hit|crit)/g);
+for (const plats of new Set(HUNTERGEAR.map((r) => r[0]))) if (plats !== "Avstånd, AH") HUNTERGEAR.filter((r) => r[0] === plats).forEach((r, i, a) => {
+  if (i) assert.ok(r[3] > a[i - 1][3] && (plats === "Avstånd" ? varde(r) > varde(a[i - 1]) : varde(r) >= varde(a[i - 1])), `${r[2]}: sämre än ${a[i - 1][2]}`);
+});
+const jaktvapen = (n) => { const v = vapen(HUNTERGEAR.map(([plats, , namn, krav]) => ({ plats, namn, krav })), n); return [v.nu?.namn, v.nasta?.namn]; };
+assert.deepEqual([1, 18, 19, 28, 42, 57, 60].map(jaktvapen), [[undefined, "Militia Bow"], ["Calibrated Blunderbuss", "Venomstrike"], ["Venomstrike", "Fallenroot Longbow"], ["Golemsight Long Gun", "Spellsever Crossbow"], ["Arch of the Covenant", "Megashot Rifle"], ["Carapace Spine Crossbow", "Deep Jungle Rifle"], ["Deep Jungle Rifle", undefined]]);
+assert.deepEqual(vapen([["Avstånd", 9], ["Hals", 5], ["Avstånd", 3]].map(([plats, krav]) => ({ plats, krav })), 6), { nu: { plats: "Avstånd", krav: 3 }, nasta: { plats: "Avstånd", krav: 9 } }, "ordningen i listan spelar ingen roll");
 // Nästa steg: allt på de tre närmaste nivåerna, och andras steg syns inte.
 assert.deepEqual(nastaSteg(STEG, "hunter", 38).map(([n, t]) => [n, t.length]), [[40, 2], [52, 1], [60, 2]]);
 assert.deepEqual(nastaSteg(STEG, "mage", 30).map(([n]) => n), [35, 40, 50]);
@@ -375,5 +393,5 @@ assert.equal(sparaJag({ vem: "mage", niva: { mage: 39 } }), false, "sidan ska s�
 full = false;
 // Knapparna i HTML är samma karaktärer som koden känner till, och länkarna ur app.js finns.
 assert.deepEqual([...html.matchAll(/name="vem" value="(\w+)"/g)].map((m) => m[1]), VEM);
-for (const id of ["roadmap-main-och-alts", "karaktarer-foremal-niva-for-niva-mage", "karaktarer-foremal-niva-for-niva-warrior", "dungeonlista"]) assert.ok(html.includes(`id="${id}"`), id);
+for (const id of ["roadmap-main-och-alts", "karaktarer-foremal-niva-for-niva-mage", "karaktarer-foremal-niva-for-niva-warrior", "karaktarer-foremal-niva-for-niva-hunter", "dungeonlista"]) assert.ok(html.includes(`id="${id}"`), id);
 console.log("ok");

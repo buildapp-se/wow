@@ -350,3 +350,13 @@ Hela diffen 26ebb82 till 4bd91eb läst av en agent som inte skrivit den, och pan
 `oppnat` i `site/logik.js` håller kvar det som öppnats i fem nivåer; `till` på en rad i `STEG` förkortar det, och `iFas` döljer raden för mainen när tidslinjens fas redan säger samma sak. `bareFran` läser "(nivå 33)" ur källtexten i Warrior-tabellen.
 
 Prövat utan fel: bockar sparade före ändringen (också de med platsnyckel), omladdning, två flikar, Bakåt, full lagring, piltangenter, axe och sidscroll i 320, 393 och 1280 px. Bakåtcachen är provad med en egen `pageshow`-händelse, inte den riktiga. Kvar: WebKit ritar ingen fokusring när pilarna byter val i en chiprad (samma i de gamla raderna), men det valda chipet är gult. Skript i `%TEMP%\aifabriken-lanes\forska-prov-wow\`: `use.mjs <adress> <chromium|webkit>`.
+
+## 2026-12-29: utrustning för Hunter (agent, worktree `_wt/wow-1229f`, gren `forska3/2026-12-29`): klar
+
+Inga håll för wow i `aifabriken/config/repo-holds.json`. Valt efter jämförelse med levlingsguider och addons för Hunter, som nästan alla börjar med vapnet; bara idén är lånad. Detaljer i BACKLOG och CONTEXT.
+
+Mina val: vapnet fick ett eget kort före "Gör nu", eftersom det låg 1 034 px ner på mobil när det stod i Utrustning. Urvalet är dps för avståndsvapen och 2 x Agility + attack power + 10 per procent hit eller crit för resten. Bort med den regeln: Dinofrill Casque, Mongoose Boots och Piercing Axe. AH-vapnen står bara i tabellen, inte i panelen.
+
+Källor: tooltips från `nether.wowhead.com/forever/tooltip/item/<id>` (77 föremål och 10 quests, 0,9 s mellan anropen, ingen spärr). Mail på 40 och Leatherworking-skill per recept från warcraft.wiki.gg (Hunter abilities (Forever), Forever leatherworking patterns). Questbelöningar visar inget krav i tooltipen: krav är questens nivå. Vilken quest som ger Bravo's Armbands, Cultist's Armguards och Satyrhide Armbands, och vilken dungeon några av de nya bossarna hör till, kommer från timesaver.gg och Warcraft Tavern, inte från Wowhead.
+
+Fällor: wikins API spärrar en anropare med bara "Mozilla/5.0" som User-Agent. `gearNu` tappar ett föremål efter tio nivåer, därför har vapnet en egen funktion (`vapen` i `site/logik.js`). Åtta kolumner fick inte plats i dungeontabellen i 1280 px förrän första kolumnen smalnade av. Stryker är inte omkört. Skript i `%TEMP%\aifabriken-lanes\forska3-wow\`: `tips.mjs` (hämtning), `jmf.mjs` (raderna mot tooltipen), `check.mjs [adress]` (webbläsaren).

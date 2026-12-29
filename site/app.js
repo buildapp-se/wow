@@ -2,7 +2,8 @@ import { PERKS, TREES, CLASSES, GOALS, CHALLENGES, REWARDS, buildFor, stegFor } 
 import { PHASES, PLAN, PLATSER, RUTTER, BOE, golv, GANTT, MILSTOLPAR, RECEPT, START, SLUT, passerad, kopSlut, dag, pct, datum, pris, wh, bockId, DUNGEONKARTA, TIPS, STEG } from "./plan.js?v=dev";
 import { initSortable, sortable } from "./sortable.js?v=dev";
 import { GEAR } from "./mage.js?v=dev";
-import { KEY, load, save, alltSparat, nyId, flyttaGamla, valt, valj, farg, JAG, arNiva, lasJag, sparaJag, pa, dungeonsPa, forstaDungeon, gearNu, gearSnart, nastaSteg, oppnat, bareFran } from "./logik.js?v=dev";
+import { HUNTERGEAR } from "./hunter.js?v=dev";
+import { KEY, load, save, alltSparat, nyId, flyttaGamla, valt, valj, farg, JAG, arNiva, lasJag, sparaJag, pa, dungeonsPa, forstaDungeon, gearNu, gearSnart, vapen, nastaSteg, oppnat, bareFran } from "./logik.js?v=dev";
 
 const $ = (s) => document.querySelector(s);
 
@@ -187,25 +188,31 @@ const vemVal = [...document.querySelectorAll("[name=vem]")];
 const JAGGEAR = {
   mage: GEAR.map(([, plats, id, namn, krav, , kalla]) => ({ plats, lank: `<a href="${wh("item", id)}" rel="noopener">${namn}</a>`, krav, kalla })),
   warrior: [...$("table[data-sort-key=gear-warrior] tbody").rows].map(({ cells: c }) => ({ plats: c[1].textContent, lank: c[2].innerHTML, krav: bareFran(Number(c[3].textContent), c[5].textContent), kalla: c[5].textContent })),
+  hunter: HUNTERGEAR.map(([plats, id, namn, krav, stats, kalla, dungeon]) => ({ plats, lank: `<a href="${wh("item", id)}" rel="noopener">${namn}</a>`, krav, stats, boss: kalla, dungeon, kalla: dungeon ? `${kalla}, ${dungeon}` : kalla })),
 };
 const DROPPKOLUMN = { mage: 3, rogue: 4 };
-const droppar = (d, vem) => vem in DROPPKOLUMN ? [...$("table[data-sort-key=dungeons] tbody").rows].find((r) => r.cells[1].querySelector("strong").textContent === d.namn).cells[DROPPKOLUMN[vem]].innerHTML : "";
+const hunterDroppar = (namn) => JAGGEAR.hunter.filter((r) => r.dungeon === namn).map((r) => `${r.lank} (${r.plats.split(",")[0].toLowerCase()}, ${r.stats}, ${r.boss.replace("Quest:", "quest")})`);
+const droppar = (d, vem) => vem === "hunter" ? hunterDroppar(d.namn).slice(0, 3).join("<br>") : vem in DROPPKOLUMN ? [...$("table[data-sort-key=dungeons] tbody").rows].find((r) => r.cells[1].querySelector("strong").textContent === d.namn).cells[DROPPKOLUMN[vem]].innerHTML : "";
 const vidare = (href, text) => `<p class="vidare"><a href="${href}">${text}</a></p>`;
+const medSmall = (t) => t && `<small>${t}</small>`;
 const lista = (rader) => `<ul>${rader.map((r) => `<li>${r}</li>`).join("")}</ul>`;
 const jagSvar = (vem, n) => {
   const mage = vem === "mage", faser = pa(PHASES, n), dungeons = dungeonsPa(DUNGEONKARTA, n), forsta = forstaDungeon(DUNGEONKARTA);
   // Tvåhandsvapnen är för Warriorn före Revenge på nivå 14.
-  const gear = (JAGGEAR[vem] ?? []).filter((r) => r.plats !== "Tvåhand" || (n < 14 && r.krav < 14)), nu = gearNu(gear, n), snart = gearSnart(gear, n);
+  const gear = (JAGGEAR[vem] ?? []).filter((r) => !r.plats.startsWith("Avstånd") && (r.plats !== "Tvåhand" || (n < 14 && r.krav < 14))), nu = gearNu(gear, n), snart = gearSnart(gear, n);
   const foremal = (rader) => lista(rader.map((r) => `${r.plats}: ${r.lank}, nivå ${r.krav}<small>${r.kalla}</small>`));
+  // Hunterns skada sitter i avståndsvapnet: det får ett eget kort överst, så att det syns utan att scrolla på mobil.
+  const skott = vem === "hunter" ? vapen(JAGGEAR.hunter, n) : null;
+  const ettVapen = (rubrik, r) => r ? `<h4>${rubrik}</h4>${lista([`${r.lank}, nivå ${r.krav}, ${r.stats}<small>${r.kalla}</small>`])}` : "";
   const steg = nastaSteg([...STEG, ...(TIPS[vem] ?? []).map((t) => ({ niva: t.fran, text: t.text }))], vem, n);
   const nytt = oppnat(STEG, vem, n).filter((s) => !mage || !s.iFas);
-  return `<div><h3>Gör nu</h3>
+  return `${skott ? `<div><h3>Ditt vapen</h3>${ettVapen("Nu", skott.nu)}${ettVapen("Nästa", skott.nasta)}</div>` : ""}<div><h3>Gör nu</h3>
     ${mage ? `${faser.map((f) => fasBockar.get(f)).join("")}<h4 class="inte">Gör inte</h4>${lista(faser.flatMap((f) => f.inte))}` : lista(pa(TIPS[vem], n).map((t) => t.text))}
     ${nytt.length ? `<h4>Nyligen öppnat</h4>${lista(nytt.map((s) => `Nivå ${s.niva}: ${s.text}`))}` : ""}
     ${vem === "warlock" || vem === "rogue" ? vidare("#roadmap-main-och-alts", "Main och alts: jobb och yrken") : ""}
     ${vidare(`#handel-plan-${PLAN.indexOf(pa(PLAN, n)[0])}`, mage || vem === "warlock" ? "Köp och sälj på din nivå" : "Handel på din nivå (main och bank-alt)")}</div>
   <div><h3>Dungeons för nivå ${n}</h3>
-    ${dungeons.length ? lista(dungeons.slice(0, 4).map((d) => `<a href="${wh("zone", d.wz)}" rel="noopener"><strong>${d.namn}</strong></a>, ${d.lo} till ${d.hi}, ${d.zon}. ${d.alliance} quests ${d.delas ? "i hela komplexet" : "för Alliance"}<small>${droppar(d, vem)}</small>`))
+    ${dungeons.length ? lista(dungeons.slice(0, 4).map((d) => `<a href="${wh("zone", d.wz)}" rel="noopener"><strong>${d.namn}</strong></a>, ${d.lo} till ${d.hi}, ${d.zon}. ${d.alliance} quests ${d.delas ? "i hela komplexet" : "för Alliance"}${medSmall(droppar(d, vem))}`))
       : `<p>Inga dungeons med Alliance-quests på nivå ${n}. Den första är ${forsta.namn} från nivå ${forsta.lo}.</p>`}
     ${vidare("#dungeonlista", dungeons.length > 4 ? `${dungeons.length - 4} till passar: se alla dungeons` : "Alla dungeons efter nivå")}</div>
   ${nu.length || snart.length ? `<div><h3>Utrustning</h3>
@@ -329,6 +336,9 @@ addEventListener("scroll", () => { clearTimeout(vila); vila = setTimeout(() => {
 
 for (const id of ["handel", "roadmap", "mal", "missa"]) mynt(document.getElementById(id));
 initSortable();
+$("#gear-hunter tbody").innerHTML = HUNTERGEAR.map(([plats, id, namn, krav, stats, kalla, dungeon]) => `<tr><td>${krav < 10 ? "1 till 9" : krav < 50 ? `${krav - krav % 10} till ${krav - krav % 10 + 9}` : "50 till 60"}</td><td>${plats}</td><td><a href="${wh("item", id)}" rel="noopener"><strong>${namn}</strong></a></td><td>${krav}</td><td>${stats}</td><td>${dungeon ? `${kalla}, ${dungeon}` : kalla}</td></tr>`).join("");
+// Hunterkolumnen i Droppar och quests, sist av karaktärerna: DROPPKOLUMN räknar kolumnerna före den.
+for (const r of $("table[data-sort-key=dungeons] tbody").rows) r.cells[4].insertAdjacentHTML("afterend", `<td>${hunterDroppar(r.cells[1].querySelector("strong").textContent).join("<br>")}</td>`);
 $("#gear tbody").innerHTML = GEAR.map(([niva, plats, id, namn, krav, int, kalla]) => `<tr><td>${niva}</td><td>${plats}</td><td><a href="${wh("item", id)}" rel="noopener"><strong>${namn}</strong></a></td><td>${krav}</td><td>${int}</td><td>${kalla}</td></tr>`).join("");
 // Dungeonkartan: en markör per ingång. Instanser inom 2 % av varandra (Scarlet Monastery, Blackrock, Dire Maul) delar markör.
 const dgrupper = [];

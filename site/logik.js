@@ -84,6 +84,24 @@ export const kvallsquests = (rader, givare, vem, n) => {
 // En bock per karaktär: Mage och Rogue hämtar samma quest var för sig. Samma quest på flera flyglar är en bock.
 export const kvallsbock = (vem, id) => `dq-${vem}-${id}`;
 export const kvallsstatus = (klara, alla, zon) => !alla ? `Inget att hämta innan. Ingång: ${zon}.` : klara === alla ? `Allt hämtat. Ingång: ${zon}.` : `${klara} av ${alla} quests hämtade.`;
+// Här levlar du: zoner där alla nivåerna ryms. Ordningen är vår egen: avbockade sist, sedan de där ingen är på zonens första eller två sista nivåer, sedan flest quests (okänt antal sist).
+export const zonerPa = (zoner, nivaer, klara = []) => {
+  const klar = (z) => klara.includes(z.id), kant = (z) => !nivaer.every((n) => n > z.lo && n <= z.hi - 2);
+  return zoner.filter((z) => nivaer.every((n) => z.lo <= n && n <= z.hi))
+    .sort((a, b) => klar(a) - klar(b) || kant(a) - kant(b) || (b.quests ?? -1) - (a.quests ?? -1) || a.lo - b.lo || a.namn.localeCompare(b.namn, "sv"));
+};
+// Nästa zon som öppnas efter nivå n. hog: den andres nivå, som zonen också måste räcka till för.
+export const nastaZon = (zoner, n, hog = n) => zoner.filter((z) => z.lo > n && z.hi >= hog).sort((a, b) => a.lo - b.lo || (b.quests ?? -1) - (a.quests ?? -1))[0] ?? null;
+// Dungeon-quests som går att hämta i zonen nu. En quest på flera flyglar är en rad, med hela komplexets namn.
+export const zonquests = (zonId, dungeons, questlistor, givare, vem, n) => {
+  const rader = new Map();
+  for (const d of dungeons.filter((x) => x.namn in questlistor)) for (const q of kvallsquests(questlistor[d.namn], givare, vem, n).grupper.flatMap(([, r]) => r)) {
+    if (givare[q.hos]?.zon === zonId) rader.set(q.id, { ...q, till: rader.has(q.id) ? d.delas ?? d.namn : d.namn });
+  }
+  return [...rader.values()];
+};
+// En bock per karaktär, som questerna.
+export const zonbock = (vem, id) => `zon-${vem}-${id}`;
 // Hos tränaren: det som är nytt sedan senaste besöket (tranad). Utan sparat besök bara den senaste träningsnivån, annars står allt sedan nivå 1 där.
 // Talangrankerna ligger utanför summorna: de går bara att köpa med talangen.
 export const traning = (rader, n, tranad) => {

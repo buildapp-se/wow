@@ -10,7 +10,8 @@ import { numberOf, cellValue, compareValues, orderedRows, sortable, initSortable
 import { wh, HANDEL, PLAN, PLATSER, RUTTER, BOE, AH, AHDAG, golv, PHASES, RECEPT, GANTT, MILSTOLPAR, START, SLUT, passerad, kopSlut, dag, pct, datum, pris, rikt, bockId, DUNGEONKARTA, TIPS, STEG, IHOP } from "./plan.js";
 import { GIVARE, DUNGEONQUESTS } from "./quests.js";
 import { TRANING, ANDA, LAST } from "./traning.js";
-import { KEY, load, save, alltSparat, nyId, flyttaGamla, valt, valj, farg, JAG, VEM, arNiva, lasJag, sparaJag, pa, dungeonsPa, forstaDungeon, gearNu, gearSnart, vapen, nastaSteg, oppnat, bareFran, kanIhop, ihopDungeons, nastaIhop, xpGrans, ihopTips, delade, kvallsval, kvallsquests, kvallsbock, kvallsstatus, sokNyckel, sokForemal, materialI, materialrader, planrader, foremalsindex, skillspann, dom, namnsI, traning, traningsrad } from "./logik.js";
+import { ZONER, FLYG, LASTZON } from "./zoner.js";
+import { KEY, load, save, alltSparat, nyId, flyttaGamla, valt, valj, farg, JAG, VEM, arNiva, lasJag, sparaJag, pa, dungeonsPa, forstaDungeon, gearNu, gearSnart, vapen, nastaSteg, oppnat, bareFran, kanIhop, ihopDungeons, nastaIhop, xpGrans, ihopTips, delade, kvallsval, kvallsquests, kvallsbock, kvallsstatus, zonerPa, nastaZon, zonquests, zonbock, sokNyckel, sokForemal, materialI, materialrader, planrader, foremalsindex, skillspann, dom, namnsI, traning, traningsrad } from "./logik.js";
 
 assert.equal(Object.keys(PERKS).length, 21, "Blizzard anger 21 perkar");
 assert.equal(CHALLENGES.reduce((a, c) => a + c.points, 0), 65, "Blizzard anger 65 utmaningar");
@@ -159,7 +160,7 @@ for (const [vad, rad] of [["Bronze Tube", "Bronze Tube du gör"], ["Bronze Frame
   assert.equal(antal(rad), +st, vad);
   assert.match(gor, new RegExp(`Gör ${st} ${vad}s? på ${skill}`));
 }
-const allText = html + readFileSync(new URL("./plan.js", import.meta.url), "utf8") + readFileSync(new URL("./data.js", import.meta.url), "utf8") + readFileSync(new URL("./quests.js", import.meta.url), "utf8");
+const allText = html + readFileSync(new URL("./plan.js", import.meta.url), "utf8") + readFileSync(new URL("./data.js", import.meta.url), "utf8") + readFileSync(new URL("./quests.js", import.meta.url), "utf8") + readFileSync(new URL("./zoner.js", import.meta.url), "utf8");
 assert.match(html, /<meta name="robots" content="noindex, nofollow">/);
 // 404-sidan (GitHub Pages visar annars sin engelska) är också olistad och leder tillbaka.
 const fyra = readFileSync(new URL("./404.html", import.meta.url), "utf8");
@@ -186,7 +187,7 @@ assert.match(html, /stil\.css\?v=dev/);
 assert.match(html, /<p id="laddfel"/);
 assert.match(readFileSync(new URL("./app.js", import.meta.url), "utf8").trimEnd(), /\$\("#laddfel"\)\.remove\(\);$/);
 const importer = readFileSync(new URL("./app.js", import.meta.url), "utf8").match(/from "\.\/[a-z]+\.js\?v=dev"/g);
-assert.equal(importer.length, 8);
+assert.equal(importer.length, 9);
 // app.js rör DOM:en och körs aldrig här: ett stavfel gav en tom sida med grön publicering. Syntax, importerade namn och id:n prövas därför.
 const app = readFileSync(new URL("./app.js", import.meta.url), "utf8");
 execFileSync(process.execPath, ["--check", fileURLToPath(new URL("./app.js", import.meta.url))]);
@@ -488,6 +489,50 @@ for (const x of ["", " ", "s", "'’"]) assert.deepEqual(sokForemal(sokprov, x),
 assert.equal(sokForemal(sokprov, "silk x".repeat(200)).antal, 0);
 assert.deepEqual(skillspann(["134 till 135", "120 till 134", "Först", "289 till 300 (alternativ)", "100", "150 eller senare", "120 till 134"]), "först, 150 eller senare, 100, 120 till 135, 289 till 300");
 assert.deepEqual(["1 Strange Dust, sedan 1 Copper Rod och 1 Mote of Magic", "1 Khadgar's Whisker, 1 Goldthorn", "2 Felcloth, vid en moonwell", "Brown Linen Robe från Tailoring", "1 Solid Blasting Powder (2 Solid Stone)", "1 Thorium Bar, Philosopher's Stone i väskan", "Som ovan"].map((c) => materialI(c).join("+")), ["Strange Dust+Copper Rod+Mote of Magic", "Khadgar's Whisker+Goldthorn", "Felcloth", "Brown Linen Robe", "Solid Blasting Powder+Solid Stone", "Thorium Bar", ""]);
+// Här levlar du. Datan: varje nivå har en zon, varje flygplats ligger i sin zon och används.
+assert.equal(new Set(ZONER.map((z) => z.id)).size, ZONER.length);
+for (const z of ZONER) {
+  assert.ok(Number.isInteger(z.id) && z.namn && z.nav && arNiva(z.lo) && arNiva(z.hi) && z.lo < z.hi && (z.quests === null || z.quests > 0), z.namn);
+  assert.ok(z.flyg === null || FLYG[z.flyg]?.zon === z.id && FLYG[z.flyg].zonNamn === z.namn, `${z.namn}: flygplatsen ligger inte i zonen`);
+  assert.ok(!/[<>"&]/.test(z.namn + z.nav), z.namn);
+}
+assert.deepEqual(Object.keys(FLYG).sort(), ZONER.filter((z) => z.flyg).map((z) => String(z.flyg)).sort(), "flygplats som inte används");
+for (const [k, f] of Object.entries(FLYG)) assert.ok(f.namn && String(f.npc) === k && f.x > 0 && f.x < 100 && f.y > 0 && f.y < 100 && !(k in GIVARE) && !(k in PLATSER), f.namn);
+for (const g of Object.values(GIVARE)) { const z = ZONER.find((x) => x.id === g.zon); assert.ok(!z || g.zonNamn.endsWith(z.namn), `${g.namn}: ${g.zonNamn}`); }
+assert.match(LASTZON, /^\d{1,2} [a-z]+$/);
+const zoner = (niva, klara) => zonerPa(ZONER, niva, klara).map((z) => z.namn);
+for (let a = 1; a < 60; a++) for (let b = 1; b < 60; b++) {
+  for (const z of zonerPa(ZONER, [a, b])) assert.ok(z.lo <= Math.min(a, b) && z.hi >= Math.max(a, b), `${a} och ${b}: ${z.namn}`);
+  assert.deepEqual(zoner([a, b]), zoner([b, a]));
+  if (a === b) assert.ok(zoner([a]).length, `nivå ${a} saknar zon`);
+  const s = nastaZon(ZONER, Math.min(a, b), Math.max(a, b));
+  assert.ok(!s || s.lo > Math.min(a, b) && s.hi >= Math.max(a, b), `${a} och ${b}: nästa`);
+}
+assert.deepEqual(zoner([28]), ["Duskwood", "Thousand Needles", "Hillsbrad Foothills", "Ashenvale", "Wetlands"]);
+assert.deepEqual(zoner([28], [10]), ["Thousand Needles", "Hillsbrad Foothills", "Ashenvale", "Wetlands", "Duskwood"], "avbockad zon sist");
+assert.deepEqual(zoner([28, 31]), ["Thousand Needles", "Hillsbrad Foothills"]);
+assert.deepEqual(zoner([20, 35]), []);
+assert.equal(zoner([10])[0], "Darkshore");
+assert.equal(zoner([40]).at(-1), "Alterac Mountains");
+// Ordningen regel för regel. 5 är första nivån i B och näst sista i C.
+const provzon = [{ id: 1, namn: "Å", lo: 1, hi: 9, quests: null }, { id: 2, namn: "B", lo: 5, hi: 9, quests: 90 }, { id: 3, namn: "C", lo: 1, hi: 6, quests: 80 }, { id: 4, namn: "D", lo: 2, hi: 9, quests: 5 }, { id: 5, namn: "E", lo: 1, hi: 7, quests: 5 }, { id: 6, namn: "A", lo: 1, hi: 7, quests: 5 }, { id: 7, namn: "F", lo: 6, hi: 9, quests: 1 }, { id: 8, namn: "G", lo: 6, hi: 8, quests: 2 }];
+const ordning = (zoner, ...x) => zonerPa(zoner, ...x).map((z) => z.namn).join("");
+for (const z of [provzon, [...provzon].reverse()]) assert.deepEqual([ordning(z, [5]), ordning(z, [5], [6, 2]), ordning(z, [4, 5])], ["AEDÅBC", "EDÅCAB", "AEDÅC"]);
+assert.deepEqual([[4], [5], [6], [4, 9], [5, 10]].map((x) => nastaZon(provzon, ...x)?.namn ?? null), ["B", "G", null, "B", null]);
+assert.deepEqual([1, 28, 54, 55, 60].map((n) => nastaZon(ZONER, n)?.namn ?? null), ["Darkshore", "Arathi Highlands", "Silithus", null, null]);
+// Dungeon-quests i zonen: rätt zon, klass och nivå, och samma quest på flera flyglar en gång.
+let hamtas = 0;
+for (const vem of VEM) for (let n = 1; n < 60; n++) for (const z of zonerPa(ZONER, [n])) {
+  const q = zonquests(z.id, dungeonsPa(DUNGEONKARTA, n), DUNGEONQUESTS, GIVARE, vem, n);
+  hamtas += q.length;
+  assert.equal(new Set(q.map((x) => x.id)).size, q.length);
+  for (const x of q) assert.ok(GIVARE[x.hos].zon === z.id && (x.niva ?? 1) <= n && (!x.vem || x.vem === vem) && !x.inne && x.till, `${vem} ${n}: ${x.namn}`);
+}
+assert.ok(hamtas > 100, `${hamtas} quests`);
+const provd = [{ namn: "Öst", delas: "Borgen" }, { namn: "Väst", delas: "Borgen" }, { namn: "Okänd" }], provl = { "Öst": [{ id: 1, hos: 7 }, { id: 2, hos: 7, niva: 20 }, { id: 3, hos: 8 }], "Väst": [{ id: 1, hos: 7 }, { id: 4, hos: 7, vem: "mage" }, { id: 5, hos: "x", ort: "Lund" }, { id: 6, hos: "x", inne: true }] };
+const provz = (vem, n) => zonquests(40, provd, provl, { 7: { zon: 40 }, 8: { zon: 41 } }, vem, n).map((q) => [q.id, q.till]);
+assert.deepEqual([provz("rogue", 19), provz("mage", 20)], [[[1, "Borgen"]], [[1, "Borgen"], [2, "Öst"], [4, "Väst"]]]);
+assert.equal(zonbock("rogue", 10), "zon-rogue-10", "ändrad nyckel tappar sparade bockar");
 // Indexet ur sidans egna tabeller, som app.js bygger det.
 const ren = (x) => x.replace(/<[^>]+>/g, "").replace(/&#(x27|39);/g, "'");
 let malRubrik;

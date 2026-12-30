@@ -119,6 +119,17 @@ h1 { font-size: clamp(2.1rem, 6vw, 4rem); font-weight: 700; line-height: .92; }
 #jagsvar .hamta .bock { flex: 1 1 100%; align-items: center; margin-left: -32px; padding: 0; }
 .hamta > a { display: inline-flex; align-items: center; min-height: 44px; }
 .hamta > small { flex: 1 1 100%; }
+/* Här levlar du: en ruta per zon bredvid varandra, under varandra bredvid Hunterns vapen och på mobil */
+#jagsvar > .zonkort { grid-column: 1 / -1; }
+#jagsvar > .vapen + .zonkort { grid-column: auto; }
+#jagsvar .zoner { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 0 32px; max-width: none; padding: 0; list-style: none; }
+.zoner > li { min-width: 0; margin: 0; padding: 8px 0 4px; border-bottom: 1px solid var(--linje); }
+.zoner > li > div:first-child { font-size: 1.2rem; }
+.bast { margin-left: 8px; color: var(--mässing); font-weight: 600; }
+.zonkort p { margin: 8px 0 0; }
+.hamtazon li, .hamtazon p { margin: 0; }
+.klara { display: flex; flex-wrap: wrap; align-items: center; gap: 0 24px; }
+#jagsvar .klara h4 { flex: 1 0 100%; }
 /* Hos tränaren: en prislapp per förmåga, priset i högerkant. Full bredd i två spalter, utom bredvid Hunterns vapen. */
 #jagsvar > .tranare { display: grid; grid-column: 1 / -1; grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); gap: 0 32px; align-items: start; }
 #jagsvar > .vapen + .tranare { grid-column: auto; }

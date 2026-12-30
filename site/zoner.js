@@ -1,0 +1,75 @@
+// Här levlar du: zonerna för Alliance, nivåerna, antalet quests och var man landar. Läst 2026-12-30.
+// Nivåer och antal quests: metabot.gg/en/wow-forever/leveling/alliance (klient 1.60.1.71542). Wowheads egna spann dras ut av enstaka fiender (Dun Morogh 1 till 56) och används bara för Riverglades, som saknas hos MetaBot och därför inte har något antal. Startzonerna börjar på 2 eller 3 där, här på 1.
+// Zon-id, flygmästare och koordinater: nether.wowhead.com/forever/tooltip/zone|npc/<id>. Har en flygmästare två lägen gäller det första, som i quests.js. Gretchen Mayberrys npc-id kommer från warcraft.wiki.gg.
+// Zoner utan flygplats för Alliance: klientens TaxiNodes (wago.tools). Orten att utgå från i dem: wow.gg/guides/wow-forever-leveling-alliance.
+// Saknas: Shen'dralas (källorna är oense om nivån), Mount Hyjal (60) och Zephras Isle (bara Skyborne).
+export const LASTZON = "30 december";
+
+// nav: orten man landar i eller utgår från. flyg: nyckel i FLYG, null när Alliance inte kan flyga dit. start: vilka som börjar där.
+export const ZONER = [
+  { id: 1, namn: "Dun Morogh", lo: 1, hi: 10, quests: 73, nav: "Kharanos", flyg: null, start: "Dwarf och Gnome" },
+  { id: 141, namn: "Teldrassil", lo: 1, hi: 10, quests: 72, nav: "Dolanaar", flyg: null, start: "Night Elf" },
+  { id: 12, namn: "Elwynn Forest", lo: 1, hi: 10, quests: 69, nav: "Goldshire", flyg: null, start: "Human" },
+  { id: 148, namn: "Darkshore", lo: 10, hi: 19, quests: 76, nav: "Auberdine", flyg: 3841 },
+  { id: 38, namn: "Loch Modan", lo: 10, hi: 19, quests: 42, nav: "Thelsamar", flyg: 1572 },
+  { id: 40, namn: "Westfall", lo: 11, hi: 18, quests: 39, nav: "Sentinel Hill", flyg: 523 },
+  { id: 44, namn: "Redridge Mountains", lo: 16, hi: 25, quests: 39, nav: "Lakeshire", flyg: 931 },
+  { id: 406, namn: "Stonetalon Mountains", lo: 16, hi: 26, quests: 23, nav: "Stonetalon Peak", flyg: 4407 },
+  { id: 331, namn: "Ashenvale", lo: 19, hi: 29, quests: 47, nav: "Astranaar", flyg: 4267 },
+  { id: 10, namn: "Duskwood", lo: 19, hi: 30, quests: 72, nav: "Darkshire", flyg: 2409 },
+  { id: 11, namn: "Wetlands", lo: 20, hi: 29, quests: 42, nav: "Menethil Harbor", flyg: 1571 },
+  { id: 267, namn: "Hillsbrad Foothills", lo: 20, hi: 31, quests: 19, nav: "Southshore", flyg: 2432 },
+  { id: 400, namn: "Thousand Needles", lo: 25, hi: 34, quests: 39, nav: "The Shimmering Flats", flyg: null },
+  { id: 45, namn: "Arathi Highlands", lo: 30, hi: 39, quests: 26, nav: "Refuge Pointe", flyg: 2835 },
+  { id: 36, namn: "Alterac Mountains", lo: 30, hi: 40, quests: 23, nav: "Dalaran", flyg: null },
+  { id: 405, namn: "Desolace", lo: 31, hi: 39, quests: 41, nav: "Nijel's Point", flyg: 6706 },
+  { id: 33, namn: "Stranglethorn Vale", lo: 32, hi: 44, quests: 92, nav: "Booty Bay", flyg: 2859 },
+  { id: 3, namn: "Badlands", lo: 35, hi: 43, quests: 32, nav: "det neutrala lägret mitt i zonen", flyg: null },
+  { id: 15, namn: "Dustwallow Marsh", lo: 35, hi: 43, quests: 36, nav: "Theramore", flyg: 4321 },
+  { id: 8, namn: "Swamp of Sorrows", lo: 36, hi: 46, quests: 14, nav: "The Harborage", flyg: null },
+  { id: 16591, namn: "Riverglades", lo: 36, hi: 44, quests: null, nav: "Farholde Keep", flyg: 257087 },
+  { id: 357, namn: "Feralas", lo: 40, hi: 53, quests: 54, nav: "Feathermoon", flyg: 8019 },
+  { id: 440, namn: "Tanaris", lo: 42, hi: 49, quests: 95, nav: "Gadgetzan", flyg: 7823 },
+  { id: 47, namn: "The Hinterlands", lo: 42, hi: 50, quests: 16, nav: "Aerie Peak", flyg: 8018 },
+  { id: 51, namn: "Searing Gorge", lo: 44, hi: 49, quests: 32, nav: "Thorium Point", flyg: 2941 },
+  { id: 4, namn: "Blasted Lands", lo: 45, hi: 57, quests: 19, nav: "Nethergarde Keep", flyg: 8609 },
+  { id: 361, namn: "Felwood", lo: 47, hi: 54, quests: 40, nav: "Talonbranch Glade", flyg: 12578 },
+  { id: 16, namn: "Azshara", lo: 47, hi: 55, quests: 38, nav: "Talrendis Point", flyg: 12577 },
+  { id: 490, namn: "Un'Goro Crater", lo: 49, hi: 55, quests: 46, nav: "Marshal's Refuge", flyg: 10583 },
+  { id: 46, namn: "Burning Steppes", lo: 50, hi: 57, quests: 39, nav: "Morgan's Vigil", flyg: 2299 },
+  { id: 28, namn: "Western Plaguelands", lo: 51, hi: 57, quests: 58, nav: "Chillwind Camp", flyg: 12596 },
+  { id: 139, namn: "Eastern Plaguelands", lo: 53, hi: 59, quests: 59, nav: "Light's Hope Chapel", flyg: 12617 },
+  { id: 618, namn: "Winterspring", lo: 54, hi: 60, quests: 43, nav: "Everlook", flyg: 11138 },
+  { id: 1377, namn: "Silithus", lo: 55, hi: 60, quests: 62, nav: "Cenarion Hold", flyg: 15177 },
+];
+
+// Flygmästarna i samma form som PLATSER i plan.js, så att kartrutan kan visa dem. Nyckeln är npc-id.
+export const FLYG = {
+  523: { namn: "Thor", zon: 40, zonNamn: "Westfall", x: 56.4, y: 52.4, npc: 523 },
+  931: { namn: "Ariena Stormfeather", zon: 44, zonNamn: "Redridge Mountains", x: 25.4, y: 59.2, npc: 931 },
+  1571: { namn: "Shellei Brondir", zon: 11, zonNamn: "Wetlands", x: 9.4, y: 59.4, npc: 1571 },
+  1572: { namn: "Thorgrum Borrelson", zon: 38, zonNamn: "Loch Modan", x: 33.8, y: 50.4, npc: 1572 },
+  2299: { namn: "Borgus Stoutarm", zon: 46, zonNamn: "Burning Steppes", x: 84.4, y: 68.2, npc: 2299 },
+  2409: { namn: "Felicia Maline", zon: 10, zonNamn: "Duskwood", x: 77.4, y: 44.4, npc: 2409 },
+  2432: { namn: "Darla Harris", zon: 267, zonNamn: "Hillsbrad Foothills", x: 49.4, y: 52.2, npc: 2432 },
+  2835: { namn: "Cedrik Prose", zon: 45, zonNamn: "Arathi Highlands", x: 45.6, y: 46.2, npc: 2835 },
+  2859: { namn: "Gyll", zon: 33, zonNamn: "Stranglethorn Vale", x: 27.4, y: 77.8, npc: 2859 },
+  2941: { namn: "Lanie Reed", zon: 51, zonNamn: "Searing Gorge", x: 37.8, y: 30.4, npc: 2941 },
+  3841: { namn: "Caylais Moonfeather", zon: 148, zonNamn: "Darkshore", x: 36.4, y: 45.4, npc: 3841 },
+  4267: { namn: "Daelyshia", zon: 331, zonNamn: "Ashenvale", x: 34.4, y: 48, npc: 4267 },
+  4321: { namn: "Baldruc", zon: 15, zonNamn: "Dustwallow Marsh", x: 67.4, y: 51.2, npc: 4321 },
+  4407: { namn: "Teloren", zon: 406, zonNamn: "Stonetalon Mountains", x: 36.4, y: 7.2, npc: 4407 },
+  6706: { namn: "Baritanas Skyriver", zon: 405, zonNamn: "Desolace", x: 64.6, y: 10.4, npc: 6706 },
+  7823: { namn: "Bera Stonehammer", zon: 440, zonNamn: "Tanaris", x: 51, y: 29.2, npc: 7823 },
+  8018: { namn: "Guthrum Thunderfist", zon: 47, zonNamn: "The Hinterlands", x: 11, y: 46, npc: 8018 },
+  8019: { namn: "Fyldren Moonfeather", zon: 357, zonNamn: "Feralas", x: 30.2, y: 43.2, npc: 8019 },
+  8609: { namn: "Alexandra Constantine", zon: 4, zonNamn: "Blasted Lands", x: 65.4, y: 24.4, npc: 8609 },
+  10583: { namn: "Gryfe", zon: 490, zonNamn: "Un'Goro Crater", x: 45.2, y: 5.8, npc: 10583 },
+  11138: { namn: "Maethrya", zon: 618, zonNamn: "Winterspring", x: 62.2, y: 36.4, npc: 11138 },
+  12577: { namn: "Jarrodenus", zon: 16, zonNamn: "Azshara", x: 11.8, y: 77.4, npc: 12577 },
+  12578: { namn: "Mishellena", zon: 361, zonNamn: "Felwood", x: 62.4, y: 24.2, npc: 12578 },
+  12596: { namn: "Bibilfaz Featherwhistle", zon: 28, zonNamn: "Western Plaguelands", x: 42.8, y: 85, npc: 12596 },
+  12617: { namn: "Khaelyn Steelwing", zon: 139, zonNamn: "Eastern Plaguelands", x: 71.6, y: 49.4, npc: 12617 },
+  15177: { namn: "Cloud Skydancer", zon: 1377, zonNamn: "Silithus", x: 50.6, y: 34.4, npc: 15177 },
+  257087: { namn: "Gretchen Mayberry", zon: 16591, zonNamn: "Riverglades", x: 60.6, y: 81.4, npc: 257087 },
+};

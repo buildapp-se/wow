@@ -446,3 +446,13 @@ Datan jämförd på nytt med egna skript: nivå och pris på alla 651 rader är 
 Prövat utan fel: val sparade före ändringen, trasigt sparat val, omladdning, två flikar, Bakåt, full lagring, tangentbord, nivå 0, 61, negativ, decimal och tom, sänkt nivå, summan mot raderna (alla fem karaktärer på nivå 1 till 60 i Chromium, var sjunde nivå i WebKit), axe och sidscroll. Stryker är inte omkört.
 
 Skript i `%TEMP%\aifabriken-lanes\forska14-prov-wow\`: `use.mjs <chromium|webkit> <mapp eller adress> [namn]`, `data.mjs <site-mapp>` (mot addonen).
+
+## 2026-12-30: Här levlar du (agent, worktree `_wt/wow-1230g`, gren `forska16/2026-12-30`): klar
+
+Inga håll för wow i `elwyn-dash/fabrik/config/repo-holds.json`. Valt efter jämförelse med levlingsguider och addons; bara idén och fakta är lånade. Detaljer i BACKLOG och CONTEXT, källorna överst i `site/zoner.js`.
+
+Mina val: avbockade zoner står i en egen lista under de tre, annars försvann rutan man just bockat och gick inte att ångra. Startzonerna säger vilken ras som börjar där i stället för "Bäst nu". En dungeon-quest som är bockad i Kvällens dungeon försvinner ur zonkortet. För två räcker "Sedan" bara till zoner som den högre nivån fortfarande passar i. Med en på 60 visas kortet bara om den andra är lägre.
+
+Fällor: `ritaZoner` körs av `visaBockar`, alltså vid varje bock, och ritar inget när texten är oförändrad, annars tappas fokus. En zonbock sätter `senastTryck`, annars bockade ett dubbeltryck av nästa zon också. Skriptprov måste därför vänta en halv sekund mellan två zonbockar med mus.
+
+Stryker är inte omkört, och diffen är inte granskad av en separat agent. Skript i `%TEMP%\aifabriken-lanes\forska16-wow\`: `prov.mjs <adress> <bildnamn> <chromium|webkit> [adress till förra versionen]`, `gen.mjs` (zonerna mot källorna), `bryt.mjs` (införda fel).

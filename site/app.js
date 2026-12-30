@@ -5,7 +5,8 @@ import { GEAR } from "./mage.js?v=dev";
 import { HUNTERGEAR } from "./hunter.js?v=dev";
 import { GIVARE, DUNGEONQUESTS } from "./quests.js?v=dev";
 import { TRANING, LAST } from "./traning.js?v=dev";
-import { KEY, load, save, alltSparat, nyId, flyttaGamla, valt, valj, farg, JAG, arNiva, lasJag, sparaJag, pa, dungeonsPa, forstaDungeon, gearNu, gearSnart, vapen, nastaSteg, oppnat, bareFran, kanIhop, ihopDungeons, nastaIhop, xpGrans, ihopTips, LANK, delade, kvallsval, kvallsquests, kvallsbock, kvallsstatus, stor, sokForemal, materialrader, planrader, foremalsindex, dom, sokNyckel, namnsI, traning, traningsrad } from "./logik.js?v=dev";
+import { ZONER, FLYG, LASTZON } from "./zoner.js?v=dev";
+import { KEY, load, save, alltSparat, nyId, flyttaGamla, valt, valj, farg, JAG, arNiva, lasJag, sparaJag, pa, dungeonsPa, forstaDungeon, gearNu, gearSnart, vapen, nastaSteg, oppnat, bareFran, kanIhop, ihopDungeons, nastaIhop, xpGrans, ihopTips, LANK, delade, kvallsval, kvallsquests, kvallsbock, kvallsstatus, zonerPa, nastaZon, zonquests, zonbock, stor, sokForemal, materialrader, planrader, foremalsindex, dom, sokNyckel, namnsI, traning, traningsrad } from "./logik.js?v=dev";
 
 const $ = (s) => document.querySelector(s);
 
@@ -96,8 +97,8 @@ const ruttHtml = (r) => {
   }).join("");
 };
 const platsHtml = (id) => {
-  const p = PLATSER[id] ?? GIVARE[id];
-  return `<h4>${p.namn}</h4><p>${p.zonNamn} ${String(p.x).replace(".", ",")}, ${String(p.y).replace(".", ",")}. Skriv <code>/way ${p.x} ${p.y}</code> med TomTom. <a href="${platsUrl(p)}" rel="noopener">Öppna på Wowhead</a></p>${karta(p.zon, p.zonNamn, { nalar: [{ x: p.x, y: p.y, nr: 1, text: p.namn, url: platsUrl(p) }] })}`;
+  const p = PLATSER[id] ?? GIVARE[id] ?? FLYG[id];
+  return `<h4>${id in FLYG ? "Flygmästare " : ""}${p.namn}</h4><p>${p.zonNamn} ${String(p.x).replace(".", ",")}, ${String(p.y).replace(".", ",")}. Skriv <code>/way ${p.x} ${p.y}</code> med TomTom. <a href="${platsUrl(p)}" rel="noopener">Öppna på Wowhead</a></p>${karta(p.zon, p.zonNamn, { nalar: [{ x: p.x, y: p.y, nr: 1, text: p.namn, url: platsUrl(p) }] })}`;
 };
 const dialog = $("#kartruta");
 const visaIDialog = (html) => { $("#kartinnehall").innerHTML = html; mynt($("#kartinnehall")); dialog.showModal(); };
@@ -270,6 +271,37 @@ const kvallStatus = (tillagg = "") => {
   const rutor = [...document.querySelectorAll("#kvallista input")], vald = $("[name=kvall]:checked");
   if (vald) $("#kvallstatus").textContent = kvallsstatus(rutor.filter((r) => r.checked).length, rutor.length, DUNGEONKARTA.find((d) => d.namn === vald.value).zon) + tillagg;
 };
+// Här levlar du: ritas om för sig (ritaZoner) vid varje bock, också dungeon-questernas: det som är hämtat ska inte stå kvar under Hämta också.
+const zonlank = (z) => `<a href="${wh("zone", z.id)}" rel="noopener"><strong>${z.namn}</strong></a>`;
+const zonrad = (z, forst, quests) => `<li><div>${zonlank(z)}${forst && !z.start ? ' <b class="bast">Bäst nu</b>' : ""}</div>
+  <div>Nivå ${z.lo} till ${z.hi}${z.quests ? `, ${z.quests} quests för Alliance` : ""}</div>
+  <div>${z.flyg ? `Landa i ${knapp("plats", z.flyg, z.nav)}` : `${z.start ? `Startzon för ${z.start}.` : "Ingen flygplats för Alliance."} Utgå från ${z.nav}`}</div>
+  ${quests.length ? `<div class="hamtazon"><strong>Hämta också här</strong><ul>${quests.slice(0, 3).map((q) => `<li>${q.namn} till ${q.till}, <div>hos ${knapp("plats", q.hos, GIVARE[q.hos].namn)}</div></li>`).join("")}</ul>${quests.length > 3 ? `<p>och ${quests.length - 3} till</p>` : ""}</div>` : ""}
+  ${box(zonbock(jag.vem, z.id), `Klar med ${z.namn}`)}</li>`;
+const zonSvar = (vem, n, med, m) => {
+  const niva = med ? [n, m] : [n], klaraFor = (v) => ZONER.filter((z) => saved[zonbock(v, z.id)]).map((z) => z.id), klara = klaraFor(vem);
+  const alla = zonerPa(ZONER, niva, klara), kvar = alla.filter((z) => !klara.includes(z.id)), klart = alla.filter((z) => klara.includes(z.id));
+  const ihop = med ? ihopDungeons(DUNGEONKARTA, n, m) : [], dungeons = ihop.length ? ihop : dungeonsPa(DUNGEONKARTA, n);
+  const quests = (z) => zonquests(z.id, dungeons, DUNGEONQUESTS, GIVARE, vem, n).filter((q) => !saved[kvallsbock(vem, q.id)]);
+  const enskild = ([v, x]) => { const z = zonerPa(ZONER, [x], klaraFor(v))[0]; return x === 60 ? `${stor(v)} är på 60` : `${stor(v)} levlar i ${z.start ? "sin startzon" : zonlank(z)}`; };
+  const sedan = nastaZon(ZONER, Math.min(...niva), Math.max(...niva));
+  return `<h3>Här levlar ${med ? "ni" : "du"}</h3>
+    ${alla.length ? "" : `<p>Ingen zon passar er båda. ${[[vem, n], [med, m]].map(enskild).join(", ")}.</p>`}
+    ${alla.length && !kvar.length ? "<p>Alla zoner på nivån är avbockade.</p>" : ""}
+    ${kvar.length ? `<ul class="zoner">${kvar.slice(0, 3).map((z, i) => zonrad(z, i === 0, quests(z))).join("")}</ul>` : ""}
+    ${klart.length ? `<div class="klara"><h4>Avbockade</h4>${klart.map((z) => box(zonbock(vem, z.id), `Klar med ${z.namn}`)).join("")}</div>` : ""}
+    ${sedan ? `<p>Sedan: ${zonlank(sedan)} från nivå ${sedan.lo}${med ? ", när ni båda är där" : ""}.</p>` : ""}
+    <p><small>${med && alla.length ? `Bockarna gäller ${stor(vem)}. ` : ""}Ordningen är vår egen: först zoner ${med ? "ni" : "du"} är mitt i, sedan flest quests. Nivåer och antal från <a href="https://metabot.gg/en/wow-forever/leveling/alliance" rel="noopener">MetaBot</a>, flygplatser från Wowhead, lästa ${LASTZON}.</small></p>`;
+};
+const ritaZoner = () => {
+  const ruta = $("#zoner");
+  if (!ruta) return;
+  const med = jag.med[jag.vem], m = Number(medNiva.value), html = zonSvar(jag.vem, Number(jagNiva.value), arNiva(m) ? med : null, m);
+  if (ruta.ritat === html) return; // oförändrat: låt fokus vara
+  const fokus = ruta.contains(document.activeElement) && document.activeElement.dataset.id;
+  ruta.innerHTML = ruta.ritat = html;
+  if (fokus) ruta.querySelector(`[data-id="${fokus}"]`)?.focus({ preventScroll: true });
+};
 // Hos tränaren: ritas om för sig (ritaTranare), så att fokus och plats blir kvar efter knapparna.
 const tranarrad = (r) => `<li><span><a href="${wh("spell", r.id)}" rel="noopener">${r.namn}</a>${r.rank ? `, rank ${r.rank}` : ""}</span><small>nivå ${r.niva}</small><b>${pris(r.koppar)}</b>${r.kravsFor ? `<em>Krävs för ranken på nivå ${r.kravsFor}</em>` : ""}</li>`;
 const tranarlista = (rader) => `<ul class="prislista">${rader.map(tranarrad).join("")}</ul>`;
@@ -319,8 +351,9 @@ const jagSvar = (vem, n, med, m) => {
   const skott = vem === "hunter" ? vapen(JAGGEAR.hunter, n) : null;
   const ettVapen = (rubrik, r) => r ? `<h4>${rubrik}</h4>${lista([`${r.lank}, nivå ${r.krav}, ${r.stats}<small>${r.kalla}${r.lo ? ` (nivå ${r.lo} till ${r.hi})` : ""}</small>`])}` : "";
   const steg = nastaSteg([...STEG, ...(TIPS[vem] ?? []).map((t) => ({ niva: t.fran, text: t.text }))], vem, n);
+  const zonkort = n === 60 && (!med || m === 60) ? "" : '<div class="zonkort" id="zoner"></div>';
   const nytt = oppnat(STEG, vem, n).filter((s) => !mage || !s.iFas);
-  return `${med ? ihopSvar([[vem, n], [med, m]]) : ""}${skott ? `<div class="vapen"><h3>Ditt vapen</h3>${ettVapen("Nu", skott.nu)}${ettVapen("Nästa", skott.nasta)}</div>` : ""}<div class="tranare" id="tranare"></div>${kvallSvar(vem, n, ihop.length ? ihop : dungeons, med)}<div><h3>Gör nu</h3>
+  return `${med ? zonkort : ""}${med ? ihopSvar([[vem, n], [med, m]]) : ""}${skott ? `<div class="vapen"><h3>Ditt vapen</h3>${ettVapen("Nu", skott.nu)}${ettVapen("Nästa", skott.nasta)}</div>` : ""}${med ? "" : zonkort}<div class="tranare" id="tranare"></div>${kvallSvar(vem, n, ihop.length ? ihop : dungeons, med)}<div><h3>Gör nu</h3>
     ${mage ? `${faser.map((f) => fasBockar.get(f)).join("")}<h4 class="inte">Gör inte</h4>${lista(faser.flatMap((f) => f.inte))}` : lista(pa(TIPS[vem], n).map((t) => t.text))}
     ${nytt.length ? `<h4>Nyligen öppnat</h4>${lista(nytt.map((s) => `Nivå ${s.niva}: ${s.text}`))}` : ""}
     ${vem === "warlock" || vem === "rogue" ? vidare("#roadmap-main-och-alts", "Main och alts: jobb och yrken") : ""}
@@ -404,7 +437,7 @@ const bytKvall = (namn) => {
 };
 
 saved = flyttaGamla(saved);
-const visaBockar = () => { document.querySelectorAll("input[data-id]").forEach((i) => { i.checked = !!saved[i.dataset.id]; }); count(); kvallStatus(); };
+const visaBockar = () => { ritaZoner(); document.querySelectorAll("input[data-id]").forEach((i) => { i.checked = !!saved[i.dataset.id]; }); count(); kvallStatus(); };
 visaBockar();
 // En bock i en annan flik syns direkt här.
 const lasOm = () => { saved = load(); visaBockar(); };
@@ -425,6 +458,7 @@ document.addEventListener("change", (e) => {
   if (e.target.name === "klass" || e.target.name === "mal") return renderBuild();
   if (e.target.name === "rutt") { renderRutt(); mynt($("#rutt")); return; }
   if (e.target.type !== "checkbox" || !e.target.dataset.id) return;
+  if (e.target.dataset.id.startsWith("zon-")) senastTryck = e.timeStamp; // raden flyttas: andra halvan av ett dubbeltryck bockade av nästa zon
   saved = save(e.target.dataset.id, e.target.checked);
   $("#sparfel").hidden = alltSparat();
   visaBockar(); // samma bock kan stå både i tidslinjen och i Här är du nu

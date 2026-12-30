@@ -114,3 +114,8 @@
 - [ ] `[P2]` Kontrollera i spelet: stämmer den föreslagna zonen med era nivåer, och står flygmästaren i Farholde Keep (Riverglades) där kartan säger?
 - [ ] `[P3]` Sett 2026-12-30: Hunterns "Ditt vapen" ligger inte längre i första skärmen i 393 x 852 (första raden slutar på 1 011 px, samma före och efter zonkortet), sedan "Hittat något?" och "Ihop med" lagts ovanför.
 - [ ] `[P3]` `needs-triage` Makron att kopiera för Mage och Hunter. Texterna får skrivas själva och provas i spelet.
+- [x] `[P2]` (2026-12-30, granskning) "Här levlar du" skickade dig till givare vars quest inte går att hämta än: 27 av zonkortets 56 dungeon-quests har något som måste göras först (alla tre för Deadmines i Westfall), men det stod bara i Kvällens dungeon. Nu står det under questen i zonkortet. `use.mjs` i Chromium och WebKit, 320, 393 och 1280 px: fel före i alla sex, rätt efter.
+- [x] `[P2]` (2026-12-30, granskning) "Landa i Auberdine" sade inte att man måste ha pratat med flygmästaren där först (MetaBots flygsidor för Forever). Texten säger det nu. Samma prov: fel före i alla sex, rätt efter.
+- [x] `[P3]` (2026-12-30, granskning) På nivå 10 fick en Gnome förslagen Darkshore, Dun Morogh och Teldrassil, medan Loch Modan intill inte syntes. Startzonerna kommer nu sist. `site/test.mjs` röd före, grön efter.
+- [x] `[P3]` (2026-12-30, granskning) Zonkortet visade tre zoner utan att säga att upp till fem till passar, och "och 4 till" utan att säga var. Nu "2 zoner till passar. Bocka av en, så visas nästa." och "till i Kvällens dungeon".
+- [x] `[P3]` (2026-12-30, granskning) Med tangentbord hamnade fokus utanför skärmen när en zon bockades av (320 och 393 px, båda motorerna). Nu följer sidan med; med mus eller finger står den stilla.

@@ -84,11 +84,11 @@ export const kvallsquests = (rader, givare, vem, n) => {
 // En bock per karaktär: Mage och Rogue hämtar samma quest var för sig. Samma quest på flera flyglar är en bock.
 export const kvallsbock = (vem, id) => `dq-${vem}-${id}`;
 export const kvallsstatus = (klara, alla, zon) => !alla ? `Inget att hämta innan. Ingång: ${zon}.` : klara === alla ? `Allt hämtat. Ingång: ${zon}.` : `${klara} av ${alla} quests hämtade.`;
-// Här levlar du: zoner där alla nivåerna ryms. Ordningen är vår egen: avbockade sist, sedan de där ingen är på zonens första eller två sista nivåer, sedan flest quests (okänt antal sist).
+// Här levlar du: zoner där alla nivåerna ryms. Ordningen är vår egen: avbockade sist, sedan startzonerna (på 10 kan en annan ras börja där), sedan de där ingen är på zonens första eller två sista nivåer, sedan flest quests (okänt antal sist).
 export const zonerPa = (zoner, nivaer, klara = []) => {
   const klar = (z) => klara.includes(z.id), kant = (z) => !nivaer.every((n) => n > z.lo && n <= z.hi - 2);
   return zoner.filter((z) => nivaer.every((n) => z.lo <= n && n <= z.hi))
-    .sort((a, b) => klar(a) - klar(b) || kant(a) - kant(b) || (b.quests ?? -1) - (a.quests ?? -1) || a.lo - b.lo || a.namn.localeCompare(b.namn, "sv"));
+    .sort((a, b) => klar(a) - klar(b) || !!a.start - !!b.start || kant(a) - kant(b) || (b.quests ?? -1) - (a.quests ?? -1) || a.lo - b.lo || a.namn.localeCompare(b.namn, "sv"));
 };
 // Nästa zon som öppnas efter nivå n. hog: den andres nivå, som zonen också måste räcka till för.
 export const nastaZon = (zoner, n, hog = n) => zoner.filter((z) => z.lo > n && z.hi >= hog).sort((a, b) => a.lo - b.lo || (b.quests ?? -1) - (a.quests ?? -1))[0] ?? null;

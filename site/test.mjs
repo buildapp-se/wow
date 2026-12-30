@@ -512,7 +512,7 @@ assert.deepEqual(zoner([28]), ["Duskwood", "Thousand Needles", "Hillsbrad Foothi
 assert.deepEqual(zoner([28], [10]), ["Thousand Needles", "Hillsbrad Foothills", "Ashenvale", "Wetlands", "Duskwood"], "avbockad zon sist");
 assert.deepEqual(zoner([28, 31]), ["Thousand Needles", "Hillsbrad Foothills"]);
 assert.deepEqual(zoner([20, 35]), []);
-assert.equal(zoner([10])[0], "Darkshore");
+assert.deepEqual(zoner([10]), ["Darkshore", "Loch Modan", "Dun Morogh", "Teldrassil", "Elwynn Forest"], "startzonerna efter de andra");
 assert.equal(zoner([40]).at(-1), "Alterac Mountains");
 // Ordningen regel för regel. 5 är första nivån i B och näst sista i C.
 const provzon = [{ id: 1, namn: "Å", lo: 1, hi: 9, quests: null }, { id: 2, namn: "B", lo: 5, hi: 9, quests: 90 }, { id: 3, namn: "C", lo: 1, hi: 6, quests: 80 }, { id: 4, namn: "D", lo: 2, hi: 9, quests: 5 }, { id: 5, namn: "E", lo: 1, hi: 7, quests: 5 }, { id: 6, namn: "A", lo: 1, hi: 7, quests: 5 }, { id: 7, namn: "F", lo: 6, hi: 9, quests: 1 }, { id: 8, namn: "G", lo: 6, hi: 8, quests: 2 }];

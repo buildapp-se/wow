@@ -456,3 +456,10 @@ Mina val: avbockade zoner står i en egen lista under de tre, annars försvann r
 Fällor: `ritaZoner` körs av `visaBockar`, alltså vid varje bock, och ritar inget när texten är oförändrad, annars tappas fokus. En zonbock sätter `senastTryck`, annars bockade ett dubbeltryck av nästa zon också. Skriptprov måste därför vänta en halv sekund mellan två zonbockar med mus.
 
 Stryker är inte omkört, och diffen är inte granskad av en separat agent. Skript i `%TEMP%\aifabriken-lanes\forska16-wow\`: `prov.mjs <adress> <bildnamn> <chromium|webkit> [adress till förra versionen]`, `gen.mjs` (zonerna mot källorna), `bryt.mjs` (införda fel).
+## 2026-12-30: granskning av Här levlar du (agent, worktree `_wt/wow-1230gr`, gren `forska16-prov/2026-12-30`): klar
+
+Inga håll för wow i `elwyn-dash/fabrik/config/repo-holds.json`. Hela af09ec3 läst av en agent som inte skrivit den, och kortet använt i headless Chromium och WebKit, 320, 393 och 1280 px. Inget som inte hör till ändringen: inga beroenden, externa anrop, CSP- eller CI-ändringar; länken till MetaBot är en vanlig länk. Fem fel rättade, detaljer i BACKLOG.
+
+Prövat utan fel: bockar och val från före ändringen, omladdning (också mitt i), två flikar, nivå 0, 61, negativ, decimal, tom och 033, par utan gemensam zon, sex karaktärsval på nivå 1 till 60 (var sjätte i WebKit), 200 % text, axe, sidscroll och byggarens 307 kontroller i båda motorerna. Stryker är inte omkört.
+
+Fälla: sidan scrollar mjukt, så fokus måste mätas runt en sekund efter tangenten. Skript i `%TEMP%\aifabriken-lanes\forska16-prov-wow\`: `use.mjs <chromium|webkit> <mapp eller adress> [namn]`.

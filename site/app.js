@@ -276,7 +276,7 @@ const zonlank = (z) => `<a href="${wh("zone", z.id)}" rel="noopener"><strong>${z
 const zonrad = (z, forst, quests) => `<li><div>${zonlank(z)}${forst && !z.start ? ' <b class="bast">Bäst nu</b>' : ""}</div>
   <div>Nivå ${z.lo} till ${z.hi}${z.quests ? `, ${z.quests} quests för Alliance` : ""}</div>
   <div>${z.flyg ? `Landa i ${knapp("plats", z.flyg, z.nav)}` : `${z.start ? `Startzon för ${z.start}.` : "Ingen flygplats för Alliance."} Utgå från ${z.nav}`}</div>
-  ${quests.length ? `<div class="hamtazon"><strong>Hämta också här</strong><ul>${quests.slice(0, 3).map((q) => `<li>${q.namn} till ${q.till}, <div>hos ${knapp("plats", q.hos, GIVARE[q.hos].namn)}</div></li>`).join("")}</ul>${quests.length > 3 ? `<p>och ${quests.length - 3} till</p>` : ""}</div>` : ""}
+  ${quests.length ? `<div class="hamtazon"><strong>Hämta också här</strong><ul>${quests.slice(0, 3).map((q) => `<li>${q.namn} till ${q.till}, <div>hos ${knapp("plats", q.hos, GIVARE[q.hos].namn)}</div>${medSmall(q.not ?? "")}</li>`).join("")}</ul>${quests.length > 3 ? `<p>och ${quests.length - 3} till i Kvällens dungeon</p>` : ""}</div>` : ""}
   ${box(zonbock(jag.vem, z.id), `Klar med ${z.namn}`)}</li>`;
 const zonSvar = (vem, n, med, m) => {
   const niva = med ? [n, m] : [n], klaraFor = (v) => ZONER.filter((z) => saved[zonbock(v, z.id)]).map((z) => z.id), klara = klaraFor(vem);
@@ -289,8 +289,10 @@ const zonSvar = (vem, n, med, m) => {
     ${alla.length ? "" : `<p>Ingen zon passar er båda. ${[[vem, n], [med, m]].map(enskild).join(", ")}.</p>`}
     ${alla.length && !kvar.length ? "<p>Alla zoner på nivån är avbockade.</p>" : ""}
     ${kvar.length ? `<ul class="zoner">${kvar.slice(0, 3).map((z, i) => zonrad(z, i === 0, quests(z))).join("")}</ul>` : ""}
+    ${kvar.length > 3 ? `<p>${kvar.length - 3} ${kvar.length === 4 ? "zon" : "zoner"} till passar. Bocka av en, så visas nästa.</p>` : ""}
     ${klart.length ? `<div class="klara"><h4>Avbockade</h4>${klart.map((z) => box(zonbock(vem, z.id), `Klar med ${z.namn}`)).join("")}</div>` : ""}
     ${sedan ? `<p>Sedan: ${zonlank(sedan)} från nivå ${sedan.lo}${med ? ", när ni båda är där" : ""}.</p>` : ""}
+    ${kvar.slice(0, 3).some((z) => z.flyg) ? `<p>Flyga till en ort går först när ${med ? "ni båda" : "du"} har pratat med flygmästaren där.</p>` : ""}
     <p><small>${med && alla.length ? `Bockarna gäller ${stor(vem)}. ` : ""}Ordningen är vår egen: först zoner ${med ? "ni" : "du"} är mitt i, sedan flest quests. Nivåer och antal från <a href="https://metabot.gg/en/wow-forever/leveling/alliance" rel="noopener">MetaBot</a>, flygplatser från Wowhead, lästa ${LASTZON}.</small></p>`;
 };
 const ritaZoner = () => {
@@ -298,9 +300,9 @@ const ritaZoner = () => {
   if (!ruta) return;
   const med = jag.med[jag.vem], m = Number(medNiva.value), html = zonSvar(jag.vem, Number(jagNiva.value), arNiva(m) ? med : null, m);
   if (ruta.ritat === html) return; // oförändrat: låt fokus vara
-  const fokus = ruta.contains(document.activeElement) && document.activeElement.dataset.id;
+  const fokus = ruta.contains(document.activeElement) && document.activeElement.dataset.id, tangent = fokus && document.activeElement.matches(":focus-visible");
   ruta.innerHTML = ruta.ritat = html;
-  if (fokus) ruta.querySelector(`[data-id="${fokus}"]`)?.focus({ preventScroll: true });
+  if (fokus) ruta.querySelector(`[data-id="${fokus}"]`)?.focus({ preventScroll: !tangent }); // raden flyttas ner: tangentbordet följer med, fingret står kvar
 };
 // Hos tränaren: ritas om för sig (ritaTranare), så att fokus och plats blir kvar efter knapparna.
 const tranarrad = (r) => `<li><span><a href="${wh("spell", r.id)}" rel="noopener">${r.namn}</a>${r.rank ? `, rank ${r.rank}` : ""}</span><small>nivå ${r.niva}</small><b>${pris(r.koppar)}</b>${r.kravsFor ? `<em>Krävs för ranken på nivå ${r.kravsFor}</em>` : ""}</li>`;

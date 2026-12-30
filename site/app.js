@@ -279,7 +279,7 @@ const ritaTranare = (tillagg = "") => {
   const vem = jag.vem, n = Number(jagNiva.value), tranad = jag.tranat[vem], t = traning(TRANING[vem], n, tranad), nytt = t.kop.length || t.hoppa.length || t.talang.length;
   ruta.innerHTML = `<div><h3>Hos tränaren</h3>
     <p class="domen" id="tranardom">${traningsrad(t, n, pris)}</p>
-    ${tranad ? "" : `<p>Visar bara nivå ${t.senaste}. Tryck Jag har tränat när du varit där, så räknar listan därifrån.</p>`}
+    ${tranad ? "" : `<p>Visar bara nivå ${t.senaste}. Tryck Jag har tränat när du varit där, så räknar listan därifrån.${t.senaste > 1 ? " Var du senast där på en lägre nivå? Skriv den som din nivå, tryck Jag har tränat och skriv sedan din nivå igen." : ""}</p>`}
     ${t.kop.length ? tranarlista(t.kop) : ""}</div>
     <div>${t.hoppa.length ? `<details><summary>Hoppa över (${t.hoppa.length})</summary>${tranarlista(t.hoppa)}</details>` : ""}
     ${t.talang.length ? `<h4>Bara om du har talangen</h4>${tranarlista(t.talang)}` : ""}
@@ -303,7 +303,13 @@ const trana = (typ) => {
   // Knappen som trycktes finns inte kvar: fokus går till den som ersätter den.
   ($(`[data-trana=${typ === "klar" ? "angra" : "klar"}]`) ?? $("[data-trana]"))?.focus();
 };
-$("#jagsvar").addEventListener("click", (e) => { const b = e.target.closest("[data-trana]"); if (b) trana(b.dataset.trana); });
+// Kortet krymper efter trycket: andra halvan av ett dubbeltryck träffade Ångra, eller en länk.
+let senastTryck = -Infinity;
+$("#jagsvar").addEventListener("click", (e) => {
+  if (e.detail && e.timeStamp - senastTryck < 500) return e.preventDefault();
+  const b = e.target.closest("[data-trana]");
+  if (b) { senastTryck = e.timeStamp; trana(b.dataset.trana); }
+});
 const jagSvar = (vem, n, med, m) => {
   const mage = vem === "mage", faser = pa(PHASES, n), dungeons = dungeonsPa(DUNGEONKARTA, n), ihop = med ? ihopDungeons(DUNGEONKARTA, n, m) : [], forsta = forstaDungeon(DUNGEONKARTA);
   // Tvåhandsvapnen är för Warriorn före Revenge på nivå 14.

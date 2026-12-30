@@ -107,3 +107,6 @@
 - [ ] `[P2]` Kontrollera i spelet: ett par priser hos tränaren mot kortet, att en rank verkligen kräver ranken före (addonens data säger det, därför står till exempel Cleave rank 2 och 3 under Köp), och att Pick Lock lärs ut på nivå 16.
 - [ ] `[P3]` `needs-triage` Tränarna på kartan: klasstränare och vapenmästare med koordinater och /way, som givarna i Kvällens dungeon.
 - [ ] `[P3]` `needs-triage` Talangpoäng per nivå: var nästa poäng ska läggas för varje karaktär. Ingen källa med ordning poäng för poäng gick att läsa 2026-12-30.
+- [x] `[P2]` (2026-12-30, granskning) Dubbeltryck på "Jag har tränat" ångrade besöket eller öppnade Methods sida, eftersom kortet krymper och något annat hamnar under fingret. Nu räknas inte ett andra tryck inom en halv sekund. `use.mjs` i Chromium och WebKit, 320, 393 och 1280 px: fel före i båda, rätt efter.
+- [x] `[P2]` (2026-12-30, granskning) Den som öppnar "Hos tränaren" första gången på nivå 28 och senast tränade på 20 såg bara nivå 28 ("Köp 1 för 80 s") utan att få veta hur resten kommer med. Nu säger texten det: skriv den lägre nivån, tryck Jag har tränat, skriv din nivå igen. Då visas åtta förmågor.
+- [x] `[P3]` (2026-12-30, granskning) Med 200 % text stod nivån ovanpå förmågans namn i 320 och 393 px (10 och 8 rader). Raden bryts nu. `use.mjs`: 0 efter, oförändrad i vanlig storlek.

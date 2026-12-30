@@ -436,3 +436,13 @@ Fällor: `plan.js` får inte importera `traning.js` (`?v=dev` byts bara i `index
 Stryker är inte omkört, och diffen är inte granskad av en separat agent. Skript i `%TEMP%\aifabriken-lanes\forska14-wow\`: `prov.mjs <adress> <bildnamn> <chromium|webkit> [adress till förra versionen]`, `parse2.mjs`, `gen.mjs` och `skriv.mjs` (gör `traning.js`), `jmf.mjs` (Method mot addonen), `tips.mjs` (namn och nivå mot Wowhead), `bryt.mjs` (införda fel).
 
 Live 2026-12-30: d920247, filerna på buildapp.se/wow lika med repots, `prov.mjs https://buildapp.se/wow/` 219 kontroller utan fel i Chromium i 320, 393 och 1280 px, skärmbild i 393 px sedd.
+
+## 2026-12-30: granskning av Hos tränaren (agent, worktree `_wt/wow-1230er`, gren `forska14-prov/2026-12-30`): klar
+
+Inga håll för wow i `elwyn-dash/fabrik/config/repo-holds.json`. Hela d920247 läst av en agent som inte skrivit den, och kortet använt i headless Chromium och WebKit, 320, 393 och 1280 px. Inget som inte hör till ändringen: inga beroenden, externa anrop, CSP- eller CI-ändringar; länkarna till Method och What's Training? är vanliga länkar. Tre fel rättade, detaljer i BACKLOG.
+
+Datan jämförd på nytt med egna skript: nivå och pris på alla 651 rader är lika med addonens filer på GitHub, inget köp kräver en rank som kortet hoppar över, och urvalet är Methods utom undantagen i `ANDA` och raderna som bara addonen har.
+
+Prövat utan fel: val sparade före ändringen, trasigt sparat val, omladdning, två flikar, Bakåt, full lagring, tangentbord, nivå 0, 61, negativ, decimal och tom, sänkt nivå, summan mot raderna (alla fem karaktärer på nivå 1 till 60 i Chromium, var sjunde nivå i WebKit), axe och sidscroll. Stryker är inte omkört.
+
+Skript i `%TEMP%\aifabriken-lanes\forska14-prov-wow\`: `use.mjs <chromium|webkit> <mapp eller adress> [namn]`, `data.mjs <site-mapp>` (mot addonen).

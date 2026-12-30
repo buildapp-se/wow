@@ -126,10 +126,11 @@ h1 { font-size: clamp(2.1rem, 6vw, 4rem); font-weight: 700; line-height: .92; }
 .tranare .domen { margin: 0 0 6px; font: 600 1.45rem/1.2 "Barlow Condensed", sans-serif; }
 #tranatfel:empty { display: none; }
 #jagsvar .prislista { list-style: none; max-width: none; padding: 0; }
-.prislista li { display: grid; grid-template-columns: minmax(0, 1fr) auto 4.8em; gap: 0 10px; align-items: baseline; margin: 0; padding: 7px 0; border-bottom: 1px solid var(--linje); }
-.prislista b { font-weight: 600; text-align: right; white-space: nowrap; }
+.prislista li { display: flex; flex-wrap: wrap; gap: 0 10px; align-items: baseline; margin: 0; padding: 7px 0; border-bottom: 1px solid var(--linje); }
+.prislista span { flex: 1 1 6em; } /* stor text: nivå och pris går ner på egen rad */
+.prislista b { min-width: 4.8em; margin-left: auto; font-weight: 600; text-align: right; white-space: nowrap; }
 .prislista .mynt { margin-right: 0; }
-.prislista em { grid-column: 1 / -1; color: var(--dov); font-size: .9rem; font-style: normal; }
+.prislista em { flex: 1 1 100%; color: var(--dov); font-size: .9rem; font-style: normal; }
 .tranare summary { min-height: 44px; padding: 10px 0; color: var(--himmel); cursor: pointer; }
 .knappar { display: flex; flex-wrap: wrap; gap: 10px; }
 .knapp { min-height: 44px; padding: 0 16px; border: 1px solid var(--dov); border-radius: 0; background: none; color: var(--krita); font: 600 1rem Barlow, sans-serif; cursor: pointer; }

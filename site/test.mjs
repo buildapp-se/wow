@@ -588,6 +588,8 @@ assert.equal(traning(TRANING.rogue, 40, 38).till40, null);
 const [a1, a2] = [[2, true, false], [2, false, true]].map(([niva, kop, talang]) => ({ niva, kop, talang, koppar: 5 }));
 assert.deepEqual([[a1], [{ ...a1, kop: false }], [a2]].map((r) => traningsrad(traning(r, 2), 2, pris)), ["Köp 1 för 5 k.", "Köp inget. Hoppa över 1 och spara 5 k.", "Inget nytt att köpa på nivå 2."]);
 for (const vem of VEM) for (let n = 1; n <= 60; n++) { const x = traning(TRANING[vem], n); assert.ok(x.kop.length + x.hoppa.length && x.kop.concat(x.hoppa).every((r) => r.niva === x.senaste && !r.talang), `${vem} nivå ${n}`); }
+// Dubbeltryck på Jag har tränat får inte träffa Ångra, och första besöket säger hur tidigare nivåer kommer med.
+assert.ok(app.includes("e.detail && e.timeStamp - senastTryck < 500") && app.includes("Var du senast där på en lägre nivå?"));
 // Budgeten i Köp och sälj och Mål är samma summor för Magen, avrundade till hela guld.
 const guld = (a, b) => Math.round(kostar("mage", a, b, vard) / 1e4);
 for (const [fran, ...tal] of [[1, `runt ${guld(1, 19)} g`], [20, `runt ${guld(20, 28)} g`], [30, `Ha ${100 + guld(40, 40)} g`, `${guld(40, 40)} g klassträning`, `30 till 38 kostar runt ${guld(30, 38)} g`], [40, `runt ${guld(41, 48)} g`], [50, `runt ${guld(50, 60)} g`, `varav ${guld(60, 60)} g`]]) for (const x of tal) assert.ok(PLAN.find((f) => f.fran === fran).budget.includes(x), `nivå ${fran}: ${x}`);

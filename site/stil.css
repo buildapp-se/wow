@@ -66,6 +66,20 @@ h1 { font-size: clamp(2.1rem, 6vw, 4rem); font-weight: 700; line-height: .92; }
 .tidslinje:empty { min-height: 100vh; visibility: hidden; } /* dold: svaret i Här är du nu skjuter annars ner linjen synligt */
 .ingress { font-size: 1.2rem; line-height: 1.35; margin: .35em 0 0; }
 
+/* Hittat något?: en rad till i ritningshuvudet, svaret direkt under */
+.hittat { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--linje); }
+.hittat input { flex: 1 1 160px; min-width: 0; max-width: 420px; min-height: 44px; padding: 0 12px; border: 1px solid var(--dov); border-radius: 0; background: var(--papper); color: var(--krita); font: 600 1.15rem Barlow, sans-serif; }
+.hittat small { flex: 1 0 100%; }
+#hittatstatus { margin: 8px 0 0; }
+#hittatstatus:empty { display: none; }
+.fynd { margin-top: 10px; padding: 12px 14px; border: 1px solid var(--linje); background: var(--papper); }
+.fynd p { margin: 0; }
+.fynd .domen { margin: 2px 0 6px; color: var(--mässing); font: 600 1.45rem/1.2 "Barlow Condensed", sans-serif; }
+.fynd ul { margin: 0; padding-left: 1.1em; }
+.fynd .mynt { margin-right: .04em; } /* punkten direkt efter ett pris */
+.fynd li { overflow-wrap: break-word; }
+.fynd li:last-child { margin: 0; }
+
 /* Här är du nu: sitter ihop med huvudet, som fältet man fyller i på en ritning */
 .jag { border: 2px solid var(--krita); border-top: 0; background: var(--papper-2); padding: 16px 20px; }
 .jag h2 { font-size: 1.8rem; margin: 0 0 10px; }

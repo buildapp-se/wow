@@ -4,7 +4,7 @@ status: active
 currentGoal: "Handlingsplanen på buildapp.se/wow hålls aktuell efter släppet 2026-11-05, med riktiga AH-priser."
 nextAction: "Kontrollera i spelet om Mister Graphed säljer mer än Gift of Galloping (P1), och stäm av yrkeskrav och Legacy-kostnad mot spelet (P1)."
 blockers: []
-reviewedAt: 2026-12-29
+reviewedAt: 2026-12-30
 ---
 
 # Handoff
@@ -406,3 +406,13 @@ Inga håll för wow i `aifabriken/config/repo-holds.json`. Hela diffen 5fb7e90 t
 Datan jämförd på nytt: `site/quests.js` mot Warcraft Taverns guider (givare, delbarhet, nivå) och 154 av questerna mot warcraft.wiki.gg (fraktion, nivå, givare). Enda felet var Bijou's Belongings. Nivå 30 på Moderas två quests stämmer: förkedjan An Alarming Request kräver 30, fast wikin anger 24 på questerna själva. Delbarheten för The Sunken Temple och A Fine Mess är olika på två ställen i samma guide, så de är omärkta.
 
 Prövat utan fel: sparat val och bockar från före ändringen, trasigt sparat val, full lagring, två flikar, omladdning mitt i, Bakåt, piltangent, nivå 0, 61, negativ, decimal och tom, länken till Droppar och quests, axe, sidscroll, och alla fem karaktärer på nivå 1 till 60 i varje dungeon. Stryker är inte omkört. Skript i `%TEMP%\aifabriken-lanes\forska7-prov-wow\`: `use.mjs <chromium|webkit> [mapp eller adress] [namn]`, `jmf.py` (mot Tavern), `wiki.mjs` (mot wikin).
+
+## 2026-12-30: Hittat något? (agent, worktree `_wt/wow-1230b`, gren `forska11/2026-12-30`): klar
+
+Inga håll för wow i `elwyn-dash/fabrik/config/repo-holds.json`. Valt efter jämförelse med addons som svarar "behåll eller sälj"; bara idén är lånad. Detaljer i BACKLOG och CONTEXT.
+
+Mina val: tyget räknas med i bultarna (`TYG` i `site/logik.js`), annars såg Silk Cloth ut att vara klart på Tailoring 115 fast bultarna behövs till 190. Antalet att samla i `PLAN` går före inköpslistan av samma skäl. Malm och skinn ur Samla-raderna har kort, och föremål som bara nämns i en text (Drakefire Amulet, brynstenar) får "Läs raden om den innan du säljer" i stället för att påstås saknas. Alla fyra ovan låg utanför uppdraget men gav annars fel svar.
+
+Fällor: byts AH-priserna måste `AHDAG` i `site/plan.js` bytas (testet jämför med kolumnrubriken). `a.dataset.namn` ger hela namnet när länken bara säger "Woolen". En rad i `PLAN` med yrkesmål i namnet ("... till bank-alten", "... till Engineering 300") läses av `planrader`: ny formulering flyttar materialet. Wintersbite och fiskarna utan länk har inget kort. Raderna i `stryker.config.json` stämmer; Stryker är inte omkört, och diffen är inte granskad av en separat agent.
+
+Skript i `%TEMP%\aifabriken-lanes\forska11-wow\`: `check.mjs <chromium|webkit> [mapp eller adress] [namn]`, jämför bocknycklarna med `main/site`; `fix.mjs` (införda fel).

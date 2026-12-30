@@ -39,6 +39,13 @@
   <header class="huvud">
     <h1>Forever-ritningen</h1>
     <p class="ingress">Vad du gör, köper och säljer, nivå för nivå.</p>
+    <div class="hittat" role="search">
+      <label class="etikett" for="hittat">Hittat något?</label>
+      <input id="hittat" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="hittathjalp">
+      <small id="hittathjalp">Skriv föremålets namn, till exempel Silk Cloth</small>
+    </div>
+    <p id="hittatstatus" aria-live="polite"></p>
+    <div id="hittatsvar"></div>
   </header>
   <section class="jag" aria-labelledby="jag">
     <h2 id="jag">Här är du nu</h2>
@@ -388,7 +395,7 @@
   <tr><td>230</td><td>Mooncloth</td><td>2 Felcloth, vid en moonwell</td><td>En gång per 95 h</td><td>Mönstret 1 g 80 s</td><td>Pattern: Mooncloth säljs av Qia i Everlook, Winterspring. Det binder när du köper det, så Warlocken måste åka dit själv. I Classic fanns moonwells bland annat i Darkshore och Ashenvale.</td></tr>
   </tbody></table></div>
 
-  <p><strong>Reagensväskor:</strong> varje karaktär har en egen väskplats för reagenser, bredvid de fyra vanliga, så malm, tyg och örter tar ingen plats från loot. Warlocken kan sy en till alla: <a href="https://www.wowhead.com/forever/item=253664" rel="noopener">Linen Reagent Bag</a> (Tailoring 5, 6 platser, 6 Bolt of Linen Cloth och 6 Coarse Thread), <a href="https://www.wowhead.com/forever/item=253667" rel="noopener">Woolen</a> (70, 8 platser, 3 Bolt of Woolen Cloth, 1 Fine Thread och 1 Cerulean Dye), <a href="https://www.wowhead.com/forever/item=253973" rel="noopener">Silk</a> (125, 10 platser, 3 Bolt of Silk Cloth, 2 Heavy Leather, 3 Fine Thread och 3 Cerulean Dye), <a href="https://www.wowhead.com/forever/item=254035" rel="noopener">Mageweave</a> (190, 12 platser, 4 Bolt of Mageweave, 2 Heavy Silken Thread, 1 Magenta Dye och 1 Cerulean Dye) och <a href="https://www.wowhead.com/forever/item=254079" rel="noopener">Runecloth</a> (215, 14 platser, 5 Bolt of Runecloth, 2 Rugged Leather, 1 Rune Thread och 1 Viridian Dye). Silk-mönstret kommer från en quest, de andra säljs hos vendor.</p>
+  <p><strong>Reagensväskor:</strong> varje karaktär har en egen väskplats för reagenser, bredvid de fyra vanliga, så malm, tyg och örter tar ingen plats från loot. Warlocken kan sy en till alla: <a href="https://www.wowhead.com/forever/item=253664" rel="noopener">Linen Reagent Bag</a> (Tailoring 5, 6 platser, 6 Bolt of Linen Cloth och 6 Coarse Thread), <a href="https://www.wowhead.com/forever/item=253667" rel="noopener" data-namn="Woolen Reagent Bag">Woolen</a> (70, 8 platser, 3 Bolt of Woolen Cloth, 1 Fine Thread och 1 Cerulean Dye), <a href="https://www.wowhead.com/forever/item=253973" rel="noopener" data-namn="Silk Reagent Bag">Silk</a> (125, 10 platser, 3 Bolt of Silk Cloth, 2 Heavy Leather, 3 Fine Thread och 3 Cerulean Dye), <a href="https://www.wowhead.com/forever/item=254035" rel="noopener" data-namn="Mageweave Reagent Bag">Mageweave</a> (190, 12 platser, 4 Bolt of Mageweave, 2 Heavy Silken Thread, 1 Magenta Dye och 1 Cerulean Dye) och <a href="https://www.wowhead.com/forever/item=254079" rel="noopener" data-namn="Runecloth Reagent Bag">Runecloth</a> (215, 14 platser, 5 Bolt of Runecloth, 2 Rugged Leather, 1 Rune Thread och 1 Viridian Dye). Silk-mönstret kommer från en quest, de andra säljs hos vendor.</p>
 
   <h2 class="del">Inköpslista: Tailoring till 230</h2>
   <p>Summan av tabellen ovan, med bultarna du väver själv avdragna. Felcloth till själva Mooncloth ingår inte: 2 per gång, 52 s styck den 26 november.</p>

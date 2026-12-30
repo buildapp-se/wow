@@ -105,3 +105,114 @@ export const nastaSteg = (steg, vem, n) => {
   const kvar = steg.filter((s) => s.niva > n && (!s.vem || s.vem.includes(vem)));
   return [...new Set(kvar.map((s) => s.niva))].sort((a, b) => a - b).slice(0, 3).map((niva) => [niva, kvar.filter((s) => s.niva === niva).map((s) => s.text)]);
 };
+
+// "Hittat något?" på Roadmap: ett index över allt sidan säger om ett föremål, och domen: vad ni gör med det.
+export const stor = (vem) => vem[0].toUpperCase() + vem.slice(1);
+const lista = (delar) => delar.length > 1 ? `${delar.slice(0, -1).join(", ")} och ${delar.at(-1)}` : delar[0];
+// "Khadgar’s Whisker", "khadgars whisker" och "KHADGAR'S  WHISKER" är samma sak.
+export const sokNyckel = (text) => text.normalize("NFD").replace(/[̀-ͯ'’‘`´]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+// Exakt namn först, sedan namn som börjar så, sedan de där varje skrivet ord börjar ett ord i namnet. Färre än två tecken söker inte.
+export const sokForemal = (index, text) => {
+  const sokt = sokNyckel(text);
+  if (sokt.length < 2) return { traffar: [], antal: 0 };
+  const rang = ({ nyckel }) => nyckel === sokt ? 0 : nyckel.startsWith(sokt) ? 1 : sokt.split(" ").every((ord) => ` ${nyckel}`.includes(` ${ord}`)) ? 2 : 3;
+  const alla = index.map((post) => [rang(post), post]).filter(([r]) => r < 3).sort(([a, x], [b, y]) => a - b || x.namn.localeCompare(y.namn, "sv"));
+  return { traffar: alla.slice(0, 5).map(([, post]) => post), antal: alla.length };
+};
+// Materialen i en cell: "2 Bronze Bar, 1 Weak Flux", "1 Strange Dust, sedan 1 Copper Rod och 1 Mote of Magic", "Brown Linen Robe från Tailoring".
+export const materialI = (cell) => cell.split(/[,()]|\boch\b|\bsedan\b/).map((del) => del.trim().match(/^\d+ ([A-Z][\w'’ -]*)$|^([A-Z][\w'’ -]*) från /)).filter(Boolean).map((m) => m[1] ?? m[2]);
+// Tyget går åt också där tabellen bara nämner bulten: utan det såg Silk Cloth ut att vara klart på 115, fast bultarna behövs till 190.
+const TYG = { "Bolt of Linen Cloth": "Linen Cloth", "Bolt of Woolen Cloth": "Wool Cloth", "Bolt of Silk Cloth": "Silk Cloth", "Bolt of Mageweave": "Mageweave Cloth", "Bolt of Runecloth": "Runecloth" };
+// Yrkestabellerna i Mål som en rad per material och steg. rader: [skill, recept, material]. "Som ovan" är samma recept längre upp.
+export const materialrader = (tabeller) => tabeller.flatMap(({ yrke, lank, rader }) => rader.flatMap(([steg, recept, cell]) => {
+  const mat = materialI(cell === "Som ovan" ? rader.find((r) => r[1] === recept)[2] : cell);
+  return [...mat, ...mat.map((m) => TYG[m]).filter(Boolean)].map((namn) => ({ namn, yrke, steg, lank }));
+}));
+// PLAN: varor med riktpris, och det som ska samlas. Raden "Alltid" har inga varunamn.
+export const planrader = (plan) => {
+  const rader = plan.flatMap((f, i) => f.rader.map((r) => ({ ...r, fas: f.fas, lank: { href: `#handel-plan-${i}`, text: `Köp och sälj, ${f.fas.toLowerCase()}` } })));
+  return {
+    handel: rader.filter((r) => (r.typ === "Spara" || r.typ === "Sälj") && r.id && r.salj),
+    samla: rader.filter((r) => r.typ === "Samla" && r.fas !== "Alltid").flatMap((r) => {
+      const [, varor, till] = r.vad.match(/^(.+?)(?:,.*| till (.+))?$/);
+      return varor.split(" och ").map((namn) => ({ namn, id: r.id, antal: r.antal, saljText: r.saljText, lank: r.lank, yrke: till && (till === "bank-alten" ? "Tailoring" : till.split(" ")[0]) }));
+    }),
+  };
+};
+// Allt om samma föremål i en post. Namnet kommer från den första källan, så meningarna i PLAN blir aldrig en rubrik. Materialen saknar id och slås ihop på namnet.
+export const foremalsindex = ({ recept, boe, gear, handel, samla, material, inkop, namnda }) => {
+  const poster = [], perId = new Map(), perNamn = new Map();
+  const post = (namn, id) => {
+    const nyckel = sokNyckel(namn);
+    let p = perId.get(id) ?? perNamn.get(nyckel);
+    if (!p) poster.push(p = { namn, nyckel, gear: [], material: [], samla: [], namnda: [] });
+    if (id) perId.set(p.id ??= id, p);
+    if (!perNamn.has(nyckel)) perNamn.set(nyckel, p);
+    return p;
+  };
+  for (const r of recept) post(r.vad, r.id).recept = r;
+  for (const b of boe) post(b.vad, b.id).boe = b;
+  // Rader utan krav är droppar ur dungeontabellen. De behövs bara när karaktärens egen lista saknar föremålet, och samma föremål i flera dungeons är en rad.
+  for (const r of gear) {
+    const p = post(r.namn, r.id), samma = p.gear.find((x) => x.vem === r.vem);
+    if (r.krav === undefined && samma) { if (samma.krav === undefined) samma.plats += ` och ${r.plats}`; } else p.gear.push({ ...r });
+  }
+  for (const r of handel) post(r.vad, r.id).handel ??= r;
+  const mat = (namn, id, yrke, lank) => {
+    const p = post(namn, id);
+    let m = p.material.find((x) => x.yrke === yrke);
+    if (!m) p.material.push(m = { yrke, lank, steg: [] });
+    return m;
+  };
+  for (const r of material) mat(r.namn, undefined, r.yrke, r.lank).steg.push(r.steg);
+  for (const r of inkop) mat(r.namn, undefined, r.yrke, r.lank).antal = `Inköpslistan: ${r.antal} st.`;
+  // Antalet i PLAN går före inköpslistan: det räknar med tyget i bultarna.
+  for (const r of samla) if (r.yrke) mat(r.namn, r.id, r.yrke, r.lank).antal = `Samla ${String(r.antal).replace(" ", "\u00a0")}.`; else post(r.namn, r.id).samla.push(r);
+  for (const r of namnda) { const p = perId.get(r.id); if (!p || (p.namnda.length && !p.namnda.some((x) => x.lank.href === r.lank.href))) post(r.namn, r.id).namnda.push(r); }
+  return poster;
+};
+// Stegen i ordning och hopslagna: "120 till 134", "134 till 135" och "135 till 147" blir "120 till 147".
+export const skillspann = (steg) => {
+  const tal = [], text = [];
+  for (const x of new Set(steg)) { const m = x.match(/^(\d+)(?: till (\d+))?(?: \(alternativ\))?$/); if (m) tal.push([+m[1], +(m[2] ?? m[1])]); else text.push(x.toLowerCase()); }
+  const spann = [];
+  for (const [fran, till] of tal.sort((a, b) => a[0] - b[0])) if (spann.length && fran <= spann.at(-1)[1]) spann.at(-1)[1] = Math.max(spann.at(-1)[1], till); else spann.push([fran, till]);
+  return [...text, ...spann.map(([a, b]) => a === b ? `${a}` : `${a} till ${b}`)].join(", ");
+};
+// Vem som har yrket (CONTEXT §Gruppen). Alchemy har ingen ägare än.
+const YRKE = { Engineering: "Mage", Mining: "Mage", Tailoring: "Warlock", Enchanting: "Warlock", Blacksmithing: "Warrior", Leatherworking: "Hunter", Skinning: "Hunter", Herbalism: "Rogue" };
+// Domen över ett föremål: rubriken är det första som gäller, skälen är allt som gäller, [text, lank]. niva: sparad nivå per karaktär. h: prisfunktionerna i plan.js och dagens datum.
+export const dom = (post, niva, { pris, golv, passerad, kopSlut, idag, ahDag }) => {
+  const { boe, gear, material, handel, recept, samla, namnda } = post, skal = [];
+  // Samma gräns som gearNu: tio nivåer över kravet. Utan krav eller sparad nivå räknas föremålet som önskat.
+  const urvuxet = (r) => niva[r.vem] > r.krav + 10;
+  const vill = [...new Set(gear.filter((r) => !urvuxet(r)).map((r) => stor(r.vem)))];
+  const slut = handel && passerad(handel.vad, idag), rikt = handel && `älj på AH, riktpris ${pris(handel.salj)}`;
+  const lagst = boe && pris(golv(boe));
+  const rubrik = boe ? `${vill.length ? `Behåll åt ${lista(vill)}, eller sälj för minst ${lagst}` : `Sälj inte under ${lagst}`}. Aldrig till vendor.`
+    : vill.length ? `Behåll åt ${lista(vill)}`
+    : gear.length ? "Ingen av er behöver den längre. Sälj den om den går att sälja."
+    : material.length ? `Material till ${lista(material.map((m) => m.yrke))}`
+    : handel ? slut ? "Säljperioden är slut" : `S${rikt}`
+    : samla.length ? samla.some((r) => r.saljText.startsWith("Eget")) ? "Behåll till eget bruk" : `Sälj på AH: ${samla[0].saljText.toLowerCase()}`
+    : "Läs raden om den innan du säljer";
+  for (const r of gear) skal.push([urvuxet(r) ? `${stor(r.vem)} är nivå ${niva[r.vem]}, det här är för nivå ${r.krav}` : `${stor(r.vem)}: ${r.krav === undefined ? `${r.kalla}. ${r.plats}` : `${r.plats.toLowerCase()}, nivå ${r.krav}. ${r.kalla}`}`, r.lank]);
+  if (boe) {
+    const yrke = boe.typ === "Recept" && boe.krav.split(" ")[0];
+    if (yrke) skal.push([YRKE[yrke] ? `${YRKE[yrke]} kan lära sig den på ${boe.krav}` : `Kräver ${boe.krav}`]);
+    skal.push([boe.ah ? `AH ${ahDag}: ${pris(boe.ah)}${boe.fa ? ". Färre än tre låg ute, så priset är osäkert" : ""}` : `Låg inte ute på AH ${ahDag}`, boe.lank]);
+  }
+  for (const m of material) skal.push([[`${m.yrke} ${skillspann(m.steg)}`.trim(), m.antal].filter(Boolean).join(". ").replace(/\.$/, ""), m.lank]);
+  if (material.length) skal.push(["Har ni passerat det: sälj"]);
+  if (handel) {
+    if (slut) skal.push([`${slut}. Kolla AH innan du säljer det du har kvar`, handel.lank]);
+    else {
+      const kop = kopSlut(handel.vad, idag);
+      if (material.length || kop) skal.push([[material.length && `Annars: s${rikt}`, kop && `Köp inte fler. ${kop}`].filter(Boolean).join(". "), handel.lank]);
+    }
+  }
+  if (recept) skal.push([`${recept.krav.split(",")[0]}: kostar ${pris(recept.kostnad)}, säljs för ${pris(recept.salj)}`, recept.lank]);
+  for (const r of samla) skal.push([`Samla ${String(r.antal).toLowerCase()}`, r.lank]);
+  for (const r of namnda) skal.push(["Står i", r.lank]);
+  return { rubrik, skal };
+};

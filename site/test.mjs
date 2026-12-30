@@ -7,9 +7,9 @@ import { PERKS, CLASSES, GOALS, CHALLENGES, buildFor, buildError, stegFor } from
 import { GEAR } from "./mage.js";
 import { HUNTERGEAR } from "./hunter.js";
 import { numberOf, cellValue, compareValues, orderedRows, sortable, initSortable } from "./sortable.js";
-import { wh, HANDEL, PLAN, PLATSER, RUTTER, BOE, AH, golv, PHASES, RECEPT, GANTT, MILSTOLPAR, START, SLUT, passerad, kopSlut, dag, pct, datum, pris, rikt, bockId, DUNGEONKARTA, TIPS, STEG, IHOP } from "./plan.js";
+import { wh, HANDEL, PLAN, PLATSER, RUTTER, BOE, AH, AHDAG, golv, PHASES, RECEPT, GANTT, MILSTOLPAR, START, SLUT, passerad, kopSlut, dag, pct, datum, pris, rikt, bockId, DUNGEONKARTA, TIPS, STEG, IHOP } from "./plan.js";
 import { GIVARE, DUNGEONQUESTS } from "./quests.js";
-import { KEY, load, save, alltSparat, nyId, flyttaGamla, valt, valj, farg, JAG, VEM, arNiva, lasJag, sparaJag, pa, dungeonsPa, forstaDungeon, gearNu, gearSnart, vapen, nastaSteg, oppnat, bareFran, kanIhop, ihopDungeons, nastaIhop, xpGrans, ihopTips, delade, kvallsval, kvallsquests, kvallsbock, kvallsstatus } from "./logik.js";
+import { KEY, load, save, alltSparat, nyId, flyttaGamla, valt, valj, farg, JAG, VEM, arNiva, lasJag, sparaJag, pa, dungeonsPa, forstaDungeon, gearNu, gearSnart, vapen, nastaSteg, oppnat, bareFran, kanIhop, ihopDungeons, nastaIhop, xpGrans, ihopTips, delade, kvallsval, kvallsquests, kvallsbock, kvallsstatus, sokNyckel, sokForemal, materialI, materialrader, planrader, foremalsindex, skillspann, dom } from "./logik.js";
 
 assert.equal(Object.keys(PERKS).length, 21, "Blizzard anger 21 perkar");
 assert.equal(CHALLENGES.reduce((a, c) => a + c.points, 0), 65, "Blizzard anger 65 utmaningar");
@@ -477,4 +477,67 @@ assert.equal(kvallsval([{ namn: "A" }, { namn: "B" }], "C").namn, "A", "en spara
 assert.equal(kvallsbock("mage", 92456), "dq-mage-92456", "ändrad nyckel tappar sparade bockar");
 assert.deepEqual([[2, 4], [4, 4], [0, 0], [0, 1]].map(([a, b]) => kvallsstatus(a, b, "Westfall")), ["2 av 4 quests hämtade.", "Allt hämtat. Ingång: Westfall.", "Inget att hämta innan. Ingång: Westfall.", "0 av 1 quests hämtade."]);
 for (const [sparat, kvar] of [[undefined, {}], [["mage"], {}], [{ mage: "City of Dalaran", paladin: "Deadmines", rogue: 3, hunter: null, warrior: ["Deadmines"] }, { mage: "City of Dalaran" }]]) { lager = { [JAG]: JSON.stringify({ vem: "mage", niva: { mage: 32 }, kvall: sparat }) }; assert.deepEqual(lasJag(), { vem: "mage", niva: { mage: 32 }, med: {}, kvall: kvar }, JSON.stringify(sparat)); }
+
+// Hittat något?: sökningen.
+assert.deepEqual(["Khadgar’s Whisker", "  KHADGAR'S   whisker ", "khadgars whisker"].map(sokNyckel), Array(3).fill("khadgars whisker"));
+assert.deepEqual(["Plans: Arcanite Reaper", "Double-stitched", "Köp Blåa", " !? "].map(sokNyckel), ["plans arcanite reaper", "double stitched", "kop blaa", ""]);
+const sokprov = ["Bolt of Silk Cloth", "Silk Cloth", "Silk Cloth Bag", "Asilk Cloth", "Cloth of Silk"].map((namn) => ({ namn, nyckel: sokNyckel(namn) }));
+assert.deepEqual(sokForemal(sokprov, "silk cloth").traffar.map((p) => p.namn), ["Silk Cloth", "Silk Cloth Bag", "Bolt of Silk Cloth", "Cloth of Silk"], "exakt, börjar så, ordens början");
+for (const x of ["", " ", "s", "'’"]) assert.deepEqual(sokForemal(sokprov, x), { traffar: [], antal: 0 }, "färre än två tecken");
+assert.equal(sokForemal(sokprov, "silk x".repeat(200)).antal, 0);
+assert.deepEqual(skillspann(["134 till 135", "120 till 134", "Först", "289 till 300 (alternativ)", "100", "150 eller senare", "120 till 134"]), "först, 150 eller senare, 100, 120 till 135, 289 till 300");
+assert.deepEqual(["1 Strange Dust, sedan 1 Copper Rod och 1 Mote of Magic", "1 Khadgar's Whisker, 1 Goldthorn", "2 Felcloth, vid en moonwell", "Brown Linen Robe från Tailoring", "1 Solid Blasting Powder (2 Solid Stone)", "1 Thorium Bar, Philosopher's Stone i väskan", "Som ovan"].map((c) => materialI(c).join("+")), ["Strange Dust+Copper Rod+Mote of Magic", "Khadgar's Whisker+Goldthorn", "Felcloth", "Brown Linen Robe", "Solid Blasting Powder+Solid Stone", "Thorium Bar", ""]);
+// Indexet ur sidans egna tabeller, som app.js bygger det.
+const ren = (x) => x.replace(/<[^>]+>/g, "").replace(/&#(x27|39);/g, "'");
+let malRubrik;
+const malTabeller = [...html.slice(html.indexOf('id="mal"'), html.indexOf('id="karaktarer"')).matchAll(/<h2 class="del"[^>]*>(.*?)<\/h2>|<table[\s\S]*?<\/table>/g)].flatMap((m) => {
+  if (m[1]) { malRubrik = m[1]; return []; }
+  return { yrke: malRubrik?.match(/Engineering|Tailoring|Enchanting|Blacksmithing|Alchemy/)?.[0], th: [...m[0].matchAll(/<th>(.*?)<\/th>/g)].map((x) => x[1]), rader: [...m[0].matchAll(/<tr>(<td.*?)<\/tr>/g)].map((x) => [...x[1].matchAll(/<td[^>]*>(.*?)<\/td>/g)].map((c) => ren(c[1]))) };
+});
+const receptTabeller = malTabeller.filter((x) => x.th[2] === "Material per styck"), inkopTabeller = malTabeller.filter((x) => x.th[0] === "Material");
+assert.deepEqual([receptTabeller.map((x) => x.yrke), inkopTabeller.map((x) => x.yrke)], [["Engineering", "Engineering", "Tailoring", "Enchanting", "Blacksmithing", "Alchemy"], ["Tailoring", "Blacksmithing", "Alchemy"]], "yrkestabellerna i Mål har bytt form");
+for (const { rader } of receptTabeller) for (const r of rader) assert.ok(r[2] === "Som ovan" || materialI(r[2]).length, `inget material i ${r[2]}`);
+const mageStav = { vem: "mage", id: 873, namn: "Staff of Jordan", plats: "Vapen", krav: 35, kalla: "BoE" };
+const idx = foremalsindex({ recept: RECEPT, boe: BOE, ...planrader(PLAN), material: materialrader(receptTabeller), inkop: inkopTabeller.flatMap(({ yrke, rader }) => rader.map(([namn, antal]) => ({ namn, antal, yrke }))), namnda: [], gear: [mageStav,
+  { vem: "mage", id: 1, namn: "Robe", plats: "Bröst", krav: 17, kalla: "Boss" }, { vem: "warrior", id: 1, namn: "Robe", plats: "Bröst", krav: 40, kalla: "Quest" }, { vem: "mage", id: 1, namn: "Robe", plats: "Deadmines, nivå 17 till 26", kalla: "tyg" },
+  { vem: "rogue", id: 2, namn: "Kniv", plats: "Deadmines, nivå 17 till 26", kalla: "dolk, Sneed" }, { vem: "rogue", id: 2, namn: "Kniv", plats: "Gnomeregan, nivå 29 till 38", kalla: "dolk, Sneed" }] });
+const domPa = (p, niva, idag = "2026-12-30") => dom(p, niva, { pris, golv, passerad, kopSlut, idag, ahDag: AHDAG });
+const fyndkort = (namn, niva = {}, idag) => { const [p] = sokForemal(idx, namn).traffar; assert.equal(p?.namn, namn); const d = domPa(p, niva, idag); return [d.rubrik, ...d.skal.map(([t]) => t)]; };
+assert.equal(new Set(idx.map((p) => p.nyckel)).size, idx.length, "samma föremål i två poster");
+for (const p of idx) assert.ok(/^[A-Z][^åäö]*$/.test(p.namn) && p.namn.length < 45 && !/ och$/.test(p.namn), `${p.namn}: en mening eller en avhuggen cell blev ett namn`);
+assert.ok(html.includes(`<th>AH ${AHDAG.slice(0, 6)}</th>`), "AHDAG och kolumnen i Dyra föremål har olika datum");
+// a: dyra föremål.
+for (const b of BOE) assert.ok([`Sälj inte under ${pris(golv(b))}. Aldrig till vendor.`, `Behåll åt Mage, eller sälj för minst ${pris(golv(b))}. Aldrig till vendor.`].includes(domPa(idx.find((x) => x.id === b.id), {}).rubrik), b.vad);
+assert.deepEqual(fyndkort("Staff of Jordan"), ["Behåll åt Mage, eller sälj för minst 92 g. Aldrig till vendor.", "Mage: vapen, nivå 35. BoE", "AH 23 december: 183 g 99 s 99 k"]);
+assert.deepEqual(fyndkort("Staff of Jordan", { mage: 60 }).slice(0, 2), ["Sälj inte under 92 g. Aldrig till vendor.", "Mage är nivå 60, det här är för nivå 35"]);
+assert.match(fyndkort("Cloak of Flames")[1], /Färre än tre låg ute/);
+assert.equal(fyndkort("Plans: Sulfuron Hammer")[2], "Låg inte ute på AH 23 december");
+// b: utrustning. Tio nivåer över kravet räknas än, elva inte. Utan krav (Rogue) blir det aldrig urvuxet.
+assert.deepEqual(fyndkort("Robe"), ["Behåll åt Mage och Warrior", "Mage: bröst, nivå 17. Boss", "Warrior: bröst, nivå 40. Quest"], "dungeonraden behövs inte när listan har föremålet");
+assert.equal(fyndkort("Robe", { mage: 27 })[0], "Behåll åt Mage och Warrior");
+assert.deepEqual(fyndkort("Robe", { mage: 28, warrior: 20 }).slice(0, 2), ["Behåll åt Warrior", "Mage är nivå 28, det här är för nivå 17"]);
+assert.equal(fyndkort("Robe", { mage: 60, warrior: 60 })[0], "Ingen av er behöver den längre. Sälj den om den går att sälja.");
+assert.deepEqual(fyndkort("Kniv", { rogue: 60 }), ["Behåll åt Rogue", "Rogue: dolk, Sneed. Deadmines, nivå 17 till 26 och Gnomeregan, nivå 29 till 38"]);
+// c: material. Tyget i bultarna räknas med.
+assert.deepEqual(fyndkort("Silk Cloth"), ["Material till Tailoring", "Tailoring 100 till 115, 120 till 190. Samla 1\u00a0048", "Har ni passerat det: sälj"]);
+assert.deepEqual(fyndkort("Linen Cloth").slice(0, 3), ["Material till Engineering och Tailoring", "Engineering 51 till 60, 65 till 75, 85 till 95", "Tailoring 1 till 100. Samla 532"]);
+assert.deepEqual(fyndkort("Khadgar's Whisker").slice(0, 2), ["Material till Alchemy", "Alchemy 243 till 250. Inköpslistan: 21 st"]);
+assert.deepEqual([fyndkort("Arcane Crystal")[0], fyndkort("Arcane Crystal").at(-1)], ["Material till Alchemy", `Annars: sälj på AH, riktpris ${pris(rikt("Arcane Crystal").salj)}. Köp inte fler. Köpperioden slutade 3 dec`]);
+// d: varor med riktpris, före och efter periodens slut.
+assert.deepEqual(fyndkort("Pristine Leather"), ["Sälj på AH, riktpris 3 s 20 k", "Köp inte fler. Köpperioden slutade 26 nov"]);
+assert.deepEqual(fyndkort("Heart of Fire", {}, "2026-12-05"), [`Sälj på AH, riktpris ${pris(rikt("Heart of Fire").salj)}`, "Köp inte fler. Köpperioden slutade 1 dec"]);
+for (const [vara, sista] of [["Heart of Fire", "16 dec"], ["Elemental Fire", "16 dec"], ["Dreamfoil", "16 dec"], ["Waylaid Crate", "26 nov"]]) assert.deepEqual(fyndkort(vara), ["Säljperioden är slut", `Perioden slutade ${sista}. Kolla AH innan du säljer det du har kvar`]);
+// e: det du tillverkar. f: vem som kan lära sig receptet.
+assert.ok(fyndkort("Bronze Tube").includes("Engineering 105: kostar 5 s 46 k, säljs för 5 s 55 k"));
+assert.deepEqual(fyndkort("Plans: Arcanite Reaper").slice(0, 2), ["Sälj inte under 1 g 25 s. Aldrig till vendor.", "Warrior kan lära sig den på Blacksmithing 300"]);
+for (const b of BOE.filter((x) => x.typ === "Recept")) assert.match(fyndkort(b.vad)[1], b.krav.startsWith("Alchemy") ? /^Kräver Alchemy/ : /^(Mage|Warlock|Warrior|Hunter) kan lära sig den på/, b.vad);
+// Det som bara samlas eller bara nämns på sidan har också ett kort. g: resten har inget.
+assert.deepEqual([fyndkort("Tin Ore")[0], fyndkort("Copper Ore")[0]], ["Behåll till eget bruk", "Sälj på AH: över 2 gånger vendor"]);
+const bara = foremalsindex({ recept: [], boe: [], gear: [mageStav], handel: [], samla: [], material: [], inkop: [], namnda: [{ namn: "Staff", id: 873, lank: { href: "#a" } }, ...["#a", "#a", "#b"].map((href) => ({ namn: "Drakefire Amulet", id: 9, lank: { href } }))] });
+assert.deepEqual([bara.length, bara[0].namnda.length, bara[1].namnda.map((r) => r.lank.href).join(), domPa(bara[1], {}).rubrik], [2, 0, "#a,#b", "Läs raden om den innan du säljer"]);
+assert.equal(sokForemal(idx, "Hogwash Blade").antal, 0);
+assert.ok(sokForemal(idx, "Plans").antal > 5 && sokForemal(idx, "Plans").traffar.length === 5);
+assert.deepEqual(sokForemal(idx, "jordan").traffar.map((p) => p.namn), ["Staff of Jordan"]);
+// Det skrivna går aldrig in i HTML, bara kodat i länken till wow.gg.
+assert.deepEqual(app.slice(app.indexOf("const ritaHittat"), app.indexOf('$("#hittat").addEventListener')).match(/\$\{[^}]*\btext\b[^}]*\}/g), ["${encodeURIComponent(text)}"]);
 console.log("ok");

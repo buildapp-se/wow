@@ -1,10 +1,10 @@
 import { PERKS, TREES, CLASSES, GOALS, CHALLENGES, REWARDS, buildFor, stegFor } from "./data.js?v=dev";
-import { PHASES, PLAN, PLATSER, RUTTER, BOE, golv, GANTT, MILSTOLPAR, RECEPT, START, SLUT, passerad, kopSlut, dag, pct, datum, pris, wh, bockId, DUNGEONKARTA, TIPS, STEG, IHOP } from "./plan.js?v=dev";
+import { PHASES, PLAN, PLATSER, RUTTER, BOE, AHDAG, golv, GANTT, MILSTOLPAR, RECEPT, START, SLUT, passerad, kopSlut, dag, pct, datum, pris, wh, bockId, DUNGEONKARTA, TIPS, STEG, IHOP } from "./plan.js?v=dev";
 import { initSortable, sortable } from "./sortable.js?v=dev";
 import { GEAR } from "./mage.js?v=dev";
 import { HUNTERGEAR } from "./hunter.js?v=dev";
 import { GIVARE, DUNGEONQUESTS } from "./quests.js?v=dev";
-import { KEY, load, save, alltSparat, nyId, flyttaGamla, valt, valj, farg, JAG, arNiva, lasJag, sparaJag, pa, dungeonsPa, forstaDungeon, gearNu, gearSnart, vapen, nastaSteg, oppnat, bareFran, kanIhop, ihopDungeons, nastaIhop, xpGrans, ihopTips, LANK, delade, kvallsval, kvallsquests, kvallsbock, kvallsstatus } from "./logik.js?v=dev";
+import { KEY, load, save, alltSparat, nyId, flyttaGamla, valt, valj, farg, JAG, arNiva, lasJag, sparaJag, pa, dungeonsPa, forstaDungeon, gearNu, gearSnart, vapen, nastaSteg, oppnat, bareFran, kanIhop, ihopDungeons, nastaIhop, xpGrans, ihopTips, LANK, delade, kvallsval, kvallsquests, kvallsbock, kvallsstatus, stor, sokForemal, materialrader, planrader, foremalsindex, dom, sokNyckel } from "./logik.js?v=dev";
 
 const $ = (s) => document.querySelector(s);
 
@@ -181,6 +181,22 @@ function count() {
 
 // Här är du nu: bara det som gäller den valda karaktären på dess nivå.
 let jag = lasJag();
+// Hittat något?: indexet byggs längst ner, när alla tabeller är ritade och rubrikerna har fått sina id:n.
+let foremal = [];
+const lankTill = (l) => l ? ` <a href="${l.href}">${l.text}</a>` : "";
+const ritaHittat = () => {
+  const text = $("#hittat").value.trim(), { traffar, antal } = sokForemal(foremal, text), sokt = sokNyckel(text).length > 1;
+  $("#hittatsvar").innerHTML = traffar.map((p) => {
+    const { rubrik, skal } = dom(p, jag.niva, { pris, golv, passerad, kopSlut, idag, ahDag: AHDAG });
+    return `<article class="fynd"><p>${p.id ? `<a href="${wh("item", p.id)}" rel="noopener"><strong>${p.namn}</strong></a>` : `<strong>${p.namn}</strong>`}</p>
+      <p class="domen">${rubrik}</p><ul>${skal.map(([t, l]) => `<li>${t}${/^Står i$/.test(t) ? "" : "."}${lankTill(l)}</li>`).join("")}</ul></article>`;
+  }).join("") + (antal > 5 ? `<p>${antal - 5} till. Skriv mer av namnet.</p>` : "")
+    + (sokt && !antal ? `<p class="vidare"><a href="https://wow.gg/auction-house/forever?q=${encodeURIComponent(text)}&region=eu&faction=alliance" rel="noopener">Se priset på wow.gg</a></p>` : "");
+  mynt($("#hittatsvar"));
+  const status = !sokt ? "" : antal ? `${antal} ${antal === 1 ? "träff" : "träffar"}` : "Finns inte i våra listor. Det säger inget om värdet: kolla AH innan du säljer.";
+  if ($("#hittatstatus").textContent !== status) $("#hittatstatus").textContent = status; // samma text igen läses annars upp vid varje tecken
+};
+$("#hittat").addEventListener("input", ritaHittat);
 const jagNiva = $("#jagniva");
 const vemVal = [...document.querySelectorAll("[name=vem]")], medVal = [...document.querySelectorAll("[name=med]")];
 const medNiva = $("#medniva");
@@ -206,7 +222,6 @@ const droppar = (d, vem) => vem === "warrior" ? "" : korta(allaDroppar(d, vem), 
 const vidare = (href, text) => `<p class="vidare"><a href="${href}">${text}</a></p>`;
 const medSmall = (t) => t && `<small>${t}</small>`;
 const lista = (rader) => `<ul>${rader.map((r) => `<li>${r}</li>`).join("")}</ul>`;
-const stor = (vem) => vem[0].toUpperCase() + vem.slice(1);
 const NIVA = { mage: "Magens nivå", warlock: "Warlockens nivå", rogue: "Roguens nivå", warrior: "Warriorns nivå", hunter: "Hunterns nivå" };
 const dungeonRad = (d) => `<a href="${wh("zone", d.wz)}" rel="noopener"><strong>${d.namn}</strong></a>, ${d.lo} till ${d.hi}, ${d.zon}. ${d.alliance} quests ${d.delas ? "i hela komplexet" : "för Alliance"}`;
 // Kortet för två: spelare är [karaktär, nivå] för mig och den andra.
@@ -280,6 +295,7 @@ const jagSvar = (vem, n, med, m) => {
 const OSPARAT = " Webbläsaren kunde inte spara valet, så det gäller bara det här besöket.";
 const VALJ = $("#jagstatus").textContent;
 const ritaJag = (sparat = true) => {
+  ritaHittat(); // domen beror på nivåerna
   const n = Number(jagNiva.value), visas = jag.vem && arNiva(n);
   const med = jag.med[jag.vem], m = Number(medNiva.value), ihop = visas && med && arNiva(m);
   const fel = (falt) => falt.validity.badInput || (falt.value && !arNiva(Number(falt.value)));
@@ -488,6 +504,31 @@ document.querySelectorAll("table[data-sort-key]").forEach(sortable);
 // Tabellen mäts också: sorteringspilen gör en kolumn bredare utan att ramen ändras.
 const ryms = new ResizeObserver((rutor) => { for (const { target } of rutor) { const t = target.closest(".tabell"); if (t.clientWidth) t.classList.toggle("ryms", t.scrollWidth <= t.clientWidth); } });
 document.querySelectorAll(".tabell, .tabell > table").forEach((t) => ryms.observe(t));
+// Indexet till Hittat något? läses ur samma tabeller och listor som sidan visar, innan någon hunnit sortera dem.
+const avsnitt = (el) => {
+  const vy = el.closest(".vy"), h = rubriker(vy).filter((x) => x.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING).at(-1);
+  return h ? { href: `#${h.id}`, text: h.textContent } : { href: `#${vy.id}`, text: document.querySelector(`nav > a[href="#${vy.id}"]`).textContent };
+};
+const utanTaggar = (html) => Object.assign(document.createElement("template"), { innerHTML: html }).content.textContent;
+const cellText = (tr) => [...tr.cells].map((c) => c.textContent);
+const yrkestabeller = [...document.querySelectorAll("#mal table")].map((t) => ({ t, rubrik: t.tHead.rows[0].cells, lank: avsnitt(t) }))
+  .map((x) => ({ ...x, yrke: x.lank.text.match(/Engineering|Tailoring|Enchanting|Blacksmithing|Alchemy/)?.[0], rader: [...x.t.tBodies[0].rows].map(cellText) }));
+const itemId = (html) => Number(html.match(/item=(\d+)/)[1]);
+foremal = foremalsindex({
+  recept: RECEPT.map((r) => ({ ...r, lank: avsnitt($("#recept")) })),
+  boe: BOE.map((b) => ({ ...b, lank: { ...avsnitt($("#boe")), text: "Dyra föremål" } })),
+  gear: [
+    ...Object.entries(JAGGEAR).flatMap(([vem, rader]) => rader.map((r) => ({ ...r, vem, namn: utanTaggar(r.lank), id: itemId(r.lank), lank: { href: `#karaktarer-foremal-niva-for-niva-${vem}`, text: `${stor(vem)}s föremål` } }))),
+    ...["mage", "rogue"].flatMap((vem) => DUNGEONKARTA.flatMap((d, i) => allaDroppar(d, vem).filter((t) => LANK.test(t)).map((t) => ({
+      vem, namn: utanTaggar(t.match(LANK)[0]), id: itemId(t), plats: `${d.namn}, nivå ${d.lo} till ${d.hi}`, kalla: utanTaggar(t.replace(LANK, "")).trim().replace(/^\((.*)\)$/, "$1"), lank: { href: `#dropp-${i}`, text: "Droppar och quests" } })))),
+  ],
+  ...planrader(PLAN),
+  material: materialrader(yrkestabeller.filter((x) => x.rubrik[2].textContent === "Material per styck")),
+  inkop: yrkestabeller.filter((x) => x.rubrik[0].textContent === "Material").flatMap(({ yrke, lank, rader }) => rader.map(([namn, antal]) => ({ namn, antal, yrke, lank }))),
+  // Resten av föremålen på sidan (Drakefire Amulet, brynstenar): inget råd att ge, men de står här. Annars påstår rutan att de inte finns.
+  namnda: [...document.querySelectorAll('.vy a[href*="/item="]')].filter((a) => !a.closest("#jagsvar")).map((a) => ({ namn: a.dataset.namn ?? a.textContent, id: itemId(a.href), lank: avsnitt(a) })),
+});
+ritaHittat();
 // Sist, när allt är renderat: annars hamnar en direktlänk till en rubrik fel när innehållet ovanför växer.
 visa();
 // Gå tillbaka en gång till efter Safaris scroll, men dra inte tillbaka en läsare som redan scrollar.

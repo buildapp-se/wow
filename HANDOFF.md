@@ -434,3 +434,5 @@ Mina val: en rank som Method hoppar över står ändå under Köp när en högre
 Fällor: `plan.js` får inte importera `traning.js` (`?v=dev` byts bara i `index.html` och `app.js`), därför står budgeten som text och testet jämför. Portarna 14230 till 14378 var andra agenters: kontrollera att servern är din innan du mäter.
 
 Stryker är inte omkört, och diffen är inte granskad av en separat agent. Skript i `%TEMP%\aifabriken-lanes\forska14-wow\`: `prov.mjs <adress> <bildnamn> <chromium|webkit> [adress till förra versionen]`, `parse2.mjs`, `gen.mjs` och `skriv.mjs` (gör `traning.js`), `jmf.mjs` (Method mot addonen), `tips.mjs` (namn och nivå mot Wowhead), `bryt.mjs` (införda fel).
+
+Live 2026-12-30: d920247, filerna på buildapp.se/wow lika med repots, `prov.mjs https://buildapp.se/wow/` 219 kontroller utan fel i Chromium i 320, 393 och 1280 px, skärmbild i 393 px sedd.

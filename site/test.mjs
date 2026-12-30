@@ -9,7 +9,7 @@ import { HUNTERGEAR } from "./hunter.js";
 import { numberOf, cellValue, compareValues, orderedRows, sortable, initSortable } from "./sortable.js";
 import { wh, HANDEL, PLAN, PLATSER, RUTTER, BOE, AH, AHDAG, golv, PHASES, RECEPT, GANTT, MILSTOLPAR, START, SLUT, passerad, kopSlut, dag, pct, datum, pris, rikt, bockId, DUNGEONKARTA, TIPS, STEG, IHOP } from "./plan.js";
 import { GIVARE, DUNGEONQUESTS } from "./quests.js";
-import { KEY, load, save, alltSparat, nyId, flyttaGamla, valt, valj, farg, JAG, VEM, arNiva, lasJag, sparaJag, pa, dungeonsPa, forstaDungeon, gearNu, gearSnart, vapen, nastaSteg, oppnat, bareFran, kanIhop, ihopDungeons, nastaIhop, xpGrans, ihopTips, delade, kvallsval, kvallsquests, kvallsbock, kvallsstatus, sokNyckel, sokForemal, materialI, materialrader, planrader, foremalsindex, skillspann, dom } from "./logik.js";
+import { KEY, load, save, alltSparat, nyId, flyttaGamla, valt, valj, farg, JAG, VEM, arNiva, lasJag, sparaJag, pa, dungeonsPa, forstaDungeon, gearNu, gearSnart, vapen, nastaSteg, oppnat, bareFran, kanIhop, ihopDungeons, nastaIhop, xpGrans, ihopTips, delade, kvallsval, kvallsquests, kvallsbock, kvallsstatus, sokNyckel, sokForemal, materialI, materialrader, planrader, foremalsindex, skillspann, dom, namnsI } from "./logik.js";
 
 assert.equal(Object.keys(PERKS).length, 21, "Blizzard anger 21 perkar");
 assert.equal(CHALLENGES.reduce((a, c) => a + c.points, 0), 65, "Blizzard anger 65 utmaningar");
@@ -498,9 +498,10 @@ const receptTabeller = malTabeller.filter((x) => x.th[2] === "Material per styck
 assert.deepEqual([receptTabeller.map((x) => x.yrke), inkopTabeller.map((x) => x.yrke)], [["Engineering", "Engineering", "Tailoring", "Enchanting", "Blacksmithing", "Alchemy"], ["Tailoring", "Blacksmithing", "Alchemy"]], "yrkestabellerna i Mål har bytt form");
 for (const { rader } of receptTabeller) for (const r of rader) assert.ok(r[2] === "Som ovan" || materialI(r[2]).length, `inget material i ${r[2]}`);
 const mageStav = { vem: "mage", id: 873, namn: "Staff of Jordan", plats: "Vapen", krav: 35, kalla: "BoE" };
-const idx = foremalsindex({ recept: RECEPT, boe: BOE, ...planrader(PLAN), material: materialrader(receptTabeller), inkop: inkopTabeller.flatMap(({ yrke, rader }) => rader.map(([namn, antal]) => ({ namn, antal, yrke }))), namnda: [], gear: [mageStav,
+const idx = foremalsindex({ recept: RECEPT, boe: BOE, ...planrader(PLAN), material: materialrader(receptTabeller), inkop: inkopTabeller.flatMap(({ yrke, rader }) => rader.map(([namn, antal]) => ({ namn, antal, yrke }))), namnda: PLAN.flatMap((f) => f.rader).filter((r) => r.id).map((r) => ({ namn: r.namn ?? r.vad, id: r.id, lank: { href: "#handel" } })), gear: [mageStav,
   { vem: "mage", id: 1, namn: "Robe", plats: "Bröst", krav: 17, kalla: "Boss" }, { vem: "warrior", id: 1, namn: "Robe", plats: "Bröst", krav: 40, kalla: "Quest" }, { vem: "mage", id: 1, namn: "Robe", plats: "Deadmines, nivå 17 till 26", kalla: "tyg" },
-  { vem: "rogue", id: 2, namn: "Kniv", plats: "Deadmines, nivå 17 till 26", kalla: "dolk, Sneed" }, { vem: "rogue", id: 2, namn: "Kniv", plats: "Gnomeregan, nivå 29 till 38", kalla: "dolk, Sneed" }] });
+  { vem: "rogue", id: 2, namn: "Kniv", plats: "Deadmines, nivå 17 till 26", hi: 26, kalla: "dolk, Sneed" }, { vem: "rogue", id: 2, namn: "Kniv", plats: "Gnomeregan, nivå 29 till 38", hi: 38, kalla: "dolk, Sneed" },
+  { vem: "warrior", id: 3, namn: "Yxa", plats: "Tvåhand", krav: 18, kalla: "Quest" }, { vem: "warrior", id: 4, namn: "Klubba", plats: "Tvåhand", krav: 9, kalla: "Quest" }] });
 const domPa = (p, niva, idag = "2026-12-30") => dom(p, niva, { pris, golv, passerad, kopSlut, idag, ahDag: AHDAG });
 const fyndkort = (namn, niva = {}, idag) => { const [p] = sokForemal(idx, namn).traffar; assert.equal(p?.namn, namn); const d = domPa(p, niva, idag); return [d.rubrik, ...d.skal.map(([t]) => t)]; };
 assert.equal(new Set(idx.map((p) => p.nyckel)).size, idx.length, "samma föremål i två poster");
@@ -512,12 +513,14 @@ assert.deepEqual(fyndkort("Staff of Jordan"), ["Behåll åt Mage, eller sälj f�
 assert.deepEqual(fyndkort("Staff of Jordan", { mage: 60 }).slice(0, 2), ["Sälj inte under 92 g. Aldrig till vendor.", "Mage är nivå 60, det här är för nivå 35"]);
 assert.match(fyndkort("Cloak of Flames")[1], /Färre än tre låg ute/);
 assert.equal(fyndkort("Plans: Sulfuron Hammer")[2], "Låg inte ute på AH 23 december");
-// b: utrustning. Tio nivåer över kravet räknas än, elva inte. Utan krav (Rogue) blir det aldrig urvuxet.
+// b: utrustning. Tio nivåer över kravet räknas än, elva inte. Utan krav (Rogue) räknas från den högsta dungeonens övre nivå.
 assert.deepEqual(fyndkort("Robe"), ["Behåll åt Mage och Warrior", "Mage: bröst, nivå 17. Boss", "Warrior: bröst, nivå 40. Quest"], "dungeonraden behövs inte när listan har föremålet");
 assert.equal(fyndkort("Robe", { mage: 27 })[0], "Behåll åt Mage och Warrior");
 assert.deepEqual(fyndkort("Robe", { mage: 28, warrior: 20 }).slice(0, 2), ["Behåll åt Warrior", "Mage är nivå 28, det här är för nivå 17"]);
 assert.equal(fyndkort("Robe", { mage: 60, warrior: 60 })[0], "Ingen av er behöver den längre. Sälj den om den går att sälja.");
-assert.deepEqual(fyndkort("Kniv", { rogue: 60 }), ["Behåll åt Rogue", "Rogue: dolk, Sneed. Deadmines, nivå 17 till 26 och Gnomeregan, nivå 29 till 38"]);
+assert.deepEqual(fyndkort("Kniv", { rogue: 49 }), ["Ingen av er behöver den längre. Sälj den om den går att sälja.", "Rogue är nivå 49, det här är från Deadmines, nivå 17 till 26 och Gnomeregan, nivå 29 till 38"]);
+assert.deepEqual([fyndkort("Yxa")[1], fyndkort("Klubba")[1]], ["Warrior: tvåhand, nivå 18. Quest. Bara om du byter spec: Protection bär sköld från nivå 14", "Warrior: tvåhand, nivå 9. Quest"], "samma råd som Här är du nu");
+assert.deepEqual(fyndkort("Kniv", { rogue: 48 }), ["Behåll åt Rogue", "Rogue: dolk, Sneed. Deadmines, nivå 17 till 26 och Gnomeregan, nivå 29 till 38"]);
 // c: material. Tyget i bultarna räknas med.
 assert.deepEqual(fyndkort("Silk Cloth"), ["Material till Tailoring", "Tailoring 100 till 115, 120 till 190. Samla 1\u00a0048", "Har ni passerat det: sälj"]);
 assert.deepEqual(fyndkort("Linen Cloth").slice(0, 3), ["Material till Engineering och Tailoring", "Engineering 51 till 60, 65 till 75, 85 till 95", "Tailoring 1 till 100. Samla 532"]);
@@ -538,6 +541,10 @@ assert.deepEqual([bara.length, bara[0].namnda.length, bara[1].namnda.map((r) => 
 assert.equal(sokForemal(idx, "Hogwash Blade").antal, 0);
 assert.ok(sokForemal(idx, "Plans").antal > 5 && sokForemal(idx, "Plans").traffar.length === 5);
 assert.deepEqual(sokForemal(idx, "jordan").traffar.map((p) => p.namn), ["Staff of Jordan"]);
+// Fisken i Mål har inget kort, men rutan får inte säga att den saknas.
+const namnprov = ["Raw Nightfin Snapper, Raw Whitescale Salmon", "2 % Golden Pearl (1 g 15 s)", "Big-mouth Clam"].map((x) => ({ nyckel: sokNyckel(x) }));
+assert.deepEqual(["raw nightfin", "Golden Pearl", "big mouth clam", "fin snapper", "raw", "", "Hogwash Blade"].map((x) => namnsI(namnprov, x).map((r) => namnprov.indexOf(r)).join()), ["0", "1", "2", "", "", "", ""], "ordens början, minst fyra tecken");
+assert.ok(app.includes('valj("hittat", ') && app.includes('valt("hittat", "")'), "sökningen överlever omladdning och Bakåt");
 // Det skrivna går aldrig in i HTML, bara kodat i länken till wow.gg.
 assert.deepEqual(app.slice(app.indexOf("const ritaHittat"), app.indexOf('$("#hittat").addEventListener')).match(/\$\{[^}]*\btext\b[^}]*\}/g), ["${encodeURIComponent(text)}"]);
 console.log("ok");

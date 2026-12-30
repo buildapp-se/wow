@@ -143,7 +143,7 @@ export const PLAN = [
     { typ: "Spara", vad: "Pristine Leather", id: 249427, antal: 5, ...rikt("Pristine Leather"), tak: 5 * g, plats: "ahSw", nar: "Från 19 nov" },
     { typ: "Spara", vad: "Frilled Lichen", id: 249399, antal: 5, ...rikt("Frilled Lichen"), tak: 5 * g, plats: "ahSw", nar: "Från 19 nov" },
     { typ: "Sälj", vad: "Bronze Tube du gör själv, Engineering 105", id: 4371, antal: 25, kop: mat("Bronze Tube"), salj: rikt("Bronze Tube").salj, plats: "ahSw", nar: "Direkt, i 8-stackar" },
-    { typ: "Sälj", vad: "Bank-alten, Tailoring 25: Brown Linen Robe, disenchanta", id: 6238, antal: "Så länge det går runt", kopText: "Under 98 k i material", saljText: "Dust och Essence, annars vendor 98 k", plats: "ahSw", nar: "Direkt" },
+    { typ: "Sälj", vad: "Bank-alten, Tailoring 25: Brown Linen Robe, disenchanta", namn: "Brown Linen Robe", id: 6238, antal: "Så länge det går runt", kopText: "Under 98 k i material", saljText: "Dust och Essence, annars vendor 98 k", plats: "ahSw", nar: "Direkt" },
   ] },
   { fas: "Nivå 20 till 30", fran: 20, till: 30, tid: "8 till 9 nov", budget: "Köp inget nytt att spara: mount först. Klassträning runt 11 g", gor: ["Expert Engineering hos [plats:springspindle]. Smält Iron på Mining 125 och Gold på 155"], rader: [
     { typ: "Köp", vad: "Gold Bar till Gold Power Core, 1 ger 3", antal: "Efter behov", kop: 9 * s, saljText: "Eget bruk", plats: "ahSw" },

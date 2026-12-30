@@ -4,7 +4,7 @@ import { initSortable, sortable } from "./sortable.js?v=dev";
 import { GEAR } from "./mage.js?v=dev";
 import { HUNTERGEAR } from "./hunter.js?v=dev";
 import { GIVARE, DUNGEONQUESTS } from "./quests.js?v=dev";
-import { KEY, load, save, alltSparat, nyId, flyttaGamla, valt, valj, farg, JAG, arNiva, lasJag, sparaJag, pa, dungeonsPa, forstaDungeon, gearNu, gearSnart, vapen, nastaSteg, oppnat, bareFran, kanIhop, ihopDungeons, nastaIhop, xpGrans, ihopTips, LANK, delade, kvallsval, kvallsquests, kvallsbock, kvallsstatus, stor, sokForemal, materialrader, planrader, foremalsindex, dom, sokNyckel } from "./logik.js?v=dev";
+import { KEY, load, save, alltSparat, nyId, flyttaGamla, valt, valj, farg, JAG, arNiva, lasJag, sparaJag, pa, dungeonsPa, forstaDungeon, gearNu, gearSnart, vapen, nastaSteg, oppnat, bareFran, kanIhop, ihopDungeons, nastaIhop, xpGrans, ihopTips, LANK, delade, kvallsval, kvallsquests, kvallsbock, kvallsstatus, stor, sokForemal, materialrader, planrader, foremalsindex, dom, sokNyckel, namnsI } from "./logik.js?v=dev";
 
 const $ = (s) => document.querySelector(s);
 
@@ -131,7 +131,7 @@ $("#plan tbody").innerHTML = PLAN.map((f, n) => {
     + f.rader.map((r, i) => `<tr>
     <td class="kryss"><label class="bock"><input type="checkbox" data-id="${nyId(`plan${n}-${i}`, bockId("plan", `${r.typ} ${r.vad}`))}" aria-label="Klart: ${r.vad}"></label></td>
     <td><span class="typ ${typKlass[r.typ]}">${r.typ}</span></td>
-    <td>${r.id ? `<a href="${wh("item", r.id)}" rel="noopener"><strong>${r.vad}</strong></a>` : r.vad}${slutText(r)}</td>
+    <td>${r.id ? `<a href="${wh("item", r.id)}" rel="noopener"${r.namn ? ` data-namn="${r.namn}"` : ""}><strong>${r.vad}</strong></a>` : r.vad}${slutText(r)}</td>
     <td>${r.antal ?? ""}</td><td>${r.kop ? pris(r.kop) : r.kopText ?? ""}</td>
     <td>${r.salj ? pris(r.salj) : r.saljText ?? ""}</td><td>${r.kop && r.salj ? pris(r.salj - r.kop) : ""}</td>
     <td>${varCell(r)}</td><td>${r.nar ?? ""}</td></tr>`).join("");
@@ -182,21 +182,23 @@ function count() {
 // Här är du nu: bara det som gäller den valda karaktären på dess nivå.
 let jag = lasJag();
 // Hittat något?: indexet byggs längst ner, när alla tabeller är ritade och rubrikerna har fått sina id:n.
-let foremal = [];
+let foremal = [], texter = [];
 const lankTill = (l) => l ? ` <a href="${l.href}">${l.text}</a>` : "";
 const ritaHittat = () => {
   const text = $("#hittat").value.trim(), { traffar, antal } = sokForemal(foremal, text), sokt = sokNyckel(text).length > 1;
+  const namns = antal ? [] : [...new Map(namnsI(texter, text).map(({ el }) => avsnitt(el)).map((l) => [l.href, l])).values()].slice(0, 5);
   $("#hittatsvar").innerHTML = traffar.map((p) => {
     const { rubrik, skal } = dom(p, jag.niva, { pris, golv, passerad, kopSlut, idag, ahDag: AHDAG });
     return `<article class="fynd"><p>${p.id ? `<a href="${wh("item", p.id)}" rel="noopener"><strong>${p.namn}</strong></a>` : `<strong>${p.namn}</strong>`}</p>
-      <p class="domen">${rubrik}</p><ul>${skal.map(([t, l]) => `<li>${t}${/^Står i$/.test(t) ? "" : "."}${lankTill(l)}</li>`).join("")}</ul></article>`;
+      <p class="domen">${rubrik}</p><ul>${skal.map(([t, l]) => `<li>${t}${/^Står i$|[.!?]$/.test(t) ? "" : "."}${lankTill(l)}</li>`).join("")}</ul></article>`;
   }).join("") + (antal > 5 ? `<p>${antal - 5} till. Skriv mer av namnet.</p>` : "")
+    + (namns.length ? `<ul>${namns.map((l) => `<li>Står i${lankTill(l)}</li>`).join("")}</ul>` : "")
     + (sokt && !antal ? `<p class="vidare"><a href="https://wow.gg/auction-house/forever?q=${encodeURIComponent(text)}&region=eu&faction=alliance" rel="noopener">Se priset på wow.gg</a></p>` : "");
   mynt($("#hittatsvar"));
-  const status = !sokt ? "" : antal ? `${antal} ${antal === 1 ? "träff" : "träffar"}` : "Finns inte i våra listor. Det säger inget om värdet: kolla AH innan du säljer.";
+  const status = !sokt ? "" : antal ? `${antal} ${antal === 1 ? "träff" : "träffar"}` : namns.length ? "Har inget eget kort, men nämns på sidan. Läs det innan du säljer." : "Finns inte i våra listor. Det säger inget om värdet: kolla AH innan du säljer.";
   if ($("#hittatstatus").textContent !== status) $("#hittatstatus").textContent = status; // samma text igen läses annars upp vid varje tecken
 };
-$("#hittat").addEventListener("input", ritaHittat);
+$("#hittat").addEventListener("input", () => { valj("hittat", $("#hittat").value); ritaHittat(); });
 const jagNiva = $("#jagniva");
 const vemVal = [...document.querySelectorAll("[name=vem]")], medVal = [...document.querySelectorAll("[name=med]")];
 const medNiva = $("#medniva");
@@ -520,7 +522,7 @@ foremal = foremalsindex({
   gear: [
     ...Object.entries(JAGGEAR).flatMap(([vem, rader]) => rader.map((r) => ({ ...r, vem, namn: utanTaggar(r.lank), id: itemId(r.lank), lank: { href: `#karaktarer-foremal-niva-for-niva-${vem}`, text: `${stor(vem)}s föremål` } }))),
     ...["mage", "rogue"].flatMap((vem) => DUNGEONKARTA.flatMap((d, i) => allaDroppar(d, vem).filter((t) => LANK.test(t)).map((t) => ({
-      vem, namn: utanTaggar(t.match(LANK)[0]), id: itemId(t), plats: `${d.namn}, nivå ${d.lo} till ${d.hi}`, kalla: utanTaggar(t.replace(LANK, "")).trim().replace(/^\((.*)\)$/, "$1"), lank: { href: `#dropp-${i}`, text: "Droppar och quests" } })))),
+      vem, namn: utanTaggar(t.match(LANK)[0]), id: itemId(t), plats: `${d.namn}, nivå ${d.lo} till ${d.hi}`, hi: d.hi, kalla: utanTaggar(t.replace(LANK, "")).trim().replace(/^\((.*)\)$/, "$1"), lank: { href: `#dropp-${i}`, text: "Droppar och quests" } })))),
   ],
   ...planrader(PLAN),
   material: materialrader(yrkestabeller.filter((x) => x.rubrik[2].textContent === "Material per styck")),
@@ -528,6 +530,8 @@ foremal = foremalsindex({
   // Resten av föremålen på sidan (Drakefire Amulet, brynstenar): inget råd att ge, men de står här. Annars påstår rutan att de inte finns.
   namnda: [...document.querySelectorAll('.vy a[href*="/item="]')].filter((a) => !a.closest("#jagsvar")).map((a) => ({ namn: a.dataset.namn ?? a.textContent, id: itemId(a.href), lank: avsnitt(a) })),
 });
+texter = [...document.querySelectorAll(".vy :is(p, li, td)")].filter((el) => !el.closest(".huvud, .jag")).map((el) => ({ el, nyckel: sokNyckel(el.textContent) }));
+$("#hittat").value ||= valt("hittat", ""); // det som skrevs medan sidan laddade går före
 ritaHittat();
 // Sist, när allt är renderat: annars hamnar en direktlänk till en rubrik fel när innehållet ovanför växer.
 visa();

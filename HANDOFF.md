@@ -416,3 +416,11 @@ Mina val: tyget räknas med i bultarna (`TYG` i `site/logik.js`), annars såg Si
 Fällor: byts AH-priserna måste `AHDAG` i `site/plan.js` bytas (testet jämför med kolumnrubriken). `a.dataset.namn` ger hela namnet när länken bara säger "Woolen". En rad i `PLAN` med yrkesmål i namnet ("... till bank-alten", "... till Engineering 300") läses av `planrader`: ny formulering flyttar materialet. Wintersbite och fiskarna utan länk har inget kort. Raderna i `stryker.config.json` stämmer; Stryker är inte omkört, och diffen är inte granskad av en separat agent.
 
 Skript i `%TEMP%\aifabriken-lanes\forska11-wow\`: `check.mjs <chromium|webkit> [mapp eller adress] [namn]`, jämför bocknycklarna med `main/site`; `fix.mjs` (införda fel).
+
+## 2026-12-30: granskning av Hittat något? (agent, worktree `_wt/wow-1230br`, gren `forska11-prov/2026-12-30`): klar
+
+Inga håll för wow i `elwyn-dash/fabrik/config/repo-holds.json`. Hela ba18f10 läst av en agent som inte skrivit den, och rutan använd i headless Chromium och WebKit, 320, 393 och 1280 px. Inget som inte hör till ändringen: inga beroenden, externa anrop, CSP- eller CI-ändringar; länken till wow.gg är en vanlig länk. Fem fel rättade, detaljer i BACKLOG.
+
+En rad i `PLAN` med `id` vars `vad` är en mening behöver `namn`, annars blir meningen ett kort (testet fäller).
+
+Prövat utan fel: kort för alla 640 föremål utan nivåer, på blandade nivåer och på 60 (utskrivna, de flesta lästa), Hunterns vapen på nivå 1 till 60 (säger aldrig emot "Ditt vapen"), HTML i fältet, 200 tecken, spärrad lagring, tangentbord, axe på huvudet, sidscroll, och byggarens 95 kontroller i båda motorerna (också bocknycklarna mot versionen före). Stryker är inte omkört. Skript i `%TEMP%\aifabriken-lanes\forska11-prov-wow\`: `use.mjs <chromium|webkit> [mapp eller adress] [namn]`, `dump.mjs` (alla kort som text).

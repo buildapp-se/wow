@@ -119,6 +119,11 @@ export const sokForemal = (index, text) => {
   const alla = index.map((post) => [rang(post), post]).filter(([r]) => r < 3).sort(([a, x], [b, y]) => a - b || x.namn.localeCompare(y.namn, "sv"));
   return { traffar: alla.slice(0, 5).map(([, post]) => post), antal: alla.length };
 };
+// Texter på sidan där det skrivna står, när inget kort finns: fisken, kistorna och pärlorna står bara i löptext och tabeller. Kortare än fyra tecken träffar för mycket.
+export const namnsI = (texter, text) => {
+  const sokt = sokNyckel(text);
+  return sokt.length < 4 ? [] : texter.filter(({ nyckel }) => ` ${nyckel}`.includes(` ${sokt}`));
+};
 // Materialen i en cell: "2 Bronze Bar, 1 Weak Flux", "1 Strange Dust, sedan 1 Copper Rod och 1 Mote of Magic", "Brown Linen Robe från Tailoring".
 export const materialI = (cell) => cell.split(/[,()]|\boch\b|\bsedan\b/).map((del) => del.trim().match(/^\d+ ([A-Z][\w'’ -]*)$|^([A-Z][\w'’ -]*) från /)).filter(Boolean).map((m) => m[1] ?? m[2]);
 // Tyget går åt också där tabellen bara nämner bulten: utan det såg Silk Cloth ut att vara klart på 115, fast bultarna behövs till 190.
@@ -155,7 +160,7 @@ export const foremalsindex = ({ recept, boe, gear, handel, samla, material, inko
   // Rader utan krav är droppar ur dungeontabellen. De behövs bara när karaktärens egen lista saknar föremålet, och samma föremål i flera dungeons är en rad.
   for (const r of gear) {
     const p = post(r.namn, r.id), samma = p.gear.find((x) => x.vem === r.vem);
-    if (r.krav === undefined && samma) { if (samma.krav === undefined) samma.plats += ` och ${r.plats}`; } else p.gear.push({ ...r });
+    if (r.krav === undefined && samma) { if (samma.krav === undefined) { samma.plats += ` och ${r.plats}`; samma.hi = Math.max(samma.hi, r.hi); } } else p.gear.push({ ...r });
   }
   for (const r of handel) post(r.vad, r.id).handel ??= r;
   const mat = (namn, id, yrke, lank) => {
@@ -184,8 +189,8 @@ const YRKE = { Engineering: "Mage", Mining: "Mage", Tailoring: "Warlock", Enchan
 // Domen över ett föremål: rubriken är det första som gäller, skälen är allt som gäller, [text, lank]. niva: sparad nivå per karaktär. h: prisfunktionerna i plan.js och dagens datum.
 export const dom = (post, niva, { pris, golv, passerad, kopSlut, idag, ahDag }) => {
   const { boe, gear, material, handel, recept, samla, namnda } = post, skal = [];
-  // Samma gräns som gearNu: tio nivåer över kravet. Utan krav eller sparad nivå räknas föremålet som önskat.
-  const urvuxet = (r) => niva[r.vem] > r.krav + 10;
+  // Samma gräns som gearNu: tio nivåer över kravet. Dungeontabellen saknar krav: där räknas från dungeonens övre nivå. Utan sparad nivå räknas föremålet som önskat.
+  const urvuxet = (r) => niva[r.vem] > (r.krav ?? r.hi) + 10;
   const vill = [...new Set(gear.filter((r) => !urvuxet(r)).map((r) => stor(r.vem)))];
   const slut = handel && passerad(handel.vad, idag), rikt = handel && `älj på AH, riktpris ${pris(handel.salj)}`;
   const lagst = boe && pris(golv(boe));
@@ -196,7 +201,7 @@ export const dom = (post, niva, { pris, golv, passerad, kopSlut, idag, ahDag }) 
     : handel ? slut ? "Säljperioden är slut" : `S${rikt}`
     : samla.length ? samla.some((r) => r.saljText.startsWith("Eget")) ? "Behåll till eget bruk" : `Sälj på AH: ${samla[0].saljText.toLowerCase()}`
     : "Läs raden om den innan du säljer";
-  for (const r of gear) skal.push([urvuxet(r) ? `${stor(r.vem)} är nivå ${niva[r.vem]}, det här är för nivå ${r.krav}` : `${stor(r.vem)}: ${r.krav === undefined ? `${r.kalla}. ${r.plats}` : `${r.plats.toLowerCase()}, nivå ${r.krav}. ${r.kalla}`}`, r.lank]);
+  for (const r of gear) skal.push([urvuxet(r) ? `${stor(r.vem)} är nivå ${niva[r.vem]}, det här är ${r.krav === undefined ? `från ${r.plats}` : `för nivå ${r.krav}`}` : `${stor(r.vem)}: ${r.krav === undefined ? `${r.kalla}. ${r.plats}` : `${r.plats.toLowerCase()}, nivå ${r.krav}. ${r.kalla}${r.plats === "Tvåhand" && r.krav >= 14 ? ". Bara om du byter spec: Protection bär sköld från nivå 14" : ""}`}`, r.lank]);
   if (boe) {
     const yrke = boe.typ === "Recept" && boe.krav.split(" ")[0];
     if (yrke) skal.push([YRKE[yrke] ? `${YRKE[yrke]} kan lära sig den på ${boe.krav}` : `Kräver ${boe.krav}`]);

@@ -43,12 +43,14 @@ export const VEM = ["mage", "warlock", "rogue", "warrior", "hunter"];
 export const arNiva = (n) => Number.isInteger(n) && n >= 1 && n <= 60;
 // Den som spelar med mig, en per karaktär. Patriks fyra spelas av samma person, så ett par har alltid exakt en Hunter.
 export const kanIhop = (vem, med) => VEM.includes(vem) && VEM.includes(med) && (vem === "hunter") !== (med === "hunter");
-// Trasig eller okänd data betyder "inte valt". Saknas med spelar man ensam.
+const nivaer = (v) => Object.fromEntries(VEM.filter((x) => arNiva(v?.[x])).map((x) => [x, v[x]]));
+// Trasig eller okänd data betyder "inte valt". Saknas med spelar man ensam. tranat: nivån vid senaste besöket hos tränaren, tranatFore: den före, för Ångra.
 export const lasJag = () => {
   let v = null;
   try { v = JSON.parse(localStorage.getItem(JAG)); } catch {}
-  return { vem: VEM.includes(v?.vem) ? v.vem : null, niva: Object.fromEntries(VEM.filter((x) => arNiva(v?.niva?.[x])).map((x) => [x, v.niva[x]])), med: Object.fromEntries(VEM.filter((x) => kanIhop(x, v?.med?.[x])).map((x) => [x, v.med[x]])),
-    kvall: Object.fromEntries(VEM.filter((x) => typeof v?.kvall?.[x] === "string").map((x) => [x, v.kvall[x]])) };
+  return { vem: VEM.includes(v?.vem) ? v.vem : null, niva: nivaer(v?.niva), med: Object.fromEntries(VEM.filter((x) => kanIhop(x, v?.med?.[x])).map((x) => [x, v.med[x]])),
+    kvall: Object.fromEntries(VEM.filter((x) => typeof v?.kvall?.[x] === "string").map((x) => [x, v.kvall[x]])),
+    tranat: nivaer(v?.tranat), tranatFore: nivaer(v?.tranatFore) };
 };
 // false när lagringen inte tar emot: valet gäller då bara det här besöket.
 export const sparaJag = (jag) => { try { localStorage.setItem(JAG, JSON.stringify(jag)); return true; } catch { return false; } };
@@ -82,6 +84,21 @@ export const kvallsquests = (rader, givare, vem, n) => {
 // En bock per karaktär: Mage och Rogue hämtar samma quest var för sig. Samma quest på flera flyglar är en bock.
 export const kvallsbock = (vem, id) => `dq-${vem}-${id}`;
 export const kvallsstatus = (klara, alla, zon) => !alla ? `Inget att hämta innan. Ingång: ${zon}.` : klara === alla ? `Allt hämtat. Ingång: ${zon}.` : `${klara} av ${alla} quests hämtade.`;
+// Hos tränaren: det som är nytt sedan senaste besöket (tranad). Utan sparat besök bara den senaste träningsnivån, annars står allt sedan nivå 1 där.
+// Talangrankerna ligger utanför summorna: de går bara att köpa med talangen.
+export const traning = (rader, n, tranad) => {
+  const senaste = Math.max(...rader.map((r) => r.niva).filter((x) => x <= n)), fran = tranad ?? senaste - 1;
+  const mellan = (a, b) => rader.filter((r) => r.niva > a && r.niva <= b), utan = (r) => !r.talang, vard = (r) => r.kop && !r.talang;
+  const summa = (x) => x.reduce((a, r) => a + r.koppar, 0), nya = mellan(fran, n), kop = nya.filter(vard), hoppa = nya.filter((r) => !r.kop && !r.talang);
+  const kommande = mellan(Math.max(n, fran), 60).filter(vard), nasta = kommande.filter((r) => r.niva === kommande[0].niva);
+  return {
+    senaste, kop, hoppa, talang: nya.filter((r) => r.talang), kopSumma: summa(kop), hoppaSumma: summa(hoppa),
+    nasta: nasta.length ? { niva: nasta[0].niva, antal: nasta.length, summa: summa(nasta) } : null,
+    till40: n < 40 && fran < 40 ? { behov: summa(mellan(fran, 40).filter(vard)), allt: summa(mellan(fran, 40).filter(utan)) } : null,
+  };
+};
+export const traningsrad = ({ kop, hoppa, kopSumma, hoppaSumma }, n, pris) => !kop.length && !hoppa.length ? `Inget nytt att köpa på nivå ${n}.`
+  : [kop.length ? `Köp ${kop.length} för ${pris(kopSumma)}.` : "Köp inget.", hoppa.length && `Hoppa över ${hoppa.length} och spara ${pris(hoppaSumma)}.`].filter(Boolean).join(" ");
 // Högsta kravet per plats som går att bära, bara det från de senaste tio nivåerna, nyast först.
 export const gearNu = (gear, n) => {
   const nyast = gear.filter((r) => r.krav <= n && r.krav >= n - 10).sort((a, b) => b.krav - a.krav);

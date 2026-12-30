@@ -424,3 +424,13 @@ Inga håll för wow i `elwyn-dash/fabrik/config/repo-holds.json`. Hela ba18f10 l
 En rad i `PLAN` med `id` vars `vad` är en mening behöver `namn`, annars blir meningen ett kort (testet fäller).
 
 Prövat utan fel: kort för alla 640 föremål utan nivåer, på blandade nivåer och på 60 (utskrivna, de flesta lästa), Hunterns vapen på nivå 1 till 60 (säger aldrig emot "Ditt vapen"), HTML i fältet, 200 tecken, spärrad lagring, tangentbord, axe på huvudet, sidscroll, och byggarens 95 kontroller i båda motorerna (också bocknycklarna mot versionen före). Stryker är inte omkört. Skript i `%TEMP%\aifabriken-lanes\forska11-prov-wow\`: `use.mjs <chromium|webkit> [mapp eller adress] [namn]`, `dump.mjs` (alla kort som text).
+
+## 2026-12-30: Hos tränaren (agent, worktree `_wt/wow-1230e`, gren `forska14/2026-12-30`): klar
+
+Inga håll för wow i `elwyn-dash/fabrik/config/repo-holds.json`. Valt efter jämförelse med tränaraddons och prislistor; bara idén och fakta är lånade. Detaljer i BACKLOG och CONTEXT, källorna överst i `site/traning.js`.
+
+Mina val: en rank som Method hoppar över står ändå under Köp när en högre rekommenderas, eftersom addonens data säger att tränaren kräver ranken före ("Krävs för ranken på nivå 58"). Methods egna summor räknar inte med det, så kortets är högre (Rogue till 40: 23 g 96 s mot 20 g 79 s). Parry, Dual Wield, Plate Mail och Mail finns bara i addonen. Dual Wield står under Hoppa över för Warrior och Hunter. Black Arrow och Teleport: Dalaran är inte med: addonen har dem inte hos tränaren och inget pris finns. Talangrankerna ligger utanför alla summor, också budgeten. Utan sparat besök räknar "Kvar till nivå 40" från den senaste träningsnivån, som listan.
+
+Fällor: `plan.js` får inte importera `traning.js` (`?v=dev` byts bara i `index.html` och `app.js`), därför står budgeten som text och testet jämför. Portarna 14230 till 14378 var andra agenters: kontrollera att servern är din innan du mäter.
+
+Stryker är inte omkört, och diffen är inte granskad av en separat agent. Skript i `%TEMP%\aifabriken-lanes\forska14-wow\`: `prov.mjs <adress> <bildnamn> <chromium|webkit> [adress till förra versionen]`, `parse2.mjs`, `gen.mjs` och `skriv.mjs` (gör `traning.js`), `jmf.mjs` (Method mot addonen), `tips.mjs` (namn och nivå mot Wowhead), `bryt.mjs` (införda fel).

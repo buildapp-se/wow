@@ -9,7 +9,8 @@ import { HUNTERGEAR } from "./hunter.js";
 import { numberOf, cellValue, compareValues, orderedRows, sortable, initSortable } from "./sortable.js";
 import { wh, HANDEL, PLAN, PLATSER, RUTTER, BOE, AH, AHDAG, golv, PHASES, RECEPT, GANTT, MILSTOLPAR, START, SLUT, passerad, kopSlut, dag, pct, datum, pris, rikt, bockId, DUNGEONKARTA, TIPS, STEG, IHOP } from "./plan.js";
 import { GIVARE, DUNGEONQUESTS } from "./quests.js";
-import { KEY, load, save, alltSparat, nyId, flyttaGamla, valt, valj, farg, JAG, VEM, arNiva, lasJag, sparaJag, pa, dungeonsPa, forstaDungeon, gearNu, gearSnart, vapen, nastaSteg, oppnat, bareFran, kanIhop, ihopDungeons, nastaIhop, xpGrans, ihopTips, delade, kvallsval, kvallsquests, kvallsbock, kvallsstatus, sokNyckel, sokForemal, materialI, materialrader, planrader, foremalsindex, skillspann, dom, namnsI } from "./logik.js";
+import { TRANING, ANDA, LAST } from "./traning.js";
+import { KEY, load, save, alltSparat, nyId, flyttaGamla, valt, valj, farg, JAG, VEM, arNiva, lasJag, sparaJag, pa, dungeonsPa, forstaDungeon, gearNu, gearSnart, vapen, nastaSteg, oppnat, bareFran, kanIhop, ihopDungeons, nastaIhop, xpGrans, ihopTips, delade, kvallsval, kvallsquests, kvallsbock, kvallsstatus, sokNyckel, sokForemal, materialI, materialrader, planrader, foremalsindex, skillspann, dom, namnsI, traning, traningsrad } from "./logik.js";
 
 assert.equal(Object.keys(PERKS).length, 21, "Blizzard anger 21 perkar");
 assert.equal(CHALLENGES.reduce((a, c) => a + c.points, 0), 65, "Blizzard anger 65 utmaningar");
@@ -185,7 +186,7 @@ assert.match(html, /stil\.css\?v=dev/);
 assert.match(html, /<p id="laddfel"/);
 assert.match(readFileSync(new URL("./app.js", import.meta.url), "utf8").trimEnd(), /\$\("#laddfel"\)\.remove\(\);$/);
 const importer = readFileSync(new URL("./app.js", import.meta.url), "utf8").match(/from "\.\/[a-z]+\.js\?v=dev"/g);
-assert.equal(importer.length, 7);
+assert.equal(importer.length, 8);
 // app.js rör DOM:en och körs aldrig här: ett stavfel gav en tom sida med grön publicering. Syntax, importerade namn och id:n prövas därför.
 const app = readFileSync(new URL("./app.js", import.meta.url), "utf8");
 execFileSync(process.execPath, ["--check", fileURLToPath(new URL("./app.js", import.meta.url))]);
@@ -384,17 +385,17 @@ assert.deepEqual([bareFran(1, "Quest: Heart of Disruption (nivå 33)"), bareFran
 // Valet sparas mellan dagarna, en nivå per karaktär. Trasigt betyder "inte valt".
 assert.equal(JAG, "wow-forever-jag", "ny nyckel tappar det sparade valet");
 assert.deepEqual([0, 1, 60, 61, 1.5, NaN, "38", null].map(arNiva), [false, true, true, false, false, false, false, false]);
-const inget = { vem: null, niva: {}, med: {}, kvall: {} };
+const inget = { vem: null, niva: {}, med: {}, kvall: {}, tranat: {}, tranatFore: {} };
 lager = {};
 assert.deepEqual(lasJag(), inget);
 for (const trasig of ["{trasig", "[]", "null", "3", '"mage"', '{"vem":"paladin","niva":{"paladin":38}}', '{"vem":["mage"],"niva":[38]}']) { lager = { [JAG]: trasig }; assert.deepEqual(lasJag(), inget, trasig); }
-for (const n of [0, 61, "abc", "38", 1.5, null, [38]]) { lager = { [JAG]: JSON.stringify({ vem: "mage", niva: { mage: n, hunter: 22 } }) }; assert.deepEqual(lasJag(), { vem: "mage", niva: { hunter: 22 }, med: {}, kvall: {} }, `nivå ${n}`); }
+for (const n of [0, 61, "abc", "38", 1.5, null, [38]]) { lager = { [JAG]: JSON.stringify({ vem: "mage", niva: { mage: n, hunter: 22 } }) }; assert.deepEqual(lasJag(), { vem: "mage", niva: { hunter: 22 }, med: {}, kvall: {}, tranat: {}, tranatFore: {} }, `nivå ${n}`); }
 // Ihop med: ett par har exakt en Hunter. Gamla sparade val saknar med, och allt okänt faller bort utan att resten tappas.
-for (const [sparat, kvar] of [[undefined, {}], [null, {}], ["hunter", {}], [["hunter"], {}], [{ mage: "hunter", hunter: "mage", rogue: "hunter" }, { mage: "hunter", rogue: "hunter", hunter: "mage" }], [{ mage: "mage", hunter: "hunter", warlock: "rogue", rogue: "paladin", paladin: "hunter", warrior: null }, {}], [{ mage: ["hunter"], hunter: 3, warrior: "hunter" }, { warrior: "hunter" }]]) { lager = { [JAG]: JSON.stringify({ vem: "mage", niva: { mage: 28 }, med: sparat }) }; assert.deepEqual(lasJag(), { vem: "mage", niva: { mage: 28 }, med: kvar, kvall: {} }, JSON.stringify(sparat)); }
+for (const [sparat, kvar] of [[undefined, {}], [null, {}], ["hunter", {}], [["hunter"], {}], [{ mage: "hunter", hunter: "mage", rogue: "hunter" }, { mage: "hunter", rogue: "hunter", hunter: "mage" }], [{ mage: "mage", hunter: "hunter", warlock: "rogue", rogue: "paladin", paladin: "hunter", warrior: null }, {}], [{ mage: ["hunter"], hunter: 3, warrior: "hunter" }, { warrior: "hunter" }]]) { lager = { [JAG]: JSON.stringify({ vem: "mage", niva: { mage: 28 }, med: sparat }) }; assert.deepEqual(lasJag(), { vem: "mage", niva: { mage: 28 }, med: kvar, kvall: {}, tranat: {}, tranatFore: {} }, JSON.stringify(sparat)); }
 assert.deepEqual(VEM.map((x) => VEM.filter((y) => kanIhop(x, y)).join()), ["hunter", "hunter", "hunter", "hunter", "mage,warlock,rogue,warrior"]);
 lager = {};
 assert.equal(sparaJag({ vem: "mage", niva: { mage: 38, hunter: 22 } }), true);
-assert.deepEqual([Object.keys(lager), lasJag()], [["wow-forever-jag"], { vem: "mage", niva: { mage: 38, hunter: 22 }, med: {}, kvall: {} }]);
+assert.deepEqual([Object.keys(lager), lasJag()], [["wow-forever-jag"], { vem: "mage", niva: { mage: 38, hunter: 22 }, med: {}, kvall: {}, tranat: {}, tranatFore: {} }]);
 full = true;
 assert.equal(sparaJag({ vem: "mage", niva: { mage: 39 } }), false, "sidan ska säga att valet inte sparades");
 full = false;
@@ -476,7 +477,7 @@ assert.equal(kvallsval([{ namn: "A" }, { namn: "B" }], "B").namn, "B");
 assert.equal(kvallsval([{ namn: "A" }, { namn: "B" }], "C").namn, "A", "en sparad dungeon som inte passar längre");
 assert.equal(kvallsbock("mage", 92456), "dq-mage-92456", "ändrad nyckel tappar sparade bockar");
 assert.deepEqual([[2, 4], [4, 4], [0, 0], [0, 1]].map(([a, b]) => kvallsstatus(a, b, "Westfall")), ["2 av 4 quests hämtade.", "Allt hämtat. Ingång: Westfall.", "Inget att hämta innan. Ingång: Westfall.", "0 av 1 quests hämtade."]);
-for (const [sparat, kvar] of [[undefined, {}], [["mage"], {}], [{ mage: "City of Dalaran", paladin: "Deadmines", rogue: 3, hunter: null, warrior: ["Deadmines"] }, { mage: "City of Dalaran" }]]) { lager = { [JAG]: JSON.stringify({ vem: "mage", niva: { mage: 32 }, kvall: sparat }) }; assert.deepEqual(lasJag(), { vem: "mage", niva: { mage: 32 }, med: {}, kvall: kvar }, JSON.stringify(sparat)); }
+for (const [sparat, kvar] of [[undefined, {}], [["mage"], {}], [{ mage: "City of Dalaran", paladin: "Deadmines", rogue: 3, hunter: null, warrior: ["Deadmines"] }, { mage: "City of Dalaran" }]]) { lager = { [JAG]: JSON.stringify({ vem: "mage", niva: { mage: 32 }, kvall: sparat }) }; assert.deepEqual(lasJag(), { vem: "mage", niva: { mage: 32 }, med: {}, kvall: kvar, tranat: {}, tranatFore: {} }, JSON.stringify(sparat)); }
 
 // Hittat något?: sökningen.
 assert.deepEqual(["Khadgar’s Whisker", "  KHADGAR'S   whisker ", "khadgars whisker"].map(sokNyckel), Array(3).fill("khadgars whisker"));
@@ -547,4 +548,50 @@ assert.deepEqual(["raw nightfin", "Golden Pearl", "big mouth clam", "fin snapper
 assert.ok(app.includes('valj("hittat", ') && app.includes('valt("hittat", "")'), "sökningen överlever omladdning och Bakåt");
 // Det skrivna går aldrig in i HTML, bara kodat i länken till wow.gg.
 assert.deepEqual(app.slice(app.indexOf("const ritaHittat"), app.indexOf('$("#hittat").addEventListener')).match(/\$\{[^}]*\btext\b[^}]*\}/g), ["${encodeURIComponent(text)}"]);
+
+// Hos tränaren. Varje rad: giltig nivå och id, ett pris, inga Horde-portaler, och Wowhead-namn utan rank i.
+assert.deepEqual(Object.keys(TRANING), VEM);
+for (const [vem, rader] of Object.entries(TRANING)) {
+  assert.equal(new Set(rader.map((r) => r.id)).size, rader.length, `${vem}: samma id två gånger`);
+  for (const r of rader) {
+    assert.ok(arNiva(r.niva) && (r.niva === 1 || (r.niva >= 4 && r.niva % 2 === 0)), `${vem} ${r.namn}: nivå ${r.niva}`);
+    assert.ok(Number.isInteger(r.id) && r.id > 0 && Number.isInteger(r.koppar) && r.koppar > 0 && Number.isInteger(r.rank), `${vem} ${r.namn}: id, pris eller rank`);
+    assert.ok(!/Orgrimmar|Undercity|Thunder Bluff/.test(r.namn), `${r.namn} är Hordes`);
+    // Tränaren kräver ranken före: det går inte att köpa en rank och hoppa över en lägre.
+    if (r.kop && !r.talang) for (const lagre of rader.filter((x) => x.namn === r.namn && x.niva < r.niva)) assert.ok(lagre.kop, `${vem} ${r.namn} ${lagre.niva} krävs för ${r.niva}`);
+  }
+}
+const kostar = (vem, a, b, f = () => true) => TRANING[vem].filter((r) => r.niva >= a && r.niva <= b && f(r)).reduce((x, r) => x + r.koppar, 0);
+const vard = (r) => r.kop && !r.talang, utanTalang = (r) => !r.talang;
+// Behövs och allt, till 40 och till 60, i koppar.
+for (const [vem, ...summor] of [["mage", 298910, 477110, 934910, 1680110], ["warlock", 256210, 405610, 951210, 1640610], ["rogue", 239610, 504110, 811610, 1982110], ["warrior", 358310, 500410, 1091310, 1682410], ["hunter", 261700, 478610, 937700, 1750610]])
+  assert.deepEqual([kostar(vem, 1, 40, vard), kostar(vem, 1, 40, utanTalang), kostar(vem, 1, 60, vard), kostar(vem, 1, 60, utanTalang)], summor, vem);
+// "Total known upgrade cost" avskriven från Methods sida, en nivå per klass, med talangranker.
+for (const [vem, niva, summa] of [["mage", 42, 112000], ["warlock", 30, 49000], ["rogue", 30, 45000], ["warrior", 32, 65000], ["hunter", 36, 78000]]) assert.equal(kostar(vem, niva, niva), summa, `${vem} nivå ${niva}`);
+// Undantagen: sidan säger åt er att använda dem.
+for (const [vem, namn, skal] of ANDA) { const r = TRANING[vem].filter((x) => x.namn === namn); assert.ok(skal && r.length && r.every((x) => x.kop && x.kravsFor === null), namn); }
+for (const [vem, namn, niva] of [["mage", "Flamestrike", 16], ["warrior", "Plate Mail", 40], ["hunter", "Mail", 40], ["warrior", "Revenge", 14]]) assert.ok(TRANING[vem].some((r) => r.namn === namn && r.niva === niva && r.kop), `${namn} ${niva}: sidan säger åt er att använda den`);
+assert.equal(TRANING.rogue.find((r) => r.namn === "Kick" && r.niva === 26).kravsFor, 58);
+// Logiken.
+const hosT = (vem, n, t) => { const x = traning(TRANING[vem], n, t); return [traningsrad(x, n, pris), x.talang.length, x.nasta && [x.nasta.niva, x.nasta.antal, x.nasta.summa], x.till40 && [x.till40.behov, x.till40.allt]]; };
+assert.deepEqual(hosT("mage", 42), ["Köp 3 för 4 g 20 s. Hoppa över 3 och spara 4 g 20 s.", 2, [44, 2, 30000], null]);
+assert.deepEqual(hosT("mage", 43), hosT("mage", 42), "på 43 gäller 42");
+assert.deepEqual(hosT("mage", 42, 42), ["Inget nytt att köpa på nivå 42.", 0, [44, 2, 30000], null]);
+assert.deepEqual(hosT("mage", 46, 42), hosT("mage", 47, 42), "bara 44 och 46 är nya");
+assert.deepEqual(traning(TRANING.mage, 46, 42).kop.map((r) => r.niva), [44, 44, 46, 46]);
+assert.deepEqual(hosT("mage", 30, 42), ["Inget nytt att köpa på nivå 30.", 0, [44, 2, 30000], null], "sänkt nivå ger inga negativa summor");
+assert.deepEqual(hosT("mage", 1), ["Köp 1 för 10 k.", 0, [4, 2, 200], [298910, 477110]]);
+assert.equal(traning(TRANING.mage, 60, 58).nasta, null);
+assert.deepEqual(traning(TRANING.rogue, 28, 28).till40, { behov: kostar("rogue", 29, 40, vard), allt: kostar("rogue", 29, 40, utanTalang) });
+assert.equal(traning(TRANING.rogue, 39, 39).till40.behov, kostar("rogue", 40, 40, vard));
+assert.equal(traning(TRANING.rogue, 40, 38).till40, null);
+const [a1, a2] = [[2, true, false], [2, false, true]].map(([niva, kop, talang]) => ({ niva, kop, talang, koppar: 5 }));
+assert.deepEqual([[a1], [{ ...a1, kop: false }], [a2]].map((r) => traningsrad(traning(r, 2), 2, pris)), ["Köp 1 för 5 k.", "Köp inget. Hoppa över 1 och spara 5 k.", "Inget nytt att köpa på nivå 2."]);
+for (const vem of VEM) for (let n = 1; n <= 60; n++) { const x = traning(TRANING[vem], n); assert.ok(x.kop.length + x.hoppa.length && x.kop.concat(x.hoppa).every((r) => r.niva === x.senaste && !r.talang), `${vem} nivå ${n}`); }
+// Budgeten i Köp och sälj och Mål är samma summor för Magen, avrundade till hela guld.
+const guld = (a, b) => Math.round(kostar("mage", a, b, vard) / 1e4);
+for (const [fran, ...tal] of [[1, `runt ${guld(1, 19)} g`], [20, `runt ${guld(20, 28)} g`], [30, `Ha ${100 + guld(40, 40)} g`, `${guld(40, 40)} g klassträning`, `30 till 38 kostar runt ${guld(30, 38)} g`], [40, `runt ${guld(41, 48)} g`], [50, `runt ${guld(50, 60)} g`, `varav ${guld(60, 60)} g`]]) for (const x of tal) assert.ok(PLAN.find((f) => f.fran === fran).budget.includes(x), `nivå ${fran}: ${x}`);
+assert.ok(html.includes(`Ha ${100 + guld(40, 40)} g på nivå 40`) && PHASES.some((f) => f.tim === `Ha ${100 + guld(40, 40)} g på nivå 40`));
+// tranat valideras som niva. Sparat före ändringen saknar fälten.
+for (const [sparat, kvar] of [[undefined, {}], ["mage", {}], [{ mage: 42, rogue: 61, hunter: "20", warrior: 1.5, paladin: 9 }, { mage: 42 }]]) { lager = { [JAG]: JSON.stringify({ vem: "mage", niva: { mage: 42 }, tranat: sparat, tranatFore: sparat }) }; assert.deepEqual(lasJag(), { vem: "mage", niva: { mage: 42 }, med: {}, kvall: {}, tranat: kvar, tranatFore: kvar }, JSON.stringify(sparat)); }
 console.log("ok");

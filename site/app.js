@@ -4,7 +4,8 @@ import { initSortable, sortable } from "./sortable.js?v=dev";
 import { GEAR } from "./mage.js?v=dev";
 import { HUNTERGEAR } from "./hunter.js?v=dev";
 import { GIVARE, DUNGEONQUESTS } from "./quests.js?v=dev";
-import { KEY, load, save, alltSparat, nyId, flyttaGamla, valt, valj, farg, JAG, arNiva, lasJag, sparaJag, pa, dungeonsPa, forstaDungeon, gearNu, gearSnart, vapen, nastaSteg, oppnat, bareFran, kanIhop, ihopDungeons, nastaIhop, xpGrans, ihopTips, LANK, delade, kvallsval, kvallsquests, kvallsbock, kvallsstatus, stor, sokForemal, materialrader, planrader, foremalsindex, dom, sokNyckel, namnsI } from "./logik.js?v=dev";
+import { TRANING, LAST } from "./traning.js?v=dev";
+import { KEY, load, save, alltSparat, nyId, flyttaGamla, valt, valj, farg, JAG, arNiva, lasJag, sparaJag, pa, dungeonsPa, forstaDungeon, gearNu, gearSnart, vapen, nastaSteg, oppnat, bareFran, kanIhop, ihopDungeons, nastaIhop, xpGrans, ihopTips, LANK, delade, kvallsval, kvallsquests, kvallsbock, kvallsstatus, stor, sokForemal, materialrader, planrader, foremalsindex, dom, sokNyckel, namnsI, traning, traningsrad } from "./logik.js?v=dev";
 
 const $ = (s) => document.querySelector(s);
 
@@ -269,6 +270,40 @@ const kvallStatus = (tillagg = "") => {
   const rutor = [...document.querySelectorAll("#kvallista input")], vald = $("[name=kvall]:checked");
   if (vald) $("#kvallstatus").textContent = kvallsstatus(rutor.filter((r) => r.checked).length, rutor.length, DUNGEONKARTA.find((d) => d.namn === vald.value).zon) + tillagg;
 };
+// Hos tränaren: ritas om för sig (ritaTranare), så att fokus och plats blir kvar efter knapparna.
+const tranarrad = (r) => `<li><span><a href="${wh("spell", r.id)}" rel="noopener">${r.namn}</a>${r.rank ? `, rank ${r.rank}` : ""}</span><small>nivå ${r.niva}</small><b>${pris(r.koppar)}</b>${r.kravsFor ? `<em>Krävs för ranken på nivå ${r.kravsFor}</em>` : ""}</li>`;
+const tranarlista = (rader) => `<ul class="prislista">${rader.map(tranarrad).join("")}</ul>`;
+const ritaTranare = (tillagg = "") => {
+  const ruta = $("#tranare");
+  if (!ruta) return;
+  const vem = jag.vem, n = Number(jagNiva.value), tranad = jag.tranat[vem], t = traning(TRANING[vem], n, tranad), nytt = t.kop.length || t.hoppa.length || t.talang.length;
+  ruta.innerHTML = `<div><h3>Hos tränaren</h3>
+    <p class="domen" id="tranardom">${traningsrad(t, n, pris)}</p>
+    ${tranad ? "" : `<p>Visar bara nivå ${t.senaste}. Tryck Jag har tränat när du varit där, så räknar listan därifrån.</p>`}
+    ${t.kop.length ? tranarlista(t.kop) : ""}</div>
+    <div>${t.hoppa.length ? `<details><summary>Hoppa över (${t.hoppa.length})</summary>${tranarlista(t.hoppa)}</details>` : ""}
+    ${t.talang.length ? `<h4>Bara om du har talangen</h4>${tranarlista(t.talang)}` : ""}
+    ${tranad ? `<p id="tranatstatus">Tränat till nivå ${tranad}.${!t.nasta || nytt ? "" : ` Nästa: nivå ${t.nasta.niva}, ${t.nasta.antal} ${t.nasta.antal === 1 ? "förmåga" : "förmågor"} för ${pris(t.nasta.summa)}.`}</p>` : ""}
+    <p class="knappar">${nytt ? '<button type="button" class="knapp" data-trana="klar" aria-describedby="tranardom tranatfel">Jag har tränat</button>' : ""}${tranad ? '<button type="button" class="knapp" data-trana="angra" aria-describedby="tranatstatus tranatfel">Ångra</button>' : ""}</p>
+    <p id="tranatfel">${tillagg.trim()}</p>
+    ${t.till40?.allt ? `<p>Kvar till nivå 40: ${pris(t.till40.behov)} för det du behöver, ${pris(t.till40.allt)} för allt.</p>` : ""}
+    <p><small>Urval: <a href="https://www.method.gg/wow-forever/all-class-spells/${vem}" rel="noopener">Method</a>, och det sidan själv råder till. Priser: Method och <a href="https://github.com/fusionpit/WhatsTraining" rel="noopener">What's Training?</a>, lästa ${LAST}. Behöver du något av det i en grupp: köp det.</small></p></div>`;
+  mynt(ruta);
+};
+const trana = (typ) => {
+  const vem = jag.vem, fore = jag.tranat[vem];
+  if (typ === "klar") {
+    jag.tranat[vem] = Number(jagNiva.value);
+    if (fore) jag.tranatFore[vem] = fore; else delete jag.tranatFore[vem];
+  } else {
+    if (jag.tranatFore[vem]) jag.tranat[vem] = jag.tranatFore[vem]; else delete jag.tranat[vem];
+    delete jag.tranatFore[vem];
+  }
+  ritaTranare(sparaJag(jag) ? "" : OSPARAT);
+  // Knappen som trycktes finns inte kvar: fokus går till den som ersätter den.
+  ($(`[data-trana=${typ === "klar" ? "angra" : "klar"}]`) ?? $("[data-trana]"))?.focus();
+};
+$("#jagsvar").addEventListener("click", (e) => { const b = e.target.closest("[data-trana]"); if (b) trana(b.dataset.trana); });
 const jagSvar = (vem, n, med, m) => {
   const mage = vem === "mage", faser = pa(PHASES, n), dungeons = dungeonsPa(DUNGEONKARTA, n), ihop = med ? ihopDungeons(DUNGEONKARTA, n, m) : [], forsta = forstaDungeon(DUNGEONKARTA);
   // Tvåhandsvapnen är för Warriorn före Revenge på nivå 14.
@@ -279,7 +314,7 @@ const jagSvar = (vem, n, med, m) => {
   const ettVapen = (rubrik, r) => r ? `<h4>${rubrik}</h4>${lista([`${r.lank}, nivå ${r.krav}, ${r.stats}<small>${r.kalla}${r.lo ? ` (nivå ${r.lo} till ${r.hi})` : ""}</small>`])}` : "";
   const steg = nastaSteg([...STEG, ...(TIPS[vem] ?? []).map((t) => ({ niva: t.fran, text: t.text }))], vem, n);
   const nytt = oppnat(STEG, vem, n).filter((s) => !mage || !s.iFas);
-  return `${med ? ihopSvar([[vem, n], [med, m]]) : ""}${skott ? `<div><h3>Ditt vapen</h3>${ettVapen("Nu", skott.nu)}${ettVapen("Nästa", skott.nasta)}</div>` : ""}${kvallSvar(vem, n, ihop.length ? ihop : dungeons, med)}<div><h3>Gör nu</h3>
+  return `${med ? ihopSvar([[vem, n], [med, m]]) : ""}${skott ? `<div class="vapen"><h3>Ditt vapen</h3>${ettVapen("Nu", skott.nu)}${ettVapen("Nästa", skott.nasta)}</div>` : ""}<div class="tranare" id="tranare"></div>${kvallSvar(vem, n, ihop.length ? ihop : dungeons, med)}<div><h3>Gör nu</h3>
     ${mage ? `${faser.map((f) => fasBockar.get(f)).join("")}<h4 class="inte">Gör inte</h4>${lista(faser.flatMap((f) => f.inte))}` : lista(pa(TIPS[vem], n).map((t) => t.text))}
     ${nytt.length ? `<h4>Nyligen öppnat</h4>${lista(nytt.map((s) => `Nivå ${s.niva}: ${s.text}`))}` : ""}
     ${vem === "warlock" || vem === "rogue" ? vidare("#roadmap-main-och-alts", "Main och alts: jobb och yrken") : ""}
@@ -304,6 +339,7 @@ const ritaJag = (sparat = true) => {
   const medText = !med ? "" : ihop ? `, ihop med ${stor(med)}, nivå ${m}` : fel(medNiva) ? "" : `. Skriv ${NIVA[med]}, så visas vad som passar er båda`;
   $("#jagsvar").innerHTML = visas ? jagSvar(jag.vem, n, ihop ? med : null, m) : "";
   ritaKvall();
+  ritaTranare();
   mynt($("#jagsvar"));
   $("#jagstatus").textContent = visas && !(med && fel(medNiva)) ? `Visar ${stor(jag.vem)}, nivå ${n}${medText}.${sparat ? "" : OSPARAT}`
     : fel(jagNiva) || visas ? "Nivån ska vara ett heltal från 1 till 60." : VALJ;

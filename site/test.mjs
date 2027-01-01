@@ -316,7 +316,7 @@ assert.match(readFileSync(new URL("./app.js", import.meta.url), "utf8"), /<input
 assert.deepEqual([1, 10, 19, 20, 30, 40, 50, 60].map(farg), ["#7ee07e", "#7ee07e", "#7ee07e", "#d8e26a", "#ffcf6b", "#ff9f5a", "#ff6b6b", "#ff6b6b"]);
 
 // Här är du nu: varje nivå har en fas i tidslinjen, en grupp i Köp och sälj och råd för varje karaktär. Gränsnivån hör till den övre.
-assert.deepEqual([1, 9, 10, 20, 39, 40, 59, 60].map((n) => pa(PHASES, n).map((f) => f.nar).join("+")), ["Nivå 1 till 10", "Nivå 1 till 10", "Nivå 10 till 20", "Nivå 20 till 30", "Nivå 30 till 40", "Nivå 40 till 50", "Nivå 50 till 60", "60 till 9 dec+9 dec och framåt"]);
+assert.deepEqual([1, 9, 10, 20, 39, 40, 59, 60].map((n) => pa(PHASES, n).map((f) => f.nar).join("+")), ["Nivå 1 till 10", "Nivå 1 till 10", "Nivå 10 till 20", "Nivå 20 till 30", "Nivå 30 till 40", "Nivå 40 till 50", "Nivå 50 till 60", "Nivå 60+Nivå 60, raids"]);
 assert.deepEqual([1, 19, 20, 60].map((n) => pa(PLAN, n)[0].fas), ["Nivå 1 till 20", "Nivå 1 till 20", "Nivå 20 till 30", "Nivå 60 till raid"]);
 for (let n = 1; n <= 60; n++) {
   assert.equal(pa(PHASES, n).length, n === 60 ? 2 : 1, `nivå ${n}: fas`);

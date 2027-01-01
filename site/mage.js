@@ -1,7 +1,8 @@
 
 // Nivåspann, plats, Wowhead-id, namn, krävd nivå, Intellect (tom om tooltipen inte visar det), källa. Wowheads Forever-databas 2026-11-02.
-// Urvalet är mitt: Wowheads statfördelning (spell power, Intellect, crit), utan Horde-saker, PvP och raid. Wowheads BiS-tabell för Phase 1 är tom.
+// Urvalet är mitt: Wowheads statfördelning (spell power, Intellect, crit), utan Horde-saker, PvP och raid. Namn och nivåer kontrollerade mot nether.wowhead.com 2027-01-02.
 // 2026-11-20: borttaget det som binder vid upplockning men stod som bank-altens (Novice Arcanist's Sash, Glimmering och Radiant Staff, Brilliant Wand, Robe of the Archmage), Highlander-sakerna och Ironbark Staff (League of Arathor, PvP) och Rose Colored Goggles (Engineering 230).
+// 2027-01-02: Bloodvine Leggings och Boots borttagna: de kräver Tailoring 300 för att bäras, och Magen har Mining och Engineering.
 export const GEAR = [
   ["1 till 9", "Trollstav", 11287, "Lesser Magic Wand", 5, "", "Bank-alten, Enchanting 10"],
   ["1 till 9", "Trollstav", 279896, "Deepblaze", 9, "", "Quest: Old Ironforge Incursion, Hall of Thanes"],
@@ -78,17 +79,15 @@ export const GEAR = [
   ["50 till 60", "Hals", 22149, "Beads of Ogre Mojo", 58, 12, "Quest: Falrin's Vendetta"],
   ["50 till 60", "Hals", 23125, "Chains of the Lich", 55, "", "Balzaphon, Stratholme"],
   ["50 till 60", "Axlar", 13867, "Runecloth Shoulders", 56, 15, "Bank-alten, Tailoring"],
-  ["50 till 60", "Axlar", 19050, "Mantle of the Timbermaw", 56, 13, "Bank-alten, Tailoring"],
+  ["50 till 60", "Axlar", 19050, "Mantle of the Timbermaw", 56, 13, "Köp på AH (280 g den 2 januari). Receptet fanns inte på AH; i Classic kräver det rykte hos Timbermaw Hold"],
   ["50 till 60", "Handled", 18263, "Flarecore Wraps", 60, 8, "Bank-alten, om du får receptet: Molten Core 1,2 %. Annars AH"],
   ["50 till 60", "Handled", 254123, "Runecloth Cuffs", 52, 10, "Bank-alten, Tailoring"],
   ["50 till 60", "Händer", 14146, "Gloves of Spell Mastery", 57, 10, "Bank-alten, om du får receptet: världsbossar under 2 %. Annars AH"],
-  ["50 till 60", "Midja", 18405, "Belt of the Archmage", 57, 16, "Bank-alten, Tailoring"],
+  ["50 till 60", "Midja", 18405, "Belt of the Archmage", 57, 16, "Köp på AH (389 g den 2 januari), eller bank-alten med receptet (380 g)"],
   ["50 till 60", "Midja", 272393, "Magician's Cord", 60, 24, "Pix Xizzix, Stranglethorn Vale. Kostnad okänd"],
   ["50 till 60", "Ben", 22067, "Sorcerer's Leggings", 58, 22, "Dungeon Set 2-kedjan, börjar med An Earnest Proposition"],
-  ["50 till 60", "Ben", 19683, "Bloodvine Leggings", 60, 6, "Bank-alten, Tailoring"],
   ["50 till 60", "Fötter", 22064, "Sorcerer's Boots", 58, 16, "Dungeon Set 2-kedjan, börjar med An Earnest Proposition"],
-  ["50 till 60", "Fötter", 19684, "Bloodvine Boots", 60, 16, "Bank-alten, Tailoring"],
   ["50 till 60", "Ring", 13001, "Maiden's Circle", 55, 7, "Okänd drop, BoE"],
-  ["50 till 60", "Trinket", 272438, "Weakness Analyzer", 60, "", "Pix Xizzix, Stranglethorn Vale. Kostnad okänd"],
+  ["50 till 60", "Trinket", 272438, "Weakness Analyzer", 60, "", "Pix Xizzix, Stranglethorn Vale. 125 Tarnished Undermine Real"],
   ["50 till 60", "Vapen", 20724, "Corrupted Blackwood Staff", 58, 22, "Quest: Into The Maw of Madness"],
 ];

@@ -35,7 +35,7 @@ function mynt(rot) {
 const idag = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Stockholm" });
 
 // Roadmap
-const medSlut = (t) => { const p = passerad(t, idag); return `<li>${t}${p && `. <strong>${p}</strong>`}</li>`; };
+const medSlut = (t, slut = passerad) => { const p = slut(t, idag); return `<li>${t}${p && `. <strong>${p}</strong>`}</li>`; };
 // Bockarna i en fas ritas också i "Här är du nu", med samma nyckel: nyId får bara köras en gång per rad.
 const fasBockar = new Map(PHASES.map((f, i) => [f, f.gor.map((t, n) => box(nyId(`p${i}-${n}`, bockId("p", t)), t)).join("")]));
 $("#tidslinje").innerHTML = PHASES.map((f, i) => `<li id="fas-${i}">
@@ -44,8 +44,8 @@ $("#tidslinje").innerHTML = PHASES.map((f, i) => `<li id="fas-${i}">
     <h3>${f.titel}</h3>
     <div class="kolumner">
       <div><h4>Gör</h4>${fasBockar.get(f)}</div>
-      ${f.kop ? `<div><h4>Köp</h4><ul>${f.kop.map(medSlut).join("")}</ul></div>` : ""}
-      ${f.salj ? `<div><h4>Sälj</h4><ul>${f.salj.map(medSlut).join("")}</ul></div>` : ""}
+      ${f.kop ? `<div><h4>Köp</h4><ul>${f.kop.map((t) => medSlut(t, kopSlut)).join("")}</ul></div>` : ""}
+      ${f.salj ? `<div><h4>Sälj</h4><ul>${f.salj.map((t) => medSlut(t)).join("")}</ul></div>` : ""}
       ${f.inte ? `<div class="inte"><h4>Gör inte</h4><ul>${f.inte.map((t) => `<li>${t}</li>`).join("")}</ul></div>` : ""}
     </div>
   </div></li>`).join("");

@@ -4,7 +4,7 @@
 // Har en givare två lägen i tooltipen gäller det första: det stämmer med zonbilden och Tavern (Redridge Mountains, Eastern Plaguelands). Archmage Tervosh är undantaget, han står i Theramore.
 // Blackrock Depths, Blackrock Spire, Dire Maul, Scholomance och Stratholme har bara det som går att hämta innan och det som startar inne, inte fortsättningarna.
 // Bijou's Belongings: Tavern länkar till Hordes quest (4982), Alliance har 5001 (warcraft.wiki.gg).
-// Saknas: Ragefire Chasm, Shadowfang Keep och Scarlet Monastery: Graveyard (inga quests för Alliance), Shaper's Terrace (räknas inte i DUNGEONKARTA).
+// Saknas: Ragefire Chasm, Shadowfang Keep och Scarlet Monastery: Graveyard (inga quests för Alliance).
 
 // Samma form som PLATSER i plan.js, så att kartrutan kan visa dem. Nyckeln är npc-id.
 export const GIVARE = {
@@ -64,6 +64,7 @@ export const GIVARE = {
   7944: { namn: "Tinkmaster Overspark", zon: 1537, zonNamn: "Ironforge", x: 69.4, y: 50.4, npc: 7944 },
   7950: { namn: "Master Mechanic Castpipe", zon: 1537, zonNamn: "Ironforge", x: 69.4, y: 47.6, npc: 7950 },
   8022: { namn: "Thadius Grimshade", zon: 4, zonNamn: "Blasted Lands", x: 67, y: 19.4, npc: 8022 },
+  8256: { namn: "Curator Thorius", zon: 1537, zonNamn: "Ironforge", x: 71.4, y: 16.4, npc: 8256 },
   8379: { namn: "Archmage Xylem", zon: 16, zonNamn: "Azshara", x: 29.2, y: 40.2, npc: 8379 },
   8405: { namn: "Ogtinc", zon: 16, zonNamn: "Azshara", x: 42.4, y: 42.6, npc: 8405 },
   8579: { namn: "Yeh'kinya", zon: 440, zonNamn: "Tanaris", x: 66.8, y: 22.4, npc: 8579 },
@@ -345,6 +346,11 @@ export const DUNGEONQUESTS = {
     { id: 92065, namn: "Blackmaw Reclamation", hos: 236573, dela: true, not: "Kräver minst Neutral hos Timbermaw Hold och kedjan från Ekkal, Azshara." },
     { id: 92070, namn: "A Lost Memento", hos: "tappas av satyrer och imps", inne: true },
     { id: 92067, namn: "Feeding Time!", hos: "hos Flesh-Eating Lasher, vid dammen", inne: true },
+  ],
+  "Shaper's Terrace": [
+    { id: 95924, namn: "Panic at the Digsite", hos: 8256, dela: true },
+    { id: 95925, namn: "Mapping the Way Forward", hos: 8256 },
+    { id: 95790, namn: "Digestible Research", hos: "Torn Field Journal, i lägret vid dammen nedanför starten", inne: true },
   ],
   "Stratholme": [
     { id: 5214, namn: "The Great Ezra Grimm", hos: 11033, dela: true },

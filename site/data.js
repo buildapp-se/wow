@@ -65,7 +65,7 @@ export const GOALS = {
     label: "Raid på 60",
     build: { "Reinforce": 5, "Gourmand": 3, "The Quick and the Dead": 2, "Permanence": 2, "Reagent Economy": 1, "Diplomat": 3 },
     swap: { "Reagent Economy": 0, "Diplomat": 4 },
-    note: "Längre buffar och mat, billigare dödsfall, reputation kvar till övers. Börja bygga om inför 9 december.",
+    note: "Längre buffar och mat, billigare dödsfall, reputation kvar till övers. Byt till den när du börjar raida.",
   },
   pvp: {
     label: "Battlegrounds",

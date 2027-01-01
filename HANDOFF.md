@@ -4,7 +4,7 @@ status: active
 currentGoal: "Handlingsplanen på buildapp.se/wow hålls aktuell efter släppet 2026-11-05, med riktiga AH-priser."
 nextAction: "Kontrollera i spelet om Mister Graphed säljer mer än Gift of Galloping (P1), och stäm av yrkeskrav och Legacy-kostnad mot spelet (P1)."
 blockers: []
-reviewedAt: 2026-12-30
+reviewedAt: 2027-01-02
 ---
 
 # Handoff
@@ -467,3 +467,13 @@ Fälla: sidan scrollar mjukt, så fokus måste mätas runt en sekund efter tange
 ## 2027-01-02: Mage 53 till 60 (Claude, worktree `_wt/wow-mage53`, gren `bygg/mage53`): pågår
 
 Ny vy med utrustning att enchanta, consumables och grindplatser. Parallellt granskar en agent all befintlig text och data i worktree `_wt/wow-granska`, gren `granska/2027-01-02`.
+
+## 2027-01-02: granskning av hela sidan (agent, worktree `_wt/wow-granska`, gren `granska/2027-01-02`): klar, inte utlagd
+
+Alla filer i `site/` lästa. Priserna är nya: wow.gg EU Alliance PvE, skanning 2 januari 00:16. Regeln ändrades för att inte kopiera toppar (Bronze Tube låg på 9 s 99 k just då, veckan på 6 s): riktpris och Dyra föremål är sju dygns median, lägsta utköp är mittvärdet av dygnets timskanningar, högst veckans median. Gyrochronatom och Free Action Potion går nu back till dagspris, så `kostnad` är ett tak för dem som för Mithril Casing.
+
+Övriga ändringar: passerade datum borta, tidslinjens Köp-lista säger att köpperioden är slut (`kopSlut` tar nu hela texter), AoE-texten efter hotfixen 13 november, 5 återställningar per dungeon och timme, Shaper's Terrace med quests och droppar, Thorium (Winterspring har fler noder än Un'Goro). Bloodvine Leggings och Boots borta ur `GEAR`: de kräver Tailoring 300 för att bäras.
+
+Kontrollerat mot nether.wowhead.com: namn på alla länkade föremål, quests, npc:er och spells samt krävd nivå på alla Magens och Hunterns föremål. Inte kontrollerat: siffrorna i Warrior- och droppkolumnerna, och länkar till warcraft.wiki.gg, Icy Veins, CurseForge och Conquest Capped (403 för skript).
+
+Skript i `%TEMP%\aifabriken-lanes\granska-0102-wow\`: `hamta.mjs` (priser till `marknad.json`), `pris.py` och `boe.py` (skriver in dem, körs på ren utcheckning), `validera.mjs` och `h.mjs` (mot nether), `skott.mjs` och `skott2.mjs` (bilder).

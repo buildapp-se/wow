@@ -72,19 +72,19 @@ assert.equal(new Set(BOE.map((b) => b.id)).size, BOE.length, "dubblett i BOE");
 // Fel id eller en avbruten hämtning tappade AH-priset tyst, och gränsen blev den gamla från betan.
 for (const [id, p] of Object.entries(AH)) assert.ok(p > 0 && BOE.some((b) => b.id === +id), `AH ${id}: inget pris eller inget sådant föremål`);
 assert.ok(Object.keys(AH).length > BOE.length / 2, "AH ser halvhämtad ut");
-assert.equal(BOE.filter((b) => b.fa && b.ah).length, 2, "FA pekar på ett föremål utan AH-pris");
+assert.equal(BOE.filter((b) => b.fa && b.ah).length, 4, "FA pekar på ett föremål utan AH-pris");
 assert.throws(() => pris(undefined), /pris saknas/, "ett pris som saknas får inte bli 0");
 // 129.92 * 10000 blir 1299199,99... i flyttal och visades som "99.99999999976717 k".
 for (const b of BOE) assert.ok(!b.beta || Number.isInteger(b.beta), `${b.vad}: betapriset måste vara hela koppar`);
 assert.equal(pris(BOE.find((b) => b.vad === "Warchief Kilt").beta), "129 g 92 s");
-assert.equal(golv(BOE.find((b) => b.vad === "Staff of Jordan")), 920000); // AH 184 g går före betans 250 g
+assert.equal(golv(BOE.find((b) => b.vad === "Staff of Jordan")), 1170000); // AH 234 g går före betans 250 g
 assert.equal(golv({ beta: 1771200 }), 885600); // ingen på AH: halva betapriset
 assert.equal(golv(BOE.find((b) => b.vad === "Cloak of Flames")), 5000000);
-assert.equal(golv(BOE.find((b) => b.vad === "Flurry Axe")), 2103000); // AH går före grans
+assert.equal(golv(BOE.find((b) => b.vad === "Flurry Axe")), 2195000); // AH går före grans
 // Färre än tre annonser styr inte gränsen: betapriset gör det, annars grans.
 assert.equal(golv({ ah: 100, beta: 40000, fa: true }), 20000);
 assert.equal(golv({ ah: 100, grans: 25, fa: true }), 250000);
-assert.equal(golv(BOE.find((b) => b.vad === "Mantle of Thieves")), 801500, "två annonser den 23 dec");
+assert.equal(golv(BOE.find((b) => b.vad === "Pattern: Belt of the Archmage")), 5000000, "två annonser den 2 jan");
 assert.equal(pris(1559980000), "155 998 g");
 assert.equal(new Set(GEAR.map((r) => r[2])).size, GEAR.length, "dubblett i GEAR");
 for (const [niva, , id, , krav] of GEAR) { const [fran, till] = niva.split(" till ").map(Number); assert.ok(id && krav >= fran && krav <= till, `${id}: nivå`); }
@@ -118,11 +118,11 @@ assert.equal(kopSlut("Black Lotus", "2026-12-04"), "Köpperioden slutade 3 dec")
 assert.ok(HANDEL.every((r) => kopSlut(r.vad, "2027-01-31")));
 // Tillverkning: kalkylerna ska stämma mot recepten, och försäljning måste ge vinst.
 const kostnad = (vad) => RECEPT.find((r) => r.vad === vad).kostnad;
-assert.equal(kostnad("Bronze Framework"), 652);
-assert.equal(kostnad("Bronze Tube"), 546);
+assert.equal(kostnad("Bronze Framework"), 620);
+assert.equal(kostnad("Bronze Tube"), 518);
 // Riktpris är AH-medianen avrundad, maxpris hälften nedåt: under 1 g till 10 k, annars till hela silver.
-assert.deepEqual(rikt("Pristine Leather"), { salj: 320, kop: 160 });
-assert.deepEqual(rikt("Black Lotus"), { salj: 100500, kop: 50200 }); // maxpriset avrundas nedåt
+assert.deepEqual(rikt("Pristine Leather"), { salj: 280, kop: 140 });
+assert.deepEqual(rikt("Black Lotus"), { salj: 83500, kop: 41700 }); // maxpriset avrundas nedåt
 // Bockens nyckel: nya priser och antal behåller bocken.
 assert.equal(bockId("p", "Köp 20 <a href=\"x\">Linen</a> för högst 4 g 50 s [plats:bank]"), bockId("p", "Köp 5 <a>Linen</a> för högst 1 g 5 k"));
 assert.equal(bockId("plan", "Sälj Bronze Tube 15 s eller mer"), "plan-salj-bronze-tube-eller-mer");
@@ -153,7 +153,7 @@ assert.equal(wh("item", 4371), "https://www.wowhead.com/forever/item=4371");
 const html = readFileSync(new URL("./index.html", import.meta.url), "utf8");
 // Affärer står som HTML och Tillverkning ritas ur RECEPT: samma vara ska ha samma kostnad och AH-pris på båda ställena (24 nov sade de 5 s 6 k och 8 s 31 k för Bronze Tube).
 const affarer = html.match(/<table data-sort-key="affarer">[\s\S]*?<\/table>/)[0];
-for (const vad of ["Bronze Tube", "Bronze Framework", "Gyrochronatom"]) {
+for (const vad of ["Bronze Tube", "Bronze Framework"]) {
   const r = RECEPT.find((x) => x.vad === vad), tr = affarer.split("<tr>").find((x) => x.startsWith(`<td><strong>${vad}</strong>`));
   assert.ok(tr.includes(`<td data-sort-value="${r.kostnad}">`) && tr.includes(`${pris(r.salj)} på AH`), `${vad}: Affärer och Tillverkning har olika priser`);
 }
@@ -326,7 +326,7 @@ assert.match(readFileSync(new URL("./app.js", import.meta.url), "utf8"), /<input
 assert.deepEqual([1, 10, 19, 20, 30, 40, 50, 60].map(farg), ["#7ee07e", "#7ee07e", "#7ee07e", "#d8e26a", "#ffcf6b", "#ff9f5a", "#ff6b6b", "#ff6b6b"]);
 
 // Här är du nu: varje nivå har en fas i tidslinjen, en grupp i Köp och sälj och råd för varje karaktär. Gränsnivån hör till den övre.
-assert.deepEqual([1, 9, 10, 20, 39, 40, 59, 60].map((n) => pa(PHASES, n).map((f) => f.nar).join("+")), ["Nivå 1 till 10", "Nivå 1 till 10", "Nivå 10 till 20", "Nivå 20 till 30", "Nivå 30 till 40", "Nivå 40 till 50", "Nivå 50 till 60", "60 till 9 dec+9 dec och framåt"]);
+assert.deepEqual([1, 9, 10, 20, 39, 40, 59, 60].map((n) => pa(PHASES, n).map((f) => f.nar).join("+")), ["Nivå 1 till 10", "Nivå 1 till 10", "Nivå 10 till 20", "Nivå 20 till 30", "Nivå 30 till 40", "Nivå 40 till 50", "Nivå 50 till 60", "Nivå 60+Nivå 60, raids"]);
 assert.deepEqual([1, 19, 20, 60].map((n) => pa(PLAN, n)[0].fas), ["Nivå 1 till 20", "Nivå 1 till 20", "Nivå 20 till 30", "Nivå 60 till raid"]);
 for (let n = 1; n <= 60; n++) {
   assert.equal(pa(PHASES, n).length, n === 60 ? 2 : 1, `nivå ${n}: fas`);
@@ -562,13 +562,13 @@ const domPa = (p, niva, idag = "2026-12-30") => dom(p, niva, { pris, golv, passe
 const fyndkort = (namn, niva = {}, idag) => { const [p] = sokForemal(idx, namn).traffar; assert.equal(p?.namn, namn); const d = domPa(p, niva, idag); return [d.rubrik, ...d.skal.map(([t]) => t)]; };
 assert.equal(new Set(idx.map((p) => p.nyckel)).size, idx.length, "samma föremål i två poster");
 for (const p of idx) assert.ok(/^[A-Z][^åäö]*$/.test(p.namn) && p.namn.length < 45 && !/ och$/.test(p.namn), `${p.namn}: en mening eller en avhuggen cell blev ett namn`);
-assert.ok(html.includes(`<th>AH ${AHDAG.slice(0, 6)}</th>`), "AHDAG och kolumnen i Dyra föremål har olika datum");
+assert.ok(html.includes(`<th>AH ${AHDAG.match(/^\d+ .../)[0]}</th>`), "AHDAG och kolumnen i Dyra föremål har olika datum");
 // a: dyra föremål.
 for (const b of BOE) assert.ok([`Sälj inte under ${pris(golv(b))}. Aldrig till vendor.`, `Behåll åt Mage, eller sälj för minst ${pris(golv(b))}. Aldrig till vendor.`].includes(domPa(idx.find((x) => x.id === b.id), {}).rubrik), b.vad);
-assert.deepEqual(fyndkort("Staff of Jordan"), ["Behåll åt Mage, eller sälj för minst 92 g. Aldrig till vendor.", "Mage: vapen, nivå 35. BoE", "AH 23 december: 183 g 99 s 99 k"]);
-assert.deepEqual(fyndkort("Staff of Jordan", { mage: 60 }).slice(0, 2), ["Sälj inte under 92 g. Aldrig till vendor.", "Mage är nivå 60, det här är för nivå 35"]);
-assert.match(fyndkort("Cloak of Flames")[1], /Färre än tre låg ute/);
-assert.equal(fyndkort("Plans: Sulfuron Hammer")[2], "Låg inte ute på AH 23 december");
+assert.deepEqual(fyndkort("Staff of Jordan"), ["Behåll åt Mage, eller sälj för minst 117 g. Aldrig till vendor.", "Mage: vapen, nivå 35. BoE", "AH 2 januari: 234 g"]);
+assert.deepEqual(fyndkort("Staff of Jordan", { mage: 60 }).slice(0, 2), ["Sälj inte under 117 g. Aldrig till vendor.", "Mage är nivå 60, det här är för nivå 35"]);
+assert.ok(fyndkort("Plans: Lionheart Helm").some((t) => /Färre än tre låg ute/.test(t)));
+assert.equal(fyndkort("Plans: Sulfuron Hammer")[2], "Låg inte ute på AH 2 januari");
 // b: utrustning. Tio nivåer över kravet räknas än, elva inte. Utan krav (Rogue) räknas från den högsta dungeonens övre nivå.
 assert.deepEqual(fyndkort("Robe"), ["Behåll åt Mage och Warrior", "Mage: bröst, nivå 17. Boss", "Warrior: bröst, nivå 40. Quest"], "dungeonraden behövs inte när listan har föremålet");
 assert.equal(fyndkort("Robe", { mage: 27 })[0], "Behåll åt Mage och Warrior");
@@ -583,12 +583,12 @@ assert.deepEqual(fyndkort("Linen Cloth").slice(0, 3), ["Material till Engineerin
 assert.deepEqual(fyndkort("Khadgar's Whisker").slice(0, 2), ["Material till Alchemy", "Alchemy 243 till 250. Inköpslistan: 21 st"]);
 assert.deepEqual([fyndkort("Arcane Crystal")[0], fyndkort("Arcane Crystal").at(-1)], ["Material till Alchemy", `Annars: sälj på AH, riktpris ${pris(rikt("Arcane Crystal").salj)}. Köp inte fler. Köpperioden slutade 3 dec`]);
 // d: varor med riktpris, före och efter periodens slut.
-assert.deepEqual(fyndkort("Pristine Leather"), ["Sälj på AH, riktpris 3 s 20 k", "Köp inte fler. Köpperioden slutade 26 nov"]);
+assert.deepEqual(fyndkort("Pristine Leather"), ["Sälj på AH, riktpris 2 s 80 k", "Köp inte fler. Köpperioden slutade 26 nov"]);
 assert.deepEqual(fyndkort("Heart of Fire", {}, "2026-12-05"), [`Sälj på AH, riktpris ${pris(rikt("Heart of Fire").salj)}`, "Köp inte fler. Köpperioden slutade 1 dec"]);
 for (const [vara, sista] of [["Heart of Fire", "16 dec"], ["Elemental Fire", "16 dec"], ["Dreamfoil", "16 dec"], ["Waylaid Crate", "26 nov"]]) assert.deepEqual(fyndkort(vara), ["Säljperioden är slut", `Perioden slutade ${sista}. Kolla AH innan du säljer det du har kvar`]);
 // e: det du tillverkar. f: vem som kan lära sig receptet.
-assert.ok(fyndkort("Bronze Tube").includes("Engineering 105: kostar 5 s 46 k, säljs för 5 s 55 k"));
-assert.deepEqual(fyndkort("Plans: Arcanite Reaper").slice(0, 2), ["Sälj inte under 1 g 25 s. Aldrig till vendor.", "Warrior kan lära sig den på Blacksmithing 300"]);
+assert.ok(fyndkort("Bronze Tube").includes("Engineering 105: kostar 5 s 18 k, säljs för 5 s 93 k"));
+assert.deepEqual(fyndkort("Plans: Arcanite Reaper").slice(0, 2), ["Sälj inte under 1 g 50 s. Aldrig till vendor.", "Warrior kan lära sig den på Blacksmithing 300"]);
 for (const b of BOE.filter((x) => x.typ === "Recept")) assert.match(fyndkort(b.vad)[1], b.krav.startsWith("Alchemy") ? /^Kräver Alchemy/ : /^(Mage|Warlock|Warrior|Hunter) kan lära sig den på/, b.vad);
 // Det som bara samlas eller bara nämns på sidan har också ett kort. g: resten har inget.
 assert.deepEqual([fyndkort("Tin Ore")[0], fyndkort("Copper Ore")[0]], ["Behåll till eget bruk", "Sälj på AH: över 2 gånger vendor"]);

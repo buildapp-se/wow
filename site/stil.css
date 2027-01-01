@@ -369,3 +369,24 @@ ol.steg li { padding-left: 4px; }
 #dlista tr.vald td { background: rgba(255, 207, 107, .18); }
 .dniva input { width: 5em; min-height: 44px; font: inherit; }
 .dvald { grid-column: 1 / -1; min-height: 1.55em; margin: 0; }
+
+/* Mage 53 till 60: fakta på en rad, sedan stegen bredvid kartan */
+.grindplats { padding: 0; }
+.grindplats + .grindplats { margin-top: 48px; }
+.grindfakta { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); margin: 0 0 1em; border: 1px solid var(--linje); background: var(--papper-2); }
+.grindfakta > div { padding: 10px 14px; }
+.grindfakta dt { color: var(--mässing); font: 600 1.15rem "Barlow Condensed", sans-serif; }
+.grindfakta dd { margin: 0; line-height: 1.35; }
+.grinddel { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 0 32px; align-items: start; }
+.grinddel ol { margin-top: .6em; padding-left: 1.3em; }
+#grind li .plats, #behall .plats { display: inline-block; min-height: 0; margin: -10px 0; padding: 10px 0; }
+#grind td, #grind td:first-child { min-width: 84px; }
+#grind td:nth-child(2) { min-width: 140px; }
+@media (max-width: 680px) { .grindfakta > div { display: grid; grid-template-columns: 5em minmax(0, 1fr); padding: 6px 14px; } }
+/* Utsnitt av zonkartan: nålarna behåller sin storlek */
+.utsnitt { overflow: hidden; }
+.kruta { position: relative; transform-origin: 0 0; }
+.kruta .pin { transform: scale(calc(1 / var(--z))); }
+.kruta :is(.rutt-linje, .nod) { stroke-width: calc(.55px / var(--z)); }
+#behall td:last-child { min-width: 250px; } /* smalare gav höga rader med tomrum på mobil */
+#grind :is(p, li, dd) .mynt { margin-right: .04em; }

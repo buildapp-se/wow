@@ -62,6 +62,16 @@ export const RECEPT = [
 // Klassträning i budget: summorna för Magen i TRANING (site/traning.js), det som är värt att köpa utan talangranker, avrundat. Testet fäller om de skiljer sig.
 // Platser på kartan. Koordinater och zon-id från Wowheads Forever-data 2026-11-02.
 export const PLATSER = {
+  maginor: { namn: "Maginor Dumas", zon: 1519, zonNamn: "Stormwind", x: 49.2, y: 87.4, npc: 331 },
+  garion: { namn: "Garion Wendell", zon: 1519, zonNamn: "Stormwind", x: 49, y: 86.4, npc: 211033 },
+  archesonus: { namn: "Royal Historian Archesonus", zon: 1537, zonNamn: "Ironforge", x: 38.6, y: 55.4, npc: 8879 },
+  talonaxe: { namn: "Gryphon Master Talonaxe", zon: 47, zonNamn: "The Hinterlands", x: 9.8, y: 44.4, npc: 5636 },
+  ekkal: { namn: "Ekkal", zon: 16, zonNamn: "Azshara", x: 42, y: 38.9, url: "https://www.wowhead.com/forever/quest=97327" },
+  salfa: { namn: "Salfa", zon: 618, zonNamn: "Winterspring", x: 27.8, y: 34.4, npc: 11556 },
+  grazle: { namn: "Grazle", zon: 361, zonNamn: "Felwood", x: 51, y: 85, npc: 11554 },
+  nafien: { namn: "Nafien", zon: 361, zonNamn: "Felwood", x: 64.8, y: 8.2, npc: 15395 },
+  meilosh: { namn: "Meilosh", zon: 361, zonNamn: "Felwood", x: 65.4, y: 2.8, npc: 11557 },
+  everlook: { namn: "Everlook", zon: 618, zonNamn: "Winterspring", x: 62.2, y: 36.4, npc: 11138 },
   ahSw: { namn: "AH Stormwind", zon: 1519, zonNamn: "Stormwind", x: 53.2, y: 60.4, npc: 8670 },
   ahIf: { namn: "AH Ironforge", zon: 1537, zonNamn: "Ironforge", x: 24.2, y: 74.4, npc: 8720 },
   billibub: { namn: "Billibub Cogspinner", zon: 1519, zonNamn: "Stormwind", x: 55.2, y: 7.4, npc: 5519 },

@@ -3,6 +3,7 @@ import { PHASES, PLAN, PLATSER, RUTTER, BOE, AHDAG, golv, GANTT, MILSTOLPAR, REC
 import { initSortable, sortable } from "./sortable.js?v=dev";
 import { GEAR } from "./mage.js?v=dev";
 import { HUNTERGEAR } from "./hunter.js?v=dev";
+import { GRINDDAG, GRINDSTEG, BEHALL, BRYGGA, ENCHANTS, FORBRUKNING, perTimme, GRIND } from "./grind.js?v=dev";
 import { GIVARE, DUNGEONQUESTS } from "./quests.js?v=dev";
 import { TRANING, LAST } from "./traning.js?v=dev";
 import { ZONER, FLYG, LASTZON } from "./zoner.js?v=dev";
@@ -72,17 +73,17 @@ $("#recept tbody").innerHTML = RECEPT.map((r) => `<tr>
 const zonbild = (zon) => `https://wow.zamimg.com/images/wow/classicplus/maps/enus/zoom/${zon}.jpg`;
 const platsUrl = (p) => p.url ?? wh("npc", p.npc);
 const knapp = (typ, id, text) => `<button type="button" class="plats" data-${typ}="${id}">${text}</button>`;
-const karta = (zon, zonNamn, { linje = [], stang = false, noder = [], nalar = [] }) => {
+const karta = (zon, zonNamn, { linje = [], stang = false, noder = [], nalar = [], ruta: [rx, ry, z] = [0, 0, 1] }) => {
   const pts = linje.map(([x, y]) => `${x * 1.5},${y}`).join(" ");
-  return `<figure class="karta"><div class="kbild">
+  return `<figure class="karta"><div class="kbild${z > 1 ? " utsnitt" : ""}"><div class="kruta" style="--z:${z};transform:scale(${z}) translate(${-rx}%,${-ry}%)">
     <img src="${zonbild(zon)}" width="772" height="515" alt="Karta över ${zonNamn}" loading="lazy">
     <svg viewBox="0 0 150 100" aria-hidden="true">
       <defs><marker id="pil${zon}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 1 L9 5 L0 9 z" class="pil"/></marker></defs>
       ${linje.length > 1 ? `<${stang ? "polygon" : "polyline"} points="${pts}" class="rutt-linje" marker-mid="url(#pil${zon})"/>` : ""}
-      ${noder.map(([x, y]) => `<circle cx="${x * 1.5}" cy="${y}" r=".9" class="nod"/>`).join("")}
+      ${noder.map(([x, y]) => `<circle cx="${x * 1.5}" cy="${y}" r="${z > 1 ? 1.5 / z : .9}" class="nod"/>`).join("")}
     </svg>
     ${nalar.map((n) => `<a class="pin" href="${n.url}" rel="noopener" style="left:${n.x}%;top:${n.y}%" aria-label="${n.text}">${n.nr}</a>`).join("")}
-  </div><figcaption>${zonNamn}</figcaption></figure>`;
+  </div></div><figcaption>${zonNamn}</figcaption></figure>`;
 };
 const ruttHtml = (r) => {
   if (r.noder) {
@@ -138,6 +139,22 @@ $("#plan tbody").innerHTML = PLAN.map((f, n) => {
     <td>${r.salj ? pris(r.salj) : r.saljText ?? ""}</td><td>${r.kop && r.salj ? pris(r.salj - r.kop) : ""}</td>
     <td>${varCell(r)}</td><td>${r.nar ?? ""}</td></tr>`).join("");
 }).join("");
+
+// Mage 53 till 60
+const lank = (id, namn, typ = "item") => `<a href="${wh(typ, id)}" rel="noopener"><strong>${namn}</strong></a>`;
+$("#grindsteg").innerHTML = GRINDSTEG.map((t) => box(bockId("grind", t), lankar(t))).join("");
+$("#grindplatser").innerHTML = GRIND.map((g) => {
+  const noder = g.noder.split(",").map((p) => p.split(" ").map(Number));
+  return `<section class="grindplats"><h3 id="grind-${g.id}">${g.rubrik}</h3><dl class="grindfakta">${g.fakta.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
+    <div class="grinddel"><ol>${g.gor.map((t) => `<li>${lankar(t)}</li>`).join("")}<li>Skriv <code>/way ${g.way}</code> med TomTom för att hitta lägret.</li></ol>
+    ${karta(g.zon, `${g.zonNamn}. Gula punkter är malm, linjen är ordningen. Gå runt berg och vatten.`, { linje: noder, stang: true, noder, ruta: g.ruta, nalar: g.nalar.map((id, i) => ({ x: PLATSER[id].x, y: PLATSER[id].y, nr: i + 1, text: PLATSER[id].namn, url: platsUrl(PLATSER[id]) })) })}</div></section>`;
+}).join("");
+$("#behall").innerHTML = BEHALL.map(([plats, id, namn, niva, stats, var_, e]) => `<tr><td>${plats}</td><td>${lank(id, namn)}<br><small>${stats}</small></td><td>${e ? `${ENCHANTS[e].namn}<br><small>${pris(ENCHANTS[e].kostnad)}</small>` : "Inget"}</td><td>${niva}</td><td>${lankar(var_)}</td></tr>`).join("");
+$("#brygga").innerHTML = BRYGGA.map(([plats, id, namn, niva, stats, p]) => `<tr><td>${plats}</td><td>${lank(id, namn)}<br><small>${stats}</small></td><td>${niva}</td><td data-sort-value="${p}">${pris(p)}</td></tr>`).join("");
+$("#grindenchants").innerHTML = Object.values(ENCHANTS).map((e) => `<tr><td>${lank(e.id, e.namn, e.typ)}</td><td>${e.pa}</td><td>${e.ger}</td><td>${e.mat}</td><td data-sort-value="${e.kostnad}">${pris(e.kostnad)}</td></tr>`).join("");
+$("#forbrukning").innerHTML = FORBRUKNING.map((r) => `<tr><td>${r[0]}</td><td>${lank(r[1], r[2])}<br><small>${r[4]}</small></td><td>${r[3] || ""}</td><td data-sort-value="${r[5] || ""}">${r[5] ? pris(r[5]) : "Gör själv"}</td><td class="belopp" data-sort-value="${perTimme(r) || ""}">${perTimme(r) ? pris(perTimme(r)) : ""}</td><td>${r[7]}</td></tr>`).join("");
+$("#grindsumma").innerHTML = `Kör alla fyra under Alltid på. Det kostar ${pris(FORBRUKNING.filter((r) => r[0] === "Alltid på").reduce((a, r) => a + perTimme(r), 0))} i timmen. Priserna är från den ${GRINDDAG}.`;
+document.querySelectorAll(".grinddag").forEach((s) => { s.textContent = GRINDDAG; });
 
 // Rutterna
 chips($("#val-rutt"), "rutt", RUTTER.map((r) => [r.id, r.namn]), "dagens");
@@ -358,6 +375,7 @@ const jagSvar = (vem, n, med, m) => {
   return `${med ? zonkort : ""}${med ? ihopSvar([[vem, n], [med, m]]) : ""}${skott ? `<div class="vapen"><h3>Ditt vapen</h3>${ettVapen("Nu", skott.nu)}${ettVapen("Nästa", skott.nasta)}</div>` : ""}${med ? "" : zonkort}<div class="tranare" id="tranare"></div>${kvallSvar(vem, n, ihop.length ? ihop : dungeons, med)}<div><h3>Gör nu</h3>
     ${mage ? `${faser.map((f) => fasBockar.get(f)).join("")}<h4 class="inte">Gör inte</h4>${lista(faser.flatMap((f) => f.inte))}` : lista(pa(TIPS[vem], n).map((t) => t.text))}
     ${nytt.length ? `<h4>Nyligen öppnat</h4>${lista(nytt.map((s) => `Nivå ${s.niva}: ${s.text}`))}` : ""}
+    ${mage && n >= 53 ? vidare("#grind", "Grind, föremål och förbrukning för nivå 53 till 60") : ""}
     ${vem === "warlock" || vem === "rogue" ? vidare("#roadmap-main-och-alts", "Main och alts: jobb och yrken") : ""}
     ${vidare(`#handel-plan-${PLAN.indexOf(pa(PLAN, n)[0])}`, mage || vem === "warlock" ? "Köp och sälj på din nivå" : "Handel på din nivå (main och bank-alt)")}</div>
   ${ihop.length ? "" : `<div><h3>Dungeons för nivå ${n}</h3>
@@ -518,7 +536,7 @@ for (const h of ["wheel", "pointerdown", "keydown", "hashchange"]) addEventListe
 let vila;
 addEventListener("scroll", () => { clearTimeout(vila); vila = setTimeout(() => { if (!laddar) history.replaceState({ y: scrollY }, ""); }, 200); }, { passive: true });
 
-for (const id of ["handel", "roadmap", "mal", "missa"]) mynt(document.getElementById(id));
+for (const id of ["handel", "roadmap", "mal", "missa", "grind"]) mynt(document.getElementById(id));
 initSortable();
 $("#gear-hunter tbody").innerHTML = HUNTERGEAR.map(([plats, id, namn, krav, stats, kalla, dungeon]) => `<tr><td>${krav < 10 ? "1 till 9" : krav < 50 ? `${krav - krav % 10} till ${krav - krav % 10 + 9}` : "50 till 60"}</td><td>${plats}</td><td><a href="${wh("item", id)}" rel="noopener"><strong>${namn}</strong></a></td><td>${krav}</td><td>${stats}</td><td>${dungeon ? `${kalla}, ${dungeon}` : kalla}</td></tr>`).join("");
 // Hunterkolumnen i Droppar och quests, sist av karaktärerna: DROPPKOLUMN räknar kolumnerna före den.

@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { PERKS, CLASSES, GOALS, CHALLENGES, buildFor, buildError, stegFor } from "./data.js";
 import { GEAR } from "./mage.js";
 import { HUNTERGEAR } from "./hunter.js";
+import { GRINDSTEG, BEHALL, BRYGGA, ENCHANTS, FORBRUKNING, perTimme, GRIND } from "./grind.js";
 import { numberOf, cellValue, compareValues, orderedRows, sortable, initSortable } from "./sortable.js";
 import { wh, HANDEL, PLAN, PLATSER, RUTTER, BOE, AH, AHDAG, golv, PHASES, RECEPT, GANTT, MILSTOLPAR, START, SLUT, passerad, kopSlut, dag, pct, datum, pris, rikt, bockId, DUNGEONKARTA, TIPS, STEG, IHOP } from "./plan.js";
 import { GIVARE, DUNGEONQUESTS } from "./quests.js";
@@ -87,6 +88,15 @@ assert.equal(golv(BOE.find((b) => b.vad === "Mantle of Thieves")), 801500, "två
 assert.equal(pris(1559980000), "155 998 g");
 assert.equal(new Set(GEAR.map((r) => r[2])).size, GEAR.length, "dubblett i GEAR");
 for (const [niva, , id, , krav] of GEAR) { const [fran, till] = niva.split(" till ").map(Number); assert.ok(id && krav >= fran && krav <= till, `${id}: nivå`); }
+// Mage 53 till 60: kartknappar, enchants och noder måste finnas, annars kastar app.js och sidan blir tom.
+for (const t of [...GRINDSTEG, ...BEHALL.map((r) => r[5]), ...GRIND.flatMap((g) => g.gor)]) for (const [, id] of t.matchAll(/\[plats:(\w+)\]/g)) assert.ok(PLATSER[id], id);
+for (const g of GRIND) { for (const id of g.nalar) assert.equal(PLATSER[id].zon, g.zon, id); for (const n of g.noder.split(",")) assert.match(n, /^\d+ \d+$/, g.id); }
+for (const r of BEHALL) assert.ok(r.length === 7 && r[3] <= 55 && (!r[6] || ENCHANTS[r[6]]), r[2]);
+for (const r of BRYGGA) assert.ok(r[3] <= 53 && r[5] > 0, r[2]);
+assert.equal(new Set([...BEHALL, ...BRYGGA, ...FORBRUKNING].map((r) => r[1])).size, BEHALL.length + BRYGGA.length + FORBRUKNING.length, "dubblett i grind.js");
+assert.equal(perTimme(FORBRUKNING.find((r) => r[2] === "Wizard Oil")), 2840);
+assert.equal(new Set(GRINDSTEG.map((t) => bockId("grind", t))).size, GRINDSTEG.length, "två bockar med samma nyckel");
+
 // Schemat: allt som säljs ska finnas där, och köp måste börja före försäljning.
 const varor = GANTT.flatMap((r) => r.varor);
 for (const h of HANDEL.filter((x) => x.salj)) assert.ok(varor.includes(h.vad), `${h.vad} saknas i schemat`);
@@ -187,7 +197,7 @@ assert.match(html, /stil\.css\?v=dev/);
 assert.match(html, /<p id="laddfel"/);
 assert.match(readFileSync(new URL("./app.js", import.meta.url), "utf8").trimEnd(), /\$\("#laddfel"\)\.remove\(\);$/);
 const importer = readFileSync(new URL("./app.js", import.meta.url), "utf8").match(/from "\.\/[a-z]+\.js\?v=dev"/g);
-assert.equal(importer.length, 9);
+assert.equal(importer.length, 10);
 // app.js rör DOM:en och körs aldrig här: ett stavfel gav en tom sida med grön publicering. Syntax, importerade namn och id:n prövas därför.
 const app = readFileSync(new URL("./app.js", import.meta.url), "utf8");
 execFileSync(process.execPath, ["--check", fileURLToPath(new URL("./app.js", import.meta.url))]);

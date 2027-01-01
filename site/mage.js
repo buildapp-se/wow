@@ -79,7 +79,7 @@ export const GEAR = [
   ["50 till 60", "Hals", 22149, "Beads of Ogre Mojo", 58, 12, "Quest: Falrin's Vendetta"],
   ["50 till 60", "Hals", 23125, "Chains of the Lich", 55, "", "Balzaphon, Stratholme"],
   ["50 till 60", "Axlar", 13867, "Runecloth Shoulders", 56, 15, "Bank-alten, Tailoring"],
-  ["50 till 60", "Axlar", 19050, "Mantle of the Timbermaw", 56, 13, "Köp på AH (280 g den 2 januari). Receptet fanns inte på AH; i Classic kräver det rykte hos Timbermaw Hold"],
+  ["50 till 60", "Axlar", 19050, "Mantle of the Timbermaw", 56, 13, "Köp på AH (280 g den 2 januari)"],
   ["50 till 60", "Handled", 18263, "Flarecore Wraps", 60, 8, "Bank-alten, om du får receptet: Molten Core 1,2 %. Annars AH"],
   ["50 till 60", "Handled", 254123, "Runecloth Cuffs", 52, 10, "Bank-alten, Tailoring"],
   ["50 till 60", "Händer", 14146, "Gloves of Spell Mastery", 57, 10, "Bank-alten, om du får receptet: världsbossar under 2 %. Annars AH"],

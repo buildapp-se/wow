@@ -464,9 +464,14 @@ Prövat utan fel: bockar och val från före ändringen, omladdning (också mitt
 
 Fälla: sidan scrollar mjukt, så fokus måste mätas runt en sekund efter tangenten. Skript i `%TEMP%\aifabriken-lanes\forska16-prov-wow\`: `use.mjs <chromium|webkit> <mapp eller adress> [namn]`.
 
-## 2027-01-02: Mage 53 till 60 (Claude, worktree `_wt/wow-mage53`, gren `bygg/mage53`): pågår
+## 2027-01-02: Mage 53 till 60 (Claude, worktree `_wt/wow-mage53`, gren `bygg/mage53`): klar
 
-Ny vy med utrustning att enchanta, consumables och grindplatser. Parallellt granskar en agent all befintlig text och data i worktree `_wt/wow-granska`, gren `granska/2027-01-02`.
+Ny vy `#grind` med data i `site/grind.js`. Föremål, droppar, noder och npc:er är lästa ur Wowheads Forever-data, priserna ur wow.gg (EU Alliance PvE) 2 januari. En oberoende agent granskade förslag och design; dess fynd är kontrollerade och införda (bättre tröja, byxor och handskar, Blackmaw Hold, questens val mellan vapen och halsband, kort i stället för tabell på mobil).
+
+- Från Magens nivå 53 tar kortet Utrustning i "Här är du nu" sina rader ur `BEHALL`, inte ur `GEAR`.
+- `karta()` kan visa ett utsnitt: `ruta: [x, y, förstoring]`.
+- Felwood har inga malmnoder i Forever-datan. Azshara har 58 Rich Thorium, 89 Mithril och 85 Truesilver, Winterspring 68 Rich och 49 Small Thorium.
+- Inte provat i spelet: guld per timme (beräknat cirka 18 g, en klockad timme 60 g i Azshara) och om egen alt kan förtrolla bundna föremål.
 
 ## 2027-01-02: granskning av hela sidan (agent, worktree `_wt/wow-granska`, gren `granska/2027-01-02`): klar, inte utlagd
 

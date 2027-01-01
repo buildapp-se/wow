@@ -3,7 +3,7 @@ import { PHASES, PLAN, PLATSER, RUTTER, BOE, AHDAG, golv, GANTT, MILSTOLPAR, REC
 import { initSortable, sortable } from "./sortable.js?v=dev";
 import { GEAR } from "./mage.js?v=dev";
 import { HUNTERGEAR } from "./hunter.js?v=dev";
-import { GRINDDAG, GRINDSTEG, BEHALL, BRYGGA, ENCHANTS, FORBRUKNING, perTimme, GRIND } from "./grind.js?v=dev";
+import { GRINDDAG, GRINDSTEG, BEHALL, ENCHANTS, FORBRUKNING, perTimme, GRIND } from "./grind.js?v=dev";
 import { GIVARE, DUNGEONQUESTS } from "./quests.js?v=dev";
 import { TRANING, LAST } from "./traning.js?v=dev";
 import { ZONER, FLYG, LASTZON } from "./zoner.js?v=dev";
@@ -146,13 +146,13 @@ $("#grindsteg").innerHTML = GRINDSTEG.map((t) => box(bockId("grind", t), lankar(
 $("#grindplatser").innerHTML = GRIND.map((g) => {
   const noder = g.noder.split(",").map((p) => p.split(" ").map(Number));
   return `<section class="grindplats"><h3 id="grind-${g.id}">${g.rubrik}</h3><dl class="grindfakta">${g.fakta.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
-    <div class="grinddel"><ol>${g.gor.map((t) => `<li>${lankar(t)}</li>`).join("")}<li>Skriv <code>/way ${g.way}</code> med TomTom för att hitta lägret.</li></ol>
-    ${karta(g.zon, `${g.zonNamn}. Gula punkter är malm, linjen är ordningen. Gå runt berg och vatten.`, { linje: noder, stang: true, noder, ruta: g.ruta, nalar: g.nalar.map((id, i) => ({ x: PLATSER[id].x, y: PLATSER[id].y, nr: i + 1, text: PLATSER[id].namn, url: platsUrl(PLATSER[id]) })) })}</div></section>`;
+    <div class="grinddel"><ol>${g.gor.map((t) => `<li>${lankar(t)}</li>`).join("")}</ol>
+    ${karta(g.zon, `${g.zonNamn}. ${g.bildtext} Små punkter är malm, linjen är ordningen. Gå runt berg och vatten.`, { linje: noder, stang: true, noder, ruta: g.ruta, nalar: g.nalar.map((id, i) => ({ x: PLATSER[id].x, y: PLATSER[id].y, nr: i + 1, text: PLATSER[id].namn, url: platsUrl(PLATSER[id]) })) })}</div></section>`;
 }).join("");
-$("#behall").innerHTML = BEHALL.map(([plats, id, namn, niva, stats, var_, e]) => `<tr><td>${plats}</td><td>${lank(id, namn)}<br><small>${stats}</small></td><td>${e ? `${ENCHANTS[e].namn}<br><small>${pris(ENCHANTS[e].kostnad)}</small>` : "Inget"}</td><td>${niva}</td><td>${lankar(var_)}</td></tr>`).join("");
-$("#brygga").innerHTML = BRYGGA.map(([plats, id, namn, niva, stats, p]) => `<tr><td>${plats}</td><td>${lank(id, namn)}<br><small>${stats}</small></td><td>${niva}</td><td data-sort-value="${p}">${pris(p)}</td></tr>`).join("");
-$("#grindenchants").innerHTML = Object.values(ENCHANTS).map((e) => `<tr><td>${lank(e.id, e.namn, e.typ)}</td><td>${e.pa}</td><td>${e.ger}</td><td>${e.mat}</td><td data-sort-value="${e.kostnad}">${pris(e.kostnad)}</td></tr>`).join("");
-$("#forbrukning").innerHTML = FORBRUKNING.map((r) => `<tr><td>${r[0]}</td><td>${lank(r[1], r[2])}<br><small>${r[4]}</small></td><td>${r[3] || ""}</td><td data-sort-value="${r[5] || ""}">${r[5] ? pris(r[5]) : "Gör själv"}</td><td class="belopp" data-sort-value="${perTimme(r) || ""}">${perTimme(r) ? pris(perTimme(r)) : ""}</td><td>${r[7]}</td></tr>`).join("");
+const ihopProcent = (t) => t.replace(/ %/g, "\u00a0%");
+$("#behall").innerHTML = BEHALL.map(([plats, id, namn, niva, stats, var_, e]) => `<tr><td>${plats}</td><td>${lank(id, namn)}<br><small>${ihopProcent(stats)}</small><br>${lankar(ihopProcent(var_))}</td><td data-etikett="Enchant">${e ? `${ENCHANTS[e].namn}<br><small>${pris(ENCHANTS[e].kostnad)}</small>` : "Inget"}</td><td data-etikett="Nivå">${niva}</td></tr>`).join("");
+$("#grindenchants").innerHTML = Object.values(ENCHANTS).map((e) => `<tr><td>${lank(e.id, e.namn, e.typ)}<br><small>${e.mat}${e.krav ? `. Kräver Enchanting ${e.krav}` : ""}</small></td><td>${e.pa}<br><small>${e.ger}</small></td><td data-sort-value="${e.kostnad}">${pris(e.kostnad)}</td></tr>`).join("");
+$("#forbrukning").innerHTML = FORBRUKNING.map((r) => `<tr><td>${r[0]}</td><td>${lank(r[1], r[2])}<br><small>${r[4]}</small><br>${r[7]}</td><td data-etikett="Pris" data-sort-value="${r[5] || ""}">${r[5] ? pris(r[5]) : "Gör själv"}${r[6] && r[6] !== 60 ? `<br><small>${pris(perTimme(r))} per timme</small>` : ""}</td><td data-etikett="Nivå">${r[3] || ""}</td></tr>`).join("");
 $("#grindsumma").innerHTML = `Kör alla fyra under Alltid på. Det kostar ${pris(FORBRUKNING.filter((r) => r[0] === "Alltid på").reduce((a, r) => a + perTimme(r), 0))} i timmen. Priserna är från den ${GRINDDAG}.`;
 document.querySelectorAll(".grinddag").forEach((s) => { s.textContent = GRINDDAG; });
 
@@ -364,7 +364,7 @@ $("#jagsvar").addEventListener("click", (e) => {
 const jagSvar = (vem, n, med, m) => {
   const mage = vem === "mage", faser = pa(PHASES, n), dungeons = dungeonsPa(DUNGEONKARTA, n), ihop = med ? ihopDungeons(DUNGEONKARTA, n, m) : [], forsta = forstaDungeon(DUNGEONKARTA);
   // Tvåhandsvapnen är för Warriorn före Revenge på nivå 14.
-  const gear = (JAGGEAR[vem] ?? []).filter((r) => !r.plats.startsWith("Avstånd") && (r.plats !== "Tvåhand" || (n < 14 && r.krav < 14))), nu = gearNu(gear, n), snart = gearSnart(gear, n);
+  const gear = (mage && n >= 53 ? BEHALL.map(([plats, id, namn, krav, , var_]) => ({ plats, lank: lank(id, namn), krav, kalla: lankar(var_) })) : JAGGEAR[vem] ?? []).filter((r) => !r.plats.startsWith("Avstånd") && (r.plats !== "Tvåhand" || (n < 14 && r.krav < 14))), nu = gearNu(gear, n), snart = gearSnart(gear, n);
   const foremal = (rader) => lista(rader.map((r) => `${r.plats}: ${r.lank}, nivå ${r.krav}<small>${r.kalla}</small>`));
   // Hunterns skada sitter i avståndsvapnet: det får ett eget kort överst, så att det syns utan att scrolla på mobil.
   const skott = vem === "hunter" ? vapen(JAGGEAR.hunter, n) : null;
@@ -384,7 +384,7 @@ const jagSvar = (vem, n, med, m) => {
     ${vidare("#dungeonlista", dungeons.length > 4 ? `${dungeons.length - 4} till passar: se alla dungeons` : "Alla dungeons efter nivå")}</div>`}
   ${nu.length || snart.length ? `<div><h3>Utrustning</h3>
     ${nu.length ? `<h4>Kan bäras nu</h4>${foremal(nu)}` : ""}${snart.length ? `<h4>Snart</h4>${foremal(snart)}` : ""}
-    ${vidare(`#karaktarer-foremal-niva-for-niva-${vem}`, "Alla föremål nivå för nivå")}</div>` : ""}
+    ${mage && n >= 53 ? vidare("#grind-foremal-att-behalla-till-60", "Alla föremål att behålla till 60") : vidare(`#karaktarer-foremal-niva-for-niva-${vem}`, "Alla föremål nivå för nivå")}</div>` : ""}
   ${steg.length || n === 60 ? `<div><h3>Nästa steg</h3>
     ${n === 60 ? vidare(`#fas-${PHASES.length - 1}`, "Raids: Barrow Deeps, Hyjal och Onyxia") : `<dl>${steg.map(([niva, texter]) => `<div><dt>Nivå ${niva}</dt>${texter.map((t) => `<dd>${t}</dd>`).join("")}</div>`).join("")}</dl>`}</div>` : ""}`;
 };

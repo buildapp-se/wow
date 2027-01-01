@@ -463,3 +463,7 @@ Inga håll för wow i `elwyn-dash/fabrik/config/repo-holds.json`. Hela af09ec3 l
 Prövat utan fel: bockar och val från före ändringen, omladdning (också mitt i), två flikar, nivå 0, 61, negativ, decimal, tom och 033, par utan gemensam zon, sex karaktärsval på nivå 1 till 60 (var sjätte i WebKit), 200 % text, axe, sidscroll och byggarens 307 kontroller i båda motorerna. Stryker är inte omkört.
 
 Fälla: sidan scrollar mjukt, så fokus måste mätas runt en sekund efter tangenten. Skript i `%TEMP%\aifabriken-lanes\forska16-prov-wow\`: `use.mjs <chromium|webkit> <mapp eller adress> [namn]`.
+
+## 2027-01-02: Mage 53 till 60 (Claude, worktree `_wt/wow-mage53`, gren `bygg/mage53`): pågår
+
+Ny vy med utrustning att enchanta, consumables och grindplatser. Parallellt granskar en agent all befintlig text och data i worktree `_wt/wow-granska`, gren `granska/2027-01-02`.

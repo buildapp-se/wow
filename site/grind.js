@@ -28,16 +28,16 @@ export const DUNGEONPLAN = [
 // Körningar = 1 / dropprocent. Procent från Wowhead och foreverchanges.pro 2027-01-02, båda talen när de skiljer sig mycket. Grad: se GRADER.
 // Grupp efter MythicSims Frost-simulering 2026-12-30 (nivå 60, före raids): bast = högst 0,5 % under platsens bästa, hall = 0,7 till 1,8 % under, snart = inte med bland de bästa.
 export const BEHALL = [
-  ["Tvåhand", 944, "Elemental Mage Staff", 56, "100 Frost-skada, 26 Int", "Ersätter både vapen och offhand. Köp på AH för ungefär 375 g, men bara om du har råd med enchantet också. Utan det är den inte bättre än bra enhandsvapen och offhand", "stav", "bast", [228166, "Key to the Kingdom", 60, "Onyxia, raid", "Mycket svår", "10 %, och bara i raid"]],
-  ["Bröst", 14136, "Robe of Winter Night", 52, "40 Frost-skada, 12 Int", "Köp på AH för ungefär 44 g", "kit", "hall", [13314, "Alanna's Embrace", 57, "Ras Frostwhisper, Scholomance", "Mycket svår", "Under 2 %. Räkna med att behålla tröjan till raids"]],
-  ["Ben", 14144, "Ghostweave Pants", 53, "26 spell power, 20 Spi", "Köp på AH för ungefär 4 g 60 s", "vanta", "hall", [13170, "Skyshroud Leggings", 55, "Highlord Omokk, Lower Blackrock Spire", "Svår", "14 %, ungefär 7 körningar"]],
-  ["Handled", 254123, "Runecloth Cuffs", 52, "11 spell power, 10 Int", "Köp på AH för ungefär 1 g 60 s", "handled", "hall", [18497, "Sublime Wristguards", 55, "Guard Mol'dar och Guard Slip'kik, Dire Maul North", "Svår", "6 % från var och en, ungefär 9 körningar"]],
-  ["Wand", 249232, "Lesser Eternal Wand", 49, "8 spell power", "Köp på AH för ungefär 2 g", "", "snart", [13938, "Bonecreeper Stylus", 57, "Darkmaster Gandling, Scholomance", "Svår", "12 %, ungefär 8 körningar"]],
+  ["Tvåhand", 944, "Elemental Mage Staff", 56, "100 Frost-skada, 26 Int", "Ersätter både vapen och offhand. Köp på AH, men bara om du har råd med enchantet också", "stav", "bast", [228166, "Key to the Kingdom", 60, "Onyxia, raid", "Mycket svår", "10 %, och bara i raid"]],
+  ["Bröst", 14136, "Robe of Winter Night", 52, "40 Frost-skada, 12 Int", "Köp på AH", "kit", "hall", [13314, "Alanna's Embrace", 57, "Ras Frostwhisper, Scholomance", "Mycket svår", "Under 2 %. Räkna med att behålla tröjan till raids"]],
+  ["Ben", 14144, "Ghostweave Pants", 53, "26 spell power, 20 Spi", "Köp på AH", "vanta", "hall", [13170, "Skyshroud Leggings", 55, "Highlord Omokk, Lower Blackrock Spire", "Svår", "14 %, ungefär 7 körningar"]],
+  ["Handled", 254123, "Runecloth Cuffs", 52, "11 spell power, 10 Int", "Köp på AH", "handled", "hall", [18497, "Sublime Wristguards", 55, "Guard Mol'dar och Guard Slip'kik, Dire Maul North", "Svår", "6 % från var och en, ungefär 9 körningar"]],
+  ["Wand", 249232, "Lesser Eternal Wand", 49, "8 spell power", "Köp på AH", "", "snart", [13938, "Bonecreeper Stylus", 57, "Darkmaster Gandling, Scholomance", "Svår", "12 %, ungefär 8 körningar"]],
   ["Händer", 21318, "Earth Warder's Gloves", 45, "22 spell power", "Quest: Winterfall Activity hos [plats:salfa]", "haste", "hall", [13253, "Hands of Power", 55, "Quartermaster Zigris, Lower Blackrock Spire", "Svår", "10 till 14 %, 7 till 10 körningar"]],
-  ["Vapen", 20035, "Glacial Spike", 50, "60 spell power, 4 Int. Frostbolt kan ge 50 mana", "Magequest: Destroy Morphaz, Sunken Temple. Du får välja den här eller halsbandet", "revelation", "snart", [11922, "Blood-Etched Blade", 52, "Chest of The Seven, Blackrock Depths", "Medel", "24 %, ungefär 4 körningar"]],
+  ["Vapen", 20035, "Glacial Spike", 50, "60 spell power, 4 Int. Frostbolt kan ge 50 mana", "Magequest: Destroy Morphaz, Sunken Temple. Du får välja den här eller halsbandet", "", "snart", [11922, "Blood-Etched Blade", 52, "Chest of The Seven, Blackrock Depths", "Medel", "24 %, ungefär 4 körningar"]],
   ["Hals", 20037, "Arcane Crystal Pendant", 50, "16 spell power, 6 Int", "Magequest: Destroy Morphaz, Sunken Temple. Välj det om du redan har ett vapen med 60 spell power", "vanta", "hall", [22403, "Nacreous Shell Necklace", 56, "Cannon Master Willey, Stratholme", "Svår", "17 %, ungefär 6 körningar"]],
   ["Vapen", 11922, "Blood-Etched Blade", 52, "66 spell power, 12 Sta", "Chest of The Seven, Blackrock Depths (24 %)", "revelation", "snart", [18353, "Stoneflower Staff", 56, "Tendris Warpwood, Dire Maul West. Tar båda händerna", "Medel", "23 %, ungefär 4 körningar"]],
-  ["Offhand", 221344, "Personal Spellbook", 42, "16 spell power, 9 Int", "Magequest: A Lesson in Literacy hos [plats:garion]", "", "snart", [944, "Elemental Mage Staff", 56, "AH. Tar båda händerna, så vapnet byts också", "Lätt men dyr", "Ungefär 375 g. Stoneflower Staff är gratisvalet"]],
+  ["Offhand", 221344, "Personal Spellbook", 42, "16 spell power, 9 Int", "Magequest: A Lesson in Literacy hos [plats:garion]", "", "snart", [18353, "Stoneflower Staff", 56, "Tendris Warpwood, Dire Maul West. Tar båda händerna, så vapnet byts också", "Medel", "23 %, ungefär 4 körningar"]],
   ["Axlar", 11782, "Boreal Mantle", 52, "27 Frost-skada, 8 Int", "Warder Stilgiss, Blackrock Depths (23 %)", "", "bast", [19050, "Mantle of the Timbermaw", 56, "AH", "Lätt men dyr", "Ungefär 300 g för 0,4 % mer skada. Inte värt det"]],
   ["Midja", 11662, "Ban'thok Sash", 49, "12 spell power, 1 % hit, 10 Int", "Ok'thor the Breaker i arenan, Blackrock Depths (26 %). I Classic slumpas arenans boss bland sex. Är det likadant här tar det ungefär 23 körningar", "", "bast", [272393, "Magician's Cord", 60, "[plats:pix], 100 Tarnished Undermine Reals", "Medel", "Säker reserv om Sash inte droppar, bara 0,3 % sämre"]],
   ["Ring", 11824, "Cyclopean Band", 49, "9 spell power, 7 Int", "Samma boss som Ban'thok Sash, lika ovanlig (26 %)", "", "snart", [272406, "Channeler's Ring", 60, "[plats:pix], 75 Tarnished Undermine Reals", "Medel", "Säker, tar några dagar"]],
@@ -47,39 +47,75 @@ export const BEHALL = [
   ["Trinket", 270276, "Cleansed Vilebranch Icon", 40, "8 spell power, 0,5 % crit. Spell power tredubblas i skog och på gräsmark", "Elitquest: Saving Sharpbeak hos [plats:talonaxe]", "", "bast", [13213, "Smolderweb's Eye", 55, "Mother Smolderweb, Lower Blackrock Spire", "Svår", "12 till 26 %, 4 till 8 körningar"]],
   ["Fötter", 11822, "Omnicast Boots", 54, "20 spell power, 12 Int", "Golem Lord Argelmach, Blackrock Depths (21 %)", "kit", "bast", [22231, "Kayser's Boots of Precision", 56, "War Master Voone, Lower Blackrock Spire", "Svår", "16 %, ungefär 6 körningar för 0,2 % mer skada"]],
   ["Huvud", 280072, "Cowl of Dark Ambition", 56, "21 spell power, 16 Int, 18 Sta", "Unbound Spirit, Blackmaw Hold (31 %)", "", "hall", [22267, "Spellweaver's Turban", 60, "General Drakkisath, Upper Blackrock Spire", "Medel", "22 %, ungefär 5 körningar"]],
+  ["Huvud", 10033, "Red Mageweave Headband", 43, "19 spell power, 20 Int", "Köp på AH", "", "hall", [22267, "Spellweaver's Turban", 60, "General Drakkisath, Upper Blackrock Spire", "Medel", "22 %, ungefär 5 körningar"]],
+  ["Bröst", 13869, "Frostweave Tunic", 46, "24 Frost-skada, 11 Int", "Köp på AH", "", "snart", [14136, "Robe of Winter Night", 52, "AH", "Lätt men dyr", "Ungefär 43 g"]],
+  ["Händer", 13863, "Runecloth Gloves", 50, "12 spell power, 9 Int, 9 Spi", "Köp på AH", "", "snart", [21318, "Earth Warder's Gloves", 45, "Quest hos [plats:salfa]", "Lätt", "Döda 24 furbolger i Winterspring"]],
+  ["Tvåhand", 18353, "Stoneflower Staff", 56, "70 spell power, 24 Int, 1 % crit", "Tendris Warpwood, första bossen i Dire Maul West (23 %)", "revelation", "hall", [944, "Elemental Mage Staff", 56, "AH", "Lätt men dyr", "375 g, och Spellblasting för minst 140 g till"]],
 ];
 
-export const GRADER = ["Lätt men dyr", "Medel", "Svår", "Mycket svår"];
+export const GRADER = ["Lätt", "Lätt men dyr", "Medel", "Svår", "Mycket svår"];
 
 // kostnad = material på AH. krav = Enchanting hos den som förtrollar.
 export const ENCHANTS = {
   haste: { namn: "Minor Haste", id: 13948, typ: "spell", pa: "Händer", ger: "1 % haste", mat: "1 Large Radiant Shard, 1 Wildvine", kostnad: 9700, krav: 250 },
-  kit: { namn: "Mystic Rugged Armor Kit", id: 252487, typ: "item", pa: "Bröst och fötter", ger: "6 spell power och 40 armor", mat: "Ett kit per del. Du sätter på det själv", kostnad: 64300 },
-  handled: { namn: "Greater Spellpower", id: 1220624, typ: "spell", pa: "Handled", ger: "16 spell power", mat: "3 Greater Eternal Essence, 9 Illusion Dust, 12 Essence of Undeath, 2 Purple Lotus", kostnad: 151700, krav: 300 },
+  kit: { namn: "Mystic Rugged Armor Kit", id: 252487, typ: "item", pa: "Bröst och fötter", ger: "6 spell power och 40 armor", mat: "Ett kit per del. Du sätter på det själv", kostnad: 63087 },
+  handled: { namn: "Greater Spellpower", id: 1220624, typ: "spell", pa: "Handled", ger: "16 spell power", mat: "3 Greater Eternal Essence, 9 Illusion Dust, 12 Essence of Undeath, 2 Purple Lotus", kostnad: 166700, krav: 300 },
   revelation: { namn: "Revelation", id: 1248805, typ: "spell", pa: "Vapen eller stav", ger: "Chans att nästa spell blir en säker crit, räknat som ungefär 30 spell power", mat: "8 Soul Dust, 6 Large Glimmering Shard, 2 Greater Astral Essence, 2 Cerulean Dye, 4 Sulfuric Acid", kostnad: 59200, krav: 140 },
   stav: { namn: "Spellblasting", id: 1219580, typ: "spell", pa: "Tvåhand", ger: "65 spell power", mat: "3 Nexus Crystal, 24 Illusion Dust, 1 Blood of Heroes, 6 Purple Lotus. Priset är utan Blood of Heroes, som ingen sålde den 2 januari", kostnad: 1405000 },
   hals: { namn: "Necklace: Spell Power", id: 1249057, typ: "spell", pa: "Hals, när du har Nacreous Shell Necklace", ger: "6 spell power", mat: "5 Greater Nether Essence, 2 Large Radiant Shard, 8 Dream Dust, 2 Cerulean Dye, 2 Magenta Dye", kostnad: 158000, krav: 210 },
 };
 
-// Skada per guld. Nivå, id, typ, namn, vad du jämför med, poäng, kostnad i koppar. AH 2027-01-02, lägsta pris.
-// Poäng = spell power eller Frost-skada + 0,43 per Int + 9,4 per % crit + 9,5 per % haste (MythicSims vikter för Frost, raidboss på 60). Spell penetration räknas inte: den gör lite mot vanliga fiender.
-// Revelation = ungefär 30: uträknat ur skillnaden mellan två uppställningar hos classicwowforever.com, ingen har uppgett hur ofta den slår till.
-export const PERGULD = [
-  [43, 10033, "item", "Red Mageweave Headband", "19 spell power, 20 Int", 27.6, 9900],
-  [46, 13869, "item", "Frostweave Tunic", "24 Frost-skada, 11 Int", 28.7, 12000],
-  [50, 13863, "item", "Runecloth Gloves", "12 spell power, 9 Int. Byts mot Earth Warder's Gloves", 15.9, 10297],
-  [52, 254123, "item", "Runecloth Cuffs", "11 spell power, 10 Int", 15.3, 16068],
-  [50, 13948, "spell", "Minor Haste", "Enchant på handskarna", 9.5, 9700],
-  [53, 14144, "item", "Ghostweave Pants", "26 spell power", 26, 49699],
-  [50, 1248805, "spell", "Revelation", "Enchant på vapnet, ungefärlig poäng", 30, 59200],
-  [49, 249232, "item", "Lesser Eternal Wand", "8 spell power", 8, 18900],
-  [52, 1220624, "spell", "Greater Spellpower", "Enchant på handlederna", 16, 166700],
-  [52, 252487, "item", "Mystic Rugged Armor Kit", "Per del, på tröja och skor", 6, 63087],
-  [52, 14136, "item", "Robe of Winter Night", "Det den ger utöver Frostweave Tunic", 16.4, 428788],
-  [56, 1219580, "spell", "Spellblasting", "Det den ger utöver Revelation, på Stoneflower Staff", 35, 1405000],
-  [56, 944, "item", "Elemental Mage Staff", "Det den ger utöver Stoneflower Staff, samma enchant", 21.5, 3750000],
+// Köplistan i ordning. Steg: rubrik, text, rader. Föremål (ur BEHALL): [id, poäng, pris i koppar, 0 = gratis, notis]. Enchant (ur ENCHANTS): [nyckel, poäng, [id, namn] det sätts på, notis].
+// Poäng = spell power eller Frost-skada + 0,43 per Int + 0,18 per Spi + 9,4 per % crit + 9,5 per % haste + 1,8 per % hit (MythicSims vikter för Frost, raidboss på 60). Spell penetration räknas inte: den gör lite mot vanliga fiender.
+// Revelation = ungefär 30: uträknat ur skillnaden mellan två uppställningar hos classicwowforever.com, ingen har uppgett hur ofta den slår till. AH 2027-01-02, lägsta pris.
+export const LISTA = [
+  ["1. Köp på AH nu", "Mest skada per guld. Allt kostar ungefär 12 g.", [
+    [10033, 27.6, 9900],
+    [13869, 28.7, 12000],
+    [13863, 17.5, 10297, "Hoppa över om du tar handskarna i steg 2 direkt"],
+    [254123, 15.3, 16068],
+    [14144, 29.6, 49699],
+    [249232, 8, 18900],
+  ]],
+  ["2. Gör questerna", "Gratis. Flest poäng först.", [
+    [21318, 22, 0],
+    [12543, 21, 0],
+    [221344, 19.9, 0],
+    [20037, 18.6, 0],
+    [270276, 12.7, 0],
+    [219345, 8, 0],
+    [20035, 61.7, 0, "Ta den i stället för halsbandet bara om du saknar ett vapen med 60 spell power"],
+  ]],
+  ["3. Nöt Blackrock Depths", "Gratis, från nivå 53. Flest poäng först.", [
+    [11922, 66, 0],
+    [11782, 30.4, 0],
+    [11822, 25.2, 0],
+    [11662, 18.1, 0],
+    [11623, 16.6, 0],
+    [11824, 12, 0],
+  ]],
+  ["4. Billiga enchants", "Sätt på dem så fort du har delen.", [
+    ["haste", 9.5, [21318, "Earth Warder's Gloves"]],
+    ["revelation", 30, [11922, "Blood-Etched Blade"], "Har du redan ett vapen du ska använda till 56 sätter du den där i stället"],
+  ]],
+  ["5. Från nivå 56", "Staven ersätter både vapen och offhand.", [
+    [18353, 89.7, 0, "Ungefär 4 poäng mer än Blood-Etched Blade och Personal Spellbook ihop"],
+    ["revelation", 30, [18353, "Stoneflower Staff"], "Hoppa över om du har råd med Spellblasting direkt"],
+    [280072, 27.9, 0, "Lika bra som Red Mageweave Headband, plus 18 Sta. Inget du behöver nöta för"],
+  ]],
+  ["6. När du har guld över", "Under 1 poäng per guld. De här delarna har du länge, så det är inte bortkastat.", [
+    ["handled", 16, [254123, "Runecloth Cuffs"]],
+    ["kit", 6, [11822, "Omnicast Boots"]],
+    [14136, 16.4, 428788, "Poängen är det den ger utöver Frostweave Tunic"],
+    ["kit", 6, [14136, "Robe of Winter Night"]],
+    ["hals", 6, [22403, "Nacreous Shell Necklace"], "När du har fått halsbandet i Stratholme"],
+  ]],
+  ["7. Sist, efter epic mount", "Minst skada per guld.", [
+    ["stav", 35, [18353, "Stoneflower Staff"], "Poängen är det den ger utöver Revelation. Ska du köpa Elemental Mage Staff sätter du den där i stället, så betalar du en gång"],
+    [944, 21.5, 3750000, "Poängen är det den ger utöver Stoneflower Staff. Bara om du ska raida"],
+  ]],
 ];
-export const perGuld = ([, , , , , poang, kostnad]) => poang * 10000 / kostnad;
+export const perGuld = (poang, kostnad) => poang * 10000 / kostnad;
 
 // Grupp, id, namn, nivå, ger, pris, minuter en köpt räcker (0 = när det behövs), använd så. Wizard Oil: 5 laddningar à 30 min.
 export const FORBRUKNING = [

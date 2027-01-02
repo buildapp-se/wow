@@ -384,16 +384,16 @@ ol.steg li { padding-left: 4px; }
 @media (max-width: 680px) { .grindfakta > div { display: grid; grid-template-columns: minmax(5em, max-content) minmax(0, 1fr); gap: 0 12px; padding: 6px 14px; } }
 /* Smal skärm: en rad blir ett kort, annars blir föremålskolumnen ett ord bred. Rubrikerna står kvar som sorteringsknappar. */
 @media (max-width: 680px) {
-  #grind [data-sort-key^="behall"], #grind [data-sort-key="forbrukning"], #grind [data-sort-key] :is([data-behall], #forbrukning) { display: block; }
-  #grind :is([data-sort-key^="behall"], [data-sort-key="forbrukning"]) thead { display: block; }
-  #grind :is([data-sort-key^="behall"], [data-sort-key="forbrukning"]) thead tr { display: flex; flex-wrap: wrap; justify-content: space-between; background: var(--papper-2); }
-  :is([data-behall], #forbrukning) tr { display: grid; grid-template-columns: 84px minmax(0, 1fr); padding: 10px 12px; border-bottom: 1px solid var(--linje); }
-  :is([data-behall], #forbrukning) td { border: 0; padding: 0; }
-  :is([data-behall], #forbrukning) td[data-etikett] { grid-column: 2; margin-top: 4px; }
-  :is([data-behall], #forbrukning) td[data-etikett]:not(:empty)::before { content: attr(data-etikett) ": "; color: var(--mässing); }
-  :is([data-behall], #forbrukning) td[data-etikett]:not([data-etikett="Byts mot"]) br { display: none; }
-  :is([data-behall], #forbrukning) td[data-etikett]:not([data-etikett="Byts mot"]) small { margin-left: .5em; }
-  #grind :is([data-sort-key^="behall"], [data-sort-key="forbrukning"]) th { border: 0; }
+  #grind [data-sort-key="koplista"], #grind [data-sort-key="forbrukning"], #grind [data-sort-key] :is(#koplista, #forbrukning) { display: block; }
+  #grind :is([data-sort-key="koplista"], [data-sort-key="forbrukning"]) thead { display: block; }
+  #grind :is([data-sort-key="koplista"], [data-sort-key="forbrukning"]) thead tr { display: flex; flex-wrap: wrap; justify-content: space-between; background: var(--papper-2); }
+  :is(#koplista, #forbrukning) tr { display: grid; grid-template-columns: 84px minmax(0, 1fr); padding: 10px 12px; border-bottom: 1px solid var(--linje); }
+  :is(#koplista, #forbrukning) td { border: 0; padding: 0; }
+  :is(#koplista, #forbrukning) td[data-etikett] { grid-column: 2; margin-top: 4px; }
+  :is(#koplista, #forbrukning) td[data-etikett]:not(:empty)::before { content: attr(data-etikett) ": "; color: var(--mässing); }
+  :is(#koplista, #forbrukning) td[data-etikett]:not([data-etikett="Sedan"]) br { display: none; }
+  :is(#koplista, #forbrukning) td[data-etikett]:not([data-etikett="Sedan"]) small { margin-left: .5em; }
+  #grind :is([data-sort-key="koplista"], [data-sort-key="forbrukning"]) th { border: 0; }
 }
 /* Utsnitt av zonkartan: nålarna behåller sin storlek */
 .utsnitt { overflow: hidden; }
@@ -408,6 +408,22 @@ ol.steg li { padding-left: 4px; }
 #dungeonplan h3 { margin-top: 0; }
 #dungeonplan small { display: block; }
 #dungeonplan summary { min-height: 44px; padding: 10px 0; color: var(--himmel); cursor: pointer; }
-/* Skada per guld: fem smala kolumner får plats på mobil */
-#grind [data-sort-key="perguld"] :is(td, td:first-child) { min-width: 0; }
-@media (max-width: 680px) { #grind [data-sort-key="perguld"] :is(th, td) { padding-inline: 7px; } #grind [data-sort-key="perguld"] :is(th, td):nth-child(4) { display: none; } }
+/* Köplistan: stegen är rader över hela bredden */
+#grind [data-sort-key="koplista"] :is(td, td:first-child) { min-width: 0; }
+#koplista [data-sort-divider] th { padding: 16px 12px 10px; background: var(--papper-2); text-align: left; font: 600 1.3rem "Barlow Condensed", sans-serif; }
+#koplista [data-sort-divider] small { display: block; font: 400 1rem Barlow, sans-serif; }
+#koplista summary { min-height: 44px; display: flex; align-items: center; color: var(--himmel); cursor: pointer; }
+#koplista summary::before { content: "+"; width: 1em; flex: none; } #koplista [open] > summary::before { content: "−"; }
+#koplista td[data-etikett="Pris"] { white-space: nowrap; }
+#koplista .notis { color: var(--mässing); }
+@media (min-width: 681px) { #koplista td:nth-child(2) { min-width: 250px; } #koplista td:nth-child(3) { min-width: 130px; } #koplista td:nth-child(4) { min-width: 210px; } }
+@media (max-width: 680px) {
+  #koplista tr { display: flex; flex-wrap: wrap; gap: 2px 14px; padding-left: 44px; position: relative; }
+  #koplista td:first-child { position: absolute; left: 12px; }
+  #koplista td:nth-child(-n+4) { width: 100%; margin: 0; } #koplista td:first-child { width: auto; }
+  #koplista td[data-etikett] { margin: 0; }
+  #koplista td[data-etikett="Sedan"]::before { content: none; }
+  #koplista [data-sort-divider] { display: block; padding: 0; }
+  #koplista [data-sort-divider] th { display: block; }
+  #koplista td:empty { display: none; }
+}

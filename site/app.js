@@ -3,7 +3,7 @@ import { PHASES, PLAN, PLATSER, RUTTER, BOE, AHDAG, golv, GANTT, MILSTOLPAR, REC
 import { initSortable, sortable } from "./sortable.js?v=dev";
 import { GEAR } from "./mage.js?v=dev";
 import { HUNTERGEAR } from "./hunter.js?v=dev";
-import { GRINDDAG, GRINDSTEG, BEHALL, GRADER, DUNGEONPLAN, ENCHANTS, PERGULD, perGuld, FORBRUKNING, perTimme, GRIND } from "./grind.js?v=dev";
+import { GRINDDAG, GRINDSTEG, BEHALL, GRADER, DUNGEONPLAN, ENCHANTS, LISTA, perGuld, FORBRUKNING, perTimme, GRIND } from "./grind.js?v=dev";
 import { GIVARE, DUNGEONQUESTS } from "./quests.js?v=dev";
 import { TRANING, LAST } from "./traning.js?v=dev";
 import { ZONER, FLYG, LASTZON } from "./zoner.js?v=dev";
@@ -150,12 +150,27 @@ $("#grindplatser").innerHTML = GRIND.map((g) => {
     ${karta(g.zon, `${g.zonNamn}. ${g.bildtext} Små punkter är malm, linjen är ordningen. Gå runt berg och vatten.`, { linje: noder, stang: true, noder, ruta: g.ruta, nalar: g.nalar.map((id, i) => ({ x: PLATSER[id].x, y: PLATSER[id].y, nr: i + 1, text: PLATSER[id].namn, url: platsUrl(PLATSER[id]) })) })}</div></section>`;
 }).join("");
 const ihopProcent = (t) => t.replace(/ %/g, "\u00a0%");
-const enchantText = (e, grupp) => ENCHANTS[e] ? `<strong>Ja:</strong> ${ENCHANTS[e].namn}<br><small>${pris(ENCHANTS[e].kostnad)}</small>` : e === "vanta" ? "Vänta tills du har bytt" : grupp === "snart" ? "Nej" : "Inget";
-const bytsCeller = (b) => typeof b === "string" ? `<td data-etikett="Byts mot" data-sort-value="">${ihopProcent(b)}</td><td data-etikett="Så svårt"></td>` : `<td data-etikett="Byts mot" data-sort-value="${b[2]}">${lank(b[0], b[1])}<br><small>Från nivå ${b[2]}</small><br>${lankar(b[3])}</td><td data-etikett="Så svårt" data-sort-value="${GRADER.indexOf(b[4])}"><strong>${b[4]}</strong><br><small>${ihopProcent(b[5])}</small></td>`;
-for (const tb of document.querySelectorAll("[data-behall]")) tb.innerHTML = BEHALL.filter((r) => r[7] === tb.dataset.behall).map(([plats, id, namn, niva, stats, var_, e, grupp, byts]) => `<tr><td>${plats}</td><td>${lank(id, namn)}<br><small>${ihopProcent(stats)}</small><br>${lankar(ihopProcent(var_))}</td><td data-etikett="Enchant">${enchantText(e, grupp)}</td><td data-etikett="Från nivå">${niva}</td>${bytsCeller(byts)}</tr>`).join("");
-$("#grindenchants").innerHTML = Object.values(ENCHANTS).map((e) => `<tr><td>${lank(e.id, e.namn, e.typ)}<br><small>${e.mat}${e.krav ? `. Kräver Enchanting ${e.krav}` : ""}</small></td><td>${e.pa}<br><small>${e.ger}</small></td><td data-sort-value="${e.kostnad}">${pris(e.kostnad)}</td></tr>`).join("");
+// Köplistan: en rad per köp, gratisdel eller enchant, numrerad i ordning. Ett föremåls enchant pekar på sin egen rad.
+const SORT = { bast: "Behåll", hall: "Räcker till 60", snart: "Tillfällig" };
 const ettTal = (x, d) => x.toFixed(d).replace(".", ",");
-$("#perguld").innerHTML = PERGULD.toSorted((a, b) => perGuld(b) - perGuld(a)).map((r) => `<tr><td>${lank(r[1], r[3], r[2])}<br><small>${r[4]}</small></td><td>${r[0]}</td><td data-sort-value="${r[6]}">${pris(r[6])}</td><td data-sort-value="${r[5]}">${ettTal(r[5], 0)}</td><td data-sort-value="${perGuld(r)}"><strong>${ettTal(perGuld(r), perGuld(r) < 1 ? 2 : 1)}</strong></td></tr>`).join("");
+const alla = LISTA.flatMap(([, , rader]) => rader);
+const arEnchant = (r) => typeof r[0] === "string";
+const enchantCell = ([, id, , , , , e, grupp, byts]) => {
+  if (e === "vanta") return `<strong>Vänta.</strong> Lägg det på ${byts[1]}`;
+  if (!ENCHANTS[e]) return grupp === "snart" ? "<strong>Nej</strong>, du byter snart" : "<strong>Nej</strong>";
+  const nr = alla.findIndex((r) => r[0] === e && r[2][0] === id) + 1;
+  return `<strong>Ja:</strong> ${ENCHANTS[e].namn}, ${nr ? `nr ${nr}` : pris(ENCHANTS[e].kostnad)}`;
+};
+const bytsCell = (b, grupp) => `<strong class="sort-${grupp}">${SORT[grupp]}</strong>${typeof b === "string" ? `<br><small>${ihopProcent(b)}</small>` : `<details><summary>Byts mot ${b[1]}</summary>${lank(b[0], b[1])}, från nivå ${b[2]}<br>${lankar(b[3])}<br><small>${b[4]}: ${ihopProcent(b[5])}</small></details>`}`;
+const listrad = (r) => {
+  const notis = r[3] ? `<br><small class="notis">${r[3]}</small>` : "", e = arEnchant(r) ? ENCHANTS[r[0]] : null, b = e ? null : BEHALL.find((x) => x[1] === r[0]);
+  const kostnad = e ? e.kostnad : r[2], niva = e ? BEHALL.find((x) => x[1] === r[2][0])?.[3] ?? 56 : b[3];
+  const vad = e ? `${lank(e.id, e.namn, e.typ)}<br>Sätt på ${lank(...r[2])}<br><small>${e.ger}</small><details><summary>Material</summary><small>${e.mat}${e.krav ? `. Kräver Enchanting ${e.krav}` : ""}</small></details>` : `${lank(b[1], b[2])} <small>${b[0]}</small><br><small>${ihopProcent(b[4])}</small><br>${lankar(ihopProcent(b[5]))}`;
+  const varde = kostnad ? perGuld(r[1], kostnad) : 0;
+  // Sorteringen läser bara heltal och decimalkomma, så talen skickas som heltal.
+  return `<tr><td>${alla.indexOf(r) + 1}</td><td>${vad}${notis}</td><td data-etikett="Enchant">${e ? "" : enchantCell(b)}</td><td data-etikett="Sedan">${e ? "" : bytsCell(b[8], b[7])}</td><td data-etikett="Nivå">${niva}</td><td data-etikett="Pris" data-sort-value="${kostnad}">${kostnad ? pris(kostnad) : "Gratis"}</td><td data-etikett="Poäng" data-sort-value="${Math.round(r[1] * 10)}">${ettTal(r[1], 0)}</td><td data-etikett="Per guld" data-sort-value="${kostnad ? Math.round(varde * 1000) : ""}">${kostnad ? `<strong>${ettTal(varde, varde < 1 ? 2 : 1)}</strong>` : ""}</td></tr>`;
+};
+$("#koplista").innerHTML = LISTA.map(([rubrik, text, rader]) => `<tr data-sort-divider><th colspan="8" scope="rowgroup">${rubrik}<small>${text}</small></th></tr>${rader.map(listrad).join("")}`).join("");
 $("#forbrukning").innerHTML = FORBRUKNING.map((r) => `<tr><td>${r[0]}</td><td>${lank(r[1], r[2])}<br><small>${r[4]}</small><br>${r[7]}</td><td data-etikett="Pris" data-sort-value="${r[5] || ""}">${r[5] ? pris(r[5]) : "Gör själv"}${r[6] && r[6] !== 60 ? `<br><small>${pris(perTimme(r))} per timme</small>` : ""}</td><td data-etikett="Nivå">${r[3] || ""}</td></tr>`).join("");
 $("#grindsumma").innerHTML = `Kör alla fyra under Alltid på. Det kostar ${pris(FORBRUKNING.filter((r) => r[0] === "Alltid på").reduce((a, r) => a + perTimme(r), 0))} i timmen. Priserna är från den ${GRINDDAG}.`;
 document.querySelectorAll(".grinddag").forEach((s) => { s.textContent = GRINDDAG; });
@@ -396,7 +411,7 @@ const jagSvar = (vem, n, med, m) => {
     ${vidare("#dungeonlista", dungeons.length > 4 ? `${dungeons.length - 4} till passar: se alla dungeons` : "Alla dungeons efter nivå")}</div>`}
   ${nu.length || snart.length ? `<div><h3>Utrustning</h3>
     ${nu.length ? `<h4>Kan bäras nu</h4>${foremal(nu)}` : ""}${snart.length ? `<h4>Snart</h4>${foremal(snart)}` : ""}
-    ${mage && n >= 53 ? vidare("#grind-foremal-behall-eller-byt", "Alla föremål: behåll eller byt") : vidare(`#karaktarer-foremal-niva-for-niva-${vem}`, "Alla föremål nivå för nivå")}</div>` : ""}
+    ${mage && n >= 53 ? vidare("#grind-koplistan", "Köplistan: allt i ordning") : vidare(`#karaktarer-foremal-niva-for-niva-${vem}`, "Alla föremål nivå för nivå")}</div>` : ""}
   ${steg.length || n === 60 ? `<div><h3>Nästa steg</h3>
     ${n === 60 ? vidare(`#fas-${PHASES.length - 1}`, "Raids: Barrow Deeps, Hyjal och Onyxia") : `<dl>${steg.map(([niva, texter]) => `<div><dt>Nivå ${niva}</dt>${texter.map((t) => `<dd>${t}</dd>`).join("")}</div>`).join("")}</dl>`}</div>` : ""}`;
 };

@@ -386,13 +386,13 @@ ol.steg li { padding-left: 4px; }
 @media (max-width: 680px) {
   #grind [data-sort-key^="behall"], #grind [data-sort-key="forbrukning"], #grind [data-sort-key] :is([data-behall], #forbrukning) { display: block; }
   #grind :is([data-sort-key^="behall"], [data-sort-key="forbrukning"]) thead { display: block; }
-  #grind :is([data-sort-key^="behall"], [data-sort-key="forbrukning"]) thead tr { display: flex; justify-content: space-between; background: var(--papper-2); }
+  #grind :is([data-sort-key^="behall"], [data-sort-key="forbrukning"]) thead tr { display: flex; flex-wrap: wrap; justify-content: space-between; background: var(--papper-2); }
   :is([data-behall], #forbrukning) tr { display: grid; grid-template-columns: 84px minmax(0, 1fr); padding: 10px 12px; border-bottom: 1px solid var(--linje); }
   :is([data-behall], #forbrukning) td { border: 0; padding: 0; }
   :is([data-behall], #forbrukning) td[data-etikett] { grid-column: 2; margin-top: 4px; }
   :is([data-behall], #forbrukning) td[data-etikett]:not(:empty)::before { content: attr(data-etikett) ": "; color: var(--mässing); }
-  :is([data-behall], #forbrukning) td[data-etikett] br { display: none; }
-  :is([data-behall], #forbrukning) td[data-etikett] small { margin-left: .5em; }
+  :is([data-behall], #forbrukning) td[data-etikett]:not([data-etikett="Byts mot"]) br { display: none; }
+  :is([data-behall], #forbrukning) td[data-etikett]:not([data-etikett="Byts mot"]) small { margin-left: .5em; }
   #grind :is([data-sort-key^="behall"], [data-sort-key="forbrukning"]) th { border: 0; }
 }
 /* Utsnitt av zonkartan: nålarna behåller sin storlek */
@@ -402,3 +402,9 @@ ol.steg li { padding-left: 4px; }
 .kruta :is(.rutt-linje, .nod) { stroke-width: calc(.55px / var(--z)); }
 #grind h3 { font-size: 1.3rem; }
 #grind :is(p, li, dd) .mynt { margin-right: .04em; }
+/* Dungeons att nöta: ett kort per dungeon, questerna hopfällda */
+#dungeonplan { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); gap: 16px; align-items: start; }
+#dungeonplan article { padding: 14px 16px; border: 1px solid var(--linje); background: var(--papper-2); }
+#dungeonplan h3 { margin-top: 0; }
+#dungeonplan small { display: block; }
+#dungeonplan summary { min-height: 44px; padding: 10px 0; color: var(--himmel); cursor: pointer; }

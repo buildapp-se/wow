@@ -3,7 +3,7 @@ import { PHASES, PLAN, PLATSER, RUTTER, BOE, AHDAG, golv, GANTT, MILSTOLPAR, REC
 import { initSortable, sortable } from "./sortable.js?v=dev";
 import { GEAR } from "./mage.js?v=dev";
 import { HUNTERGEAR } from "./hunter.js?v=dev";
-import { GRINDDAG, GRINDSTEG, BEHALL, ENCHANTS, FORBRUKNING, perTimme, GRIND } from "./grind.js?v=dev";
+import { GRINDDAG, GRINDSTEG, BEHALL, GRADER, DUNGEONPLAN, ENCHANTS, FORBRUKNING, perTimme, GRIND } from "./grind.js?v=dev";
 import { GIVARE, DUNGEONQUESTS } from "./quests.js?v=dev";
 import { TRANING, LAST } from "./traning.js?v=dev";
 import { ZONER, FLYG, LASTZON } from "./zoner.js?v=dev";
@@ -151,7 +151,8 @@ $("#grindplatser").innerHTML = GRIND.map((g) => {
 }).join("");
 const ihopProcent = (t) => t.replace(/ %/g, "\u00a0%");
 const enchantText = (e, grupp) => ENCHANTS[e] ? `<strong>Ja:</strong> ${ENCHANTS[e].namn}<br><small>${pris(ENCHANTS[e].kostnad)}</small>` : e === "vanta" ? "Vänta tills du har bytt" : grupp === "snart" ? "Nej" : "Inget";
-for (const tb of document.querySelectorAll("[data-behall]")) tb.innerHTML = BEHALL.filter((r) => r[7] === tb.dataset.behall).map(([plats, id, namn, niva, stats, var_, e, grupp, byts]) => `<tr><td>${plats}</td><td>${lank(id, namn)}<br><small>${ihopProcent(stats)}</small><br>${lankar(ihopProcent(var_))}</td>${grupp === "bast" ? "" : `<td data-etikett="Byts mot">${byts}</td>`}<td data-etikett="Enchant">${enchantText(e, grupp)}</td><td data-etikett="Nivå">${niva}</td></tr>`).join("");
+const bytsCeller = (b) => typeof b === "string" ? `<td data-etikett="Byts mot" data-sort-value="">${ihopProcent(b)}</td><td data-etikett="Så svårt"></td>` : `<td data-etikett="Byts mot" data-sort-value="${b[2]}">${lank(b[0], b[1])}<br><small>Från nivå ${b[2]}</small><br>${lankar(b[3])}</td><td data-etikett="Så svårt" data-sort-value="${GRADER.indexOf(b[4])}"><strong>${b[4]}</strong><br><small>${ihopProcent(b[5])}</small></td>`;
+for (const tb of document.querySelectorAll("[data-behall]")) tb.innerHTML = BEHALL.filter((r) => r[7] === tb.dataset.behall).map(([plats, id, namn, niva, stats, var_, e, grupp, byts]) => `<tr><td>${plats}</td><td>${lank(id, namn)}<br><small>${ihopProcent(stats)}</small><br>${lankar(ihopProcent(var_))}</td><td data-etikett="Enchant">${enchantText(e, grupp)}</td><td data-etikett="Från nivå">${niva}</td>${bytsCeller(byts)}</tr>`).join("");
 $("#grindenchants").innerHTML = Object.values(ENCHANTS).map((e) => `<tr><td>${lank(e.id, e.namn, e.typ)}<br><small>${e.mat}${e.krav ? `. Kräver Enchanting ${e.krav}` : ""}</small></td><td>${e.pa}<br><small>${e.ger}</small></td><td data-sort-value="${e.kostnad}">${pris(e.kostnad)}</td></tr>`).join("");
 $("#forbrukning").innerHTML = FORBRUKNING.map((r) => `<tr><td>${r[0]}</td><td>${lank(r[1], r[2])}<br><small>${r[4]}</small><br>${r[7]}</td><td data-etikett="Pris" data-sort-value="${r[5] || ""}">${r[5] ? pris(r[5]) : "Gör själv"}${r[6] && r[6] !== 60 ? `<br><small>${pris(perTimme(r))} per timme</small>` : ""}</td><td data-etikett="Nivå">${r[3] || ""}</td></tr>`).join("");
 $("#grindsumma").innerHTML = `Kör alla fyra under Alltid på. Det kostar ${pris(FORBRUKNING.filter((r) => r[0] === "Alltid på").reduce((a, r) => a + perTimme(r), 0))} i timmen. Priserna är från den ${GRINDDAG}.`;
@@ -275,6 +276,14 @@ const kvallSvar = (vem, n, ihop, med) => {
 const kvallsrad = (q) => `<div class="hamta">${box(kvallsbock(jag.vem, q.id), q.namn)}
   <span>${q.hos in GIVARE ? `hos ${knapp("plats", q.hos, GIVARE[q.hos].namn)}` : q.hos}</span> <a href="${wh("quest", q.id)}" rel="noopener" aria-label="${q.namn} på Wowhead">Wowhead</a>
   ${q.dela || q.not ? `<small>${[q.dela && "Går att dela.", q.not].filter(Boolean).join(" ")}</small>` : ""}</div>`;
+// Dungeons att nöta på 53 till 60: samma quests som Kvällens dungeon, utan bockar, så att en quest inte får två.
+$("#dungeonplan").innerHTML = DUNGEONPLAN.map(([niva, namn, korn, delar, slut]) => {
+  const { grupper, inne } = kvallsquests(DUNGEONQUESTS[namn], GIVARE, "mage", 60), antal = grupper.reduce((s, [, r]) => s + r.length, 0);
+  return `<article><h3>Nivå ${niva}: ${namn}</h3><p><strong>${korn}.</strong> ${slut}</p>
+    ${lista(delar.map(([id, del, hur]) => `${lank(id, del)}<small>${ihopProcent(hur)}</small>`))}
+    <details><summary>Första gången: hämta ${antal} ${antal === 1 ? "quest" : "quests"} innan${inne.length ? `, ${inne.length} till inne` : ""}</summary>${grupper.map(([ort, rader]) => `<h4>${ort}</h4>${lista(rader.map((q) => `<a href="${wh("quest", q.id)}" rel="noopener">${q.namn}</a> ${q.hos in GIVARE ? `hos ${knapp("plats", q.hos, GIVARE[q.hos].namn)}` : q.hos}<small>${[q.niva && `Från nivå ${q.niva}.`, q.not].filter(Boolean).join(" ")}</small>`))}`).join("")}
+    ${inne.length ? `<h4>Får du inne</h4>${lista(inne.map((q) => `<a href="${wh("quest", q.id)}" rel="noopener">${q.namn}</a><small>${stor(q.hos)}.${q.niva ? ` Från nivå ${q.niva}.` : ""}</small>`))}` : ""}</details></article>`;
+}).join("");
 const ritaKvall = () => {
   const vald = $("[name=kvall]:checked");
   if (!vald) return;

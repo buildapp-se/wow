@@ -11,29 +11,45 @@ export const GRINDSTEG = [
   "Från nivå 55: kör Blackmaw Hold för huvudet och flytta grinden till Winterspring.",
 ];
 
-// Plats, Wowhead-id, namn, nivå, stats, var, enchant ("" = inget, "vanta" = vänta på delen du byter till), grupp, byts mot.
+// Dungeons att nöta: nivå att börja på, namn (nyckel i DUNGEONQUESTS), körningar, [id, namn, boss och chans], när du slutar.
+// Körningarna är räknade på att få delarna, inte provade. Nivåerna: dungeonens lägsta nivå, eller en nivå senare när bossarna är 59 till 60.
+export const DUNGEONPLAN = [
+  [53, "Sunken Temple", "1 körning", [[20035, "Glacial Spike", "eller halsbandet, för Destroy Morphaz"]], "Kör den en gång med alla quests. Inget mer här är värt att nöta."],
+  [53, "Blackrock Depths", "5 till 8 körningar", [[11922, "Blood-Etched Blade", "Chest of The Seven, 24 %"], [11782, "Boreal Mantle", "Warder Stilgiss, 23 %"], [11623, "Spritecaster Cape", "Houndmaster Grebmar, 26 %"], [11822, "Omnicast Boots", "Golem Lord Argelmach, 21 %, kräver nivå 54"], [12543, "Songstone of Ironforge", "sista questen i kungakedjan"]], "Nöt här till 55. Det är din viktigaste dungeon på vägen. Sluta tidigare om du har vapen, axlar och skor."],
+  [55, "Blackmaw Hold", "3 körningar", [[280072, "Cowl of Dark Ambition", "Unbound Spirit, 31 %, kräver nivå 56"]], "Sluta när du har huvudet. Gör Timbermaw Hold till Neutral innan, annars missar du två quests."],
+  [56, "Lower Blackrock Spire", "7 till 12 körningar", [[13170, "Skyshroud Leggings", "Highlord Omokk, 14 %"], [13253, "Hands of Power", "Quartermaster Zigris, 10 till 14 %"], [13213, "Smolderweb's Eye", "Mother Smolderweb, 12 till 26 %"], [22231, "Kayser's Boots of Precision", "War Master Voone, 16 %"]], "Nöt här till 58. Sluta när du har byxor och handskar."],
+  [57, "Dire Maul West och North", "1 körning, 5 i West utan staven", [[18396, "Mind Carver", "Prince Tortheldrin i West, 20 %"], [18497, "Sublime Wristguards", "vakterna i North, 6 % var"]], "Har du köpt Elemental Mage Staff räcker en körning för questerna."],
+  [58, "Scholomance", "8 körningar", [[13938, "Bonecreeper Stylus", "Darkmaster Gandling, 12 %"], [272406, "Channeler's Ring", "75 Reals, ungefär 6 dagar"]], "Kör den helst en gång om dagen: bossarna ger Reals en gång per dygn, och här får du flest."],
+  [58, "Stratholme", "6 körningar", [[22403, "Nacreous Shell Necklace", "Cannon Master Willey, 17 %"]], "Sluta när du har halsbandet. Lägg då enchant på det."],
+  [60, "Upper Blackrock Spire", "5 körningar", [[22267, "Spellweaver's Turban", "General Drakkisath, 22 %"]], "Vänta till 60, hjälmen kräver det."],
+];
+
+// Plats, Wowhead-id, namn, nivå, stats, var, enchant ("" = inget, "vanta" = vänta på delen du byter till), grupp, byts mot [id, namn, nivå, var, svårighet, varför] eller text.
+// Körningar = 1 / dropprocent. Procent från Wowhead och foreverchanges.pro 2027-01-02, båda talen när de skiljer sig mycket. Grad: se GRADER.
 // Grupp efter MythicSims Frost-simulering 2026-12-30 (nivå 60, före raids): bast = högst 0,5 % under platsens bästa, hall = 0,7 till 1,8 % under, snart = inte med bland de bästa.
 export const BEHALL = [
-  ["Tvåhand", 944, "Elemental Mage Staff", 56, "100 Frost-skada, 26 Int", "Ersätter både vapen och offhand. Köp på AH för ungefär 390 g", "stav", "bast", ""],
-  ["Bröst", 14136, "Robe of Winter Night", 52, "40 Frost-skada, 12 Int", "Köp på AH för ungefär 44 g", "kit", "hall", "<a href=\"https://www.wowhead.com/forever/item=13314\" rel=\"noopener\">Alanna's Embrace</a>, Scholomance. Skillnaden är liten"],
-  ["Ben", 14144, "Ghostweave Pants", 53, "26 spell power, 20 Spi", "Köp på AH för ungefär 4 g 60 s", "vanta", "hall", "<a href=\"https://www.wowhead.com/forever/item=13170\" rel=\"noopener\">Skyshroud Leggings</a>, Lower Blackrock Spire"],
-  ["Handled", 254123, "Runecloth Cuffs", 52, "11 spell power, 10 Int", "Köp på AH för ungefär 1 g 60 s", "handled", "hall", "<a href=\"https://www.wowhead.com/forever/item=18497\" rel=\"noopener\">Sublime Wristguards</a>, Dire Maul North"],
-  ["Wand", 249232, "Lesser Eternal Wand", 49, "8 spell power", "Köp på AH för ungefär 2 g", "", "snart", "<a href=\"https://www.wowhead.com/forever/item=13938\" rel=\"noopener\">Bonecreeper Stylus</a>, Scholomance"],
-  ["Händer", 21318, "Earth Warder's Gloves", 45, "22 spell power", "Quest: Winterfall Activity hos [plats:salfa]", "haste", "hall", "<a href=\"https://www.wowhead.com/forever/item=13253\" rel=\"noopener\">Hands of Power</a>, Lower Blackrock Spire"],
-  ["Vapen", 20035, "Glacial Spike", 50, "60 spell power, 4 Int. Frostbolt kan ge 50 mana", "Magequest: Destroy Morphaz, Sunken Temple. Du får välja den här eller halsbandet", "", "snart", "<a href=\"https://www.wowhead.com/forever/item=11922\" rel=\"noopener\">Blood-Etched Blade</a>, Blackrock Depths"],
-  ["Hals", 20037, "Arcane Crystal Pendant", 50, "16 spell power, 6 Int", "Magequest: Destroy Morphaz, Sunken Temple. Välj det om du redan har ett vapen med 60 spell power", "vanta", "hall", "<a href=\"https://www.wowhead.com/forever/item=22403\" rel=\"noopener\">Nacreous Shell Necklace</a>, Stratholme"],
-  ["Vapen", 11922, "Blood-Etched Blade", 52, "66 spell power, 12 Sta", "Chest of The Seven, Blackrock Depths (24 %)", "", "snart", "<a href=\"https://www.wowhead.com/forever/item=944\" rel=\"noopener\">Elemental Mage Staff</a>, AH eller <a href=\"https://www.wowhead.com/forever/item=13937\" rel=\"noopener\">Headmaster's Charge</a>, Scholomance"],
-  ["Offhand", 221344, "Personal Spellbook", 42, "16 spell power, 9 Int", "Magequest: A Lesson in Literacy hos [plats:garion]", "", "snart", "Försvinner när du byter till stav"],
-  ["Axlar", 11782, "Boreal Mantle", 52, "27 Frost-skada, 8 Int", "Warder Stilgiss, Blackrock Depths (23 %)", "", "bast", ""],
-  ["Midja", 11662, "Ban'thok Sash", 49, "12 spell power, 1 % hit, 10 Int", "Ok'thor the Breaker i arenan, Blackrock Depths (26 %)", "", "bast", ""],
-  ["Ring", 11824, "Cyclopean Band", 49, "9 spell power, 7 Int", "Ok'thor the Breaker i arenan, Blackrock Depths (26 %)", "", "snart", "<a href=\"https://www.wowhead.com/forever/item=272406\" rel=\"noopener\">Channeler's Ring</a>, nivå 60, köps för 75 Tarnished Undermine Reals"],
-  ["Ring", 12543, "Songstone of Ironforge", 50, "18 spell power, 7 Int", "Questkedja: börja hos [plats:archesonus], sluta med The Princess's Surprise i Blackrock Depths", "", "bast", ""],
-  ["Mantel", 11623, "Spritecaster Cape", 47, "14 spell power, 6 Int", "Houndmaster Grebmar, Blackrock Depths (26 %)", "", "hall", "<a href=\"https://www.wowhead.com/forever/item=272411\" rel=\"noopener\">Arcanoweave Cloak</a>, nivå 60, köps för 75 Tarnished Undermine Reals"],
-  ["Trinket", 219345, "Infernal Lasso", 50, "8 spell power, rotar demoner och beasts i 6 sekunder", "Elitquest: Brought to Heel, Blasted Lands", "", "snart", "<a href=\"https://www.wowhead.com/forever/item=12930\" rel=\"noopener\">Briarwood Reed</a>, Upper Blackrock Spire"],
-  ["Trinket", 270276, "Cleansed Vilebranch Icon", 40, "8 spell power, 0,5 % crit. Spell power tredubblas i skog och på gräsmark", "Elitquest: Saving Sharpbeak hos [plats:talonaxe]", "", "bast", ""],
-  ["Fötter", 11822, "Omnicast Boots", 54, "20 spell power, 12 Int", "Golem Lord Argelmach, Blackrock Depths (21 %)", "kit", "bast", ""],
-  ["Huvud", 280072, "Cowl of Dark Ambition", 56, "21 spell power, 16 Int, 18 Sta", "Unbound Spirit, Blackmaw Hold (31 %)", "", "hall", "<a href=\"https://www.wowhead.com/forever/item=22267\" rel=\"noopener\">Spellweaver's Turban</a>, nivå 60, Upper Blackrock Spire"],
+  ["Tvåhand", 944, "Elemental Mage Staff", 56, "100 Frost-skada, 26 Int", "Ersätter både vapen och offhand. Köp på AH för ungefär 390 g", "stav", "bast", [228166, "Key to the Kingdom", 60, "Onyxia, raid", "Mycket svår", "10 %, och bara i raid"]],
+  ["Bröst", 14136, "Robe of Winter Night", 52, "40 Frost-skada, 12 Int", "Köp på AH för ungefär 44 g", "kit", "hall", [13314, "Alanna's Embrace", 57, "Ras Frostwhisper, Scholomance", "Mycket svår", "Under 2 %. Räkna med att behålla tröjan till raids"]],
+  ["Ben", 14144, "Ghostweave Pants", 53, "26 spell power, 20 Spi", "Köp på AH för ungefär 4 g 60 s", "vanta", "hall", [13170, "Skyshroud Leggings", 55, "Highlord Omokk, Lower Blackrock Spire", "Svår", "14 %, ungefär 7 körningar"]],
+  ["Handled", 254123, "Runecloth Cuffs", 52, "11 spell power, 10 Int", "Köp på AH för ungefär 1 g 60 s", "handled", "hall", [18497, "Sublime Wristguards", 55, "Guard Mol'dar och Guard Slip'kik, Dire Maul North", "Svår", "6 % från var och en, ungefär 9 körningar"]],
+  ["Wand", 249232, "Lesser Eternal Wand", 49, "8 spell power", "Köp på AH för ungefär 2 g", "", "snart", [13938, "Bonecreeper Stylus", 57, "Darkmaster Gandling, Scholomance", "Svår", "12 %, ungefär 8 körningar"]],
+  ["Händer", 21318, "Earth Warder's Gloves", 45, "22 spell power", "Quest: Winterfall Activity hos [plats:salfa]", "haste", "hall", [13253, "Hands of Power", 55, "Quartermaster Zigris, Lower Blackrock Spire", "Svår", "10 till 14 %, 7 till 10 körningar"]],
+  ["Vapen", 20035, "Glacial Spike", 50, "60 spell power, 4 Int. Frostbolt kan ge 50 mana", "Magequest: Destroy Morphaz, Sunken Temple. Du får välja den här eller halsbandet", "", "snart", [11922, "Blood-Etched Blade", 52, "Chest of The Seven, Blackrock Depths", "Medel", "24 %, ungefär 4 körningar"]],
+  ["Hals", 20037, "Arcane Crystal Pendant", 50, "16 spell power, 6 Int", "Magequest: Destroy Morphaz, Sunken Temple. Välj det om du redan har ett vapen med 60 spell power", "vanta", "hall", [22403, "Nacreous Shell Necklace", 56, "Cannon Master Willey, Stratholme", "Svår", "17 %, ungefär 6 körningar"]],
+  ["Vapen", 11922, "Blood-Etched Blade", 52, "66 spell power, 12 Sta", "Chest of The Seven, Blackrock Depths (24 %)", "", "snart", [18396, "Mind Carver", 57, "Prince Tortheldrin, Dire Maul West", "Medel", "20 %, ungefär 5 körningar"]],
+  ["Offhand", 221344, "Personal Spellbook", 42, "16 spell power, 9 Int", "Magequest: A Lesson in Literacy hos [plats:garion]", "", "snart", [944, "Elemental Mage Staff", 56, "AH. Tar båda händerna, så vapnet byts också", "Lätt men dyr", "Ungefär 390 g"]],
+  ["Axlar", 11782, "Boreal Mantle", 52, "27 Frost-skada, 8 Int", "Warder Stilgiss, Blackrock Depths (23 %)", "", "bast", [19050, "Mantle of the Timbermaw", 56, "AH", "Lätt men dyr", "Ungefär 300 g för 0,4 % mer skada. Inte värt det"]],
+  ["Midja", 11662, "Ban'thok Sash", 49, "12 spell power, 1 % hit, 10 Int", "Ok'thor the Breaker i arenan, Blackrock Depths (26 %). I Classic slumpas arenans boss bland sex. Är det likadant här tar det ungefär 23 körningar", "", "bast", [272393, "Magician's Cord", 60, "[plats:pix], 100 Tarnished Undermine Reals", "Medel", "Säker reserv om Sash inte droppar, bara 0,3 % sämre"]],
+  ["Ring", 11824, "Cyclopean Band", 49, "9 spell power, 7 Int", "Samma boss som Ban'thok Sash, lika ovanlig (26 %)", "", "snart", [272406, "Channeler's Ring", 60, "[plats:pix], 75 Tarnished Undermine Reals", "Medel", "Säker, tar några dagar"]],
+  ["Ring", 12543, "Songstone of Ironforge", 50, "18 spell power, 7 Int", "Questkedja: börja hos [plats:archesonus], sluta med The Princess's Surprise i Blackrock Depths", "", "bast", "Inget du behöver jaga, det finns bara 0,3 % att vinna"],
+  ["Mantel", 11623, "Spritecaster Cape", 47, "14 spell power, 6 Int", "Houndmaster Grebmar, Blackrock Depths (26 %)", "", "hall", [272411, "Arcanoweave Cloak", 60, "[plats:pix], 75 Tarnished Undermine Reals", "Medel", "Säker, tar några dagar"]],
+  ["Trinket", 219345, "Infernal Lasso", 50, "8 spell power, rotar demoner och beasts i 6 sekunder", "Elitquest: Brought to Heel hos [plats:lynnore]", "", "snart", [13213, "Smolderweb's Eye", 55, "Mother Smolderweb, Lower Blackrock Spire", "Svår", "12 till 26 %, 4 till 8 körningar"]],
+  ["Trinket", 270276, "Cleansed Vilebranch Icon", 40, "8 spell power, 0,5 % crit. Spell power tredubblas i skog och på gräsmark", "Elitquest: Saving Sharpbeak hos [plats:talonaxe]", "", "bast", [13213, "Smolderweb's Eye", 55, "Mother Smolderweb, Lower Blackrock Spire", "Svår", "12 till 26 %, 4 till 8 körningar"]],
+  ["Fötter", 11822, "Omnicast Boots", 54, "20 spell power, 12 Int", "Golem Lord Argelmach, Blackrock Depths (21 %)", "kit", "bast", [22231, "Kayser's Boots of Precision", 56, "War Master Voone, Lower Blackrock Spire", "Svår", "16 %, ungefär 6 körningar för 0,2 % mer skada"]],
+  ["Huvud", 280072, "Cowl of Dark Ambition", 56, "21 spell power, 16 Int, 18 Sta", "Unbound Spirit, Blackmaw Hold (31 %)", "", "hall", [22267, "Spellweaver's Turban", 60, "General Drakkisath, Upper Blackrock Spire", "Medel", "22 %, ungefär 5 körningar"]],
 ];
+
+export const GRADER = ["Lätt men dyr", "Medel", "Svår", "Mycket svår"];
 
 // kostnad = material på AH. krav = Enchanting hos den som förtrollar.
 export const ENCHANTS = {

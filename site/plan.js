@@ -66,6 +66,8 @@ export const PLATSER = {
   garion: { namn: "Garion Wendell", zon: 1519, zonNamn: "Stormwind", x: 49, y: 86.4, npc: 211033 },
   archesonus: { namn: "Royal Historian Archesonus", zon: 1537, zonNamn: "Ironforge", x: 38.6, y: 55.4, npc: 8879 },
   talonaxe: { namn: "Gryphon Master Talonaxe", zon: 47, zonNamn: "The Hinterlands", x: 9.8, y: 44.4, npc: 5636 },
+  lynnore: { namn: "Bloodmage Lynnore", zon: 4, zonNamn: "Blasted Lands", x: 50.6, y: 14.3, npc: 7506 },
+  pix: { namn: "Pix Xizzix", zon: 33, zonNamn: "Stranglethorn Vale", x: 28.4, y: 75.8, url: "https://www.method.gg/wow-forever/tarnished-undermine-reals-in-wow-forever-how-to-farm-them-and-all-items" },
   ekkal: { namn: "Ekkal", zon: 16, zonNamn: "Azshara", x: 42, y: 38.9, url: "https://www.wowhead.com/forever/quest=97327" },
   salfa: { namn: "Salfa", zon: 618, zonNamn: "Winterspring", x: 27.8, y: 34.4, npc: 11556 },
   sanath: { namn: "Sanath Lim-yo", zon: 16, zonNamn: "Azshara", x: 28, y: 50, npc: 8395 },

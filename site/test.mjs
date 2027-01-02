@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { PERKS, CLASSES, GOALS, CHALLENGES, buildFor, buildError, stegFor } from "./data.js";
 import { GEAR } from "./mage.js";
 import { HUNTERGEAR } from "./hunter.js";
-import { GRINDSTEG, BEHALL, ENCHANTS, FORBRUKNING, perTimme, GRIND } from "./grind.js";
+import { GRINDSTEG, BEHALL, GRADER, DUNGEONPLAN, ENCHANTS, FORBRUKNING, perTimme, GRIND } from "./grind.js";
 import { numberOf, cellValue, compareValues, orderedRows, sortable, initSortable } from "./sortable.js";
 import { wh, HANDEL, PLAN, PLATSER, RUTTER, BOE, AH, AHDAG, golv, PHASES, RECEPT, GANTT, MILSTOLPAR, START, SLUT, passerad, kopSlut, dag, pct, datum, pris, rikt, bockId, DUNGEONKARTA, TIPS, STEG, IHOP } from "./plan.js";
 import { GIVARE, DUNGEONQUESTS } from "./quests.js";
@@ -89,10 +89,11 @@ assert.equal(pris(1559980000), "155 998 g");
 assert.equal(new Set(GEAR.map((r) => r[2])).size, GEAR.length, "dubblett i GEAR");
 for (const [niva, , id, , krav] of GEAR) { const [fran, till] = niva.split(" till ").map(Number); assert.ok(id && krav >= fran && krav <= till, `${id}: nivå`); }
 // Mage 53 till 60: kartknappar, enchants och noder måste finnas, annars kastar app.js och sidan blir tom.
-for (const t of [...GRINDSTEG, ...BEHALL.map((r) => r[5]), ...GRIND.flatMap((g) => g.gor)]) for (const [, id] of t.matchAll(/\[plats:(\w+)\]/g)) assert.ok(PLATSER[id], id);
+for (const t of [...GRINDSTEG, ...BEHALL.flatMap((r) => [r[5], Array.isArray(r[8]) ? r[8][3] : ""]), ...GRIND.flatMap((g) => g.gor)]) for (const [, id] of t.matchAll(/\[plats:(\w+)\]/g)) assert.ok(PLATSER[id], id);
 for (const g of GRIND) { for (const id of g.nalar) assert.equal(PLATSER[id].zon, g.zon, id); for (const n of g.noder.split(",")) assert.match(n, /^\d+ \d+$/, g.id); }
-for (const r of BEHALL) assert.ok(r.length === 9 && r[3] <= 56 && (["", "vanta"].includes(r[6]) || ENCHANTS[r[6]]) && ["bast", "hall", "snart"].includes(r[7]) && !r[8] === (r[7] === "bast") && !(r[7] === "snart" && r[6]), r[2]);
+for (const r of BEHALL) assert.ok(r.length === 9 && r[3] <= 56 && (["", "vanta"].includes(r[6]) || ENCHANTS[r[6]]) && ["bast", "hall", "snart"].includes(r[7]) && (typeof r[8] === "string" ? r[7] === "bast" : r[8].length === 6 && r[8][2] >= r[3] && GRADER.includes(r[8][4])) && !(r[7] === "snart" && r[6]), r[2]);
 assert.equal(new Set([...BEHALL, ...FORBRUKNING].map((r) => r[1])).size, BEHALL.length + FORBRUKNING.length, "dubblett i grind.js");
+for (const [niva, namn, , delar] of DUNGEONPLAN) { const d = DUNGEONKARTA.find((x) => x.namn === namn); assert.ok(d && niva >= d.lo && niva <= d.hi && DUNGEONQUESTS[namn] && delar.length, `${namn}: dungeonplanen`); }
 assert.equal(perTimme(FORBRUKNING.find((r) => r[2] === "Wizard Oil")), 2840);
 assert.equal(new Set(GRINDSTEG.map((t) => bockId("grind", t))).size, GRINDSTEG.length, "två bockar med samma nyckel");
 

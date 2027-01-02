@@ -3,7 +3,7 @@ import { PHASES, PLAN, PLATSER, RUTTER, BOE, AHDAG, golv, GANTT, MILSTOLPAR, REC
 import { initSortable, sortable } from "./sortable.js?v=dev";
 import { GEAR } from "./mage.js?v=dev";
 import { HUNTERGEAR } from "./hunter.js?v=dev";
-import { GRINDDAG, GRINDSTEG, BEHALL, GRADER, DUNGEONPLAN, ENCHANTS, FORBRUKNING, perTimme, GRIND } from "./grind.js?v=dev";
+import { GRINDDAG, GRINDSTEG, BEHALL, GRADER, DUNGEONPLAN, ENCHANTS, PERGULD, perGuld, FORBRUKNING, perTimme, GRIND } from "./grind.js?v=dev";
 import { GIVARE, DUNGEONQUESTS } from "./quests.js?v=dev";
 import { TRANING, LAST } from "./traning.js?v=dev";
 import { ZONER, FLYG, LASTZON } from "./zoner.js?v=dev";
@@ -154,6 +154,8 @@ const enchantText = (e, grupp) => ENCHANTS[e] ? `<strong>Ja:</strong> ${ENCHANTS
 const bytsCeller = (b) => typeof b === "string" ? `<td data-etikett="Byts mot" data-sort-value="">${ihopProcent(b)}</td><td data-etikett="Så svårt"></td>` : `<td data-etikett="Byts mot" data-sort-value="${b[2]}">${lank(b[0], b[1])}<br><small>Från nivå ${b[2]}</small><br>${lankar(b[3])}</td><td data-etikett="Så svårt" data-sort-value="${GRADER.indexOf(b[4])}"><strong>${b[4]}</strong><br><small>${ihopProcent(b[5])}</small></td>`;
 for (const tb of document.querySelectorAll("[data-behall]")) tb.innerHTML = BEHALL.filter((r) => r[7] === tb.dataset.behall).map(([plats, id, namn, niva, stats, var_, e, grupp, byts]) => `<tr><td>${plats}</td><td>${lank(id, namn)}<br><small>${ihopProcent(stats)}</small><br>${lankar(ihopProcent(var_))}</td><td data-etikett="Enchant">${enchantText(e, grupp)}</td><td data-etikett="Från nivå">${niva}</td>${bytsCeller(byts)}</tr>`).join("");
 $("#grindenchants").innerHTML = Object.values(ENCHANTS).map((e) => `<tr><td>${lank(e.id, e.namn, e.typ)}<br><small>${e.mat}${e.krav ? `. Kräver Enchanting ${e.krav}` : ""}</small></td><td>${e.pa}<br><small>${e.ger}</small></td><td data-sort-value="${e.kostnad}">${pris(e.kostnad)}</td></tr>`).join("");
+const ettTal = (x, d) => x.toFixed(d).replace(".", ",");
+$("#perguld").innerHTML = PERGULD.toSorted((a, b) => perGuld(b) - perGuld(a)).map((r) => `<tr><td>${lank(r[1], r[3], r[2])}<br><small>${r[4]}</small></td><td>${r[0]}</td><td data-sort-value="${r[6]}">${pris(r[6])}</td><td data-sort-value="${r[5]}">${ettTal(r[5], 0)}</td><td data-sort-value="${perGuld(r)}"><strong>${ettTal(perGuld(r), perGuld(r) < 1 ? 2 : 1)}</strong></td></tr>`).join("");
 $("#forbrukning").innerHTML = FORBRUKNING.map((r) => `<tr><td>${r[0]}</td><td>${lank(r[1], r[2])}<br><small>${r[4]}</small><br>${r[7]}</td><td data-etikett="Pris" data-sort-value="${r[5] || ""}">${r[5] ? pris(r[5]) : "Gör själv"}${r[6] && r[6] !== 60 ? `<br><small>${pris(perTimme(r))} per timme</small>` : ""}</td><td data-etikett="Nivå">${r[3] || ""}</td></tr>`).join("");
 $("#grindsumma").innerHTML = `Kör alla fyra under Alltid på. Det kostar ${pris(FORBRUKNING.filter((r) => r[0] === "Alltid på").reduce((a, r) => a + perTimme(r), 0))} i timmen. Priserna är från den ${GRINDDAG}.`;
 document.querySelectorAll(".grinddag").forEach((s) => { s.textContent = GRINDDAG; });

@@ -408,3 +408,6 @@ ol.steg li { padding-left: 4px; }
 #dungeonplan h3 { margin-top: 0; }
 #dungeonplan small { display: block; }
 #dungeonplan summary { min-height: 44px; padding: 10px 0; color: var(--himmel); cursor: pointer; }
+/* Skada per guld: fem smala kolumner får plats på mobil */
+#grind [data-sort-key="perguld"] :is(td, td:first-child) { min-width: 0; }
+@media (max-width: 680px) { #grind [data-sort-key="perguld"] :is(th, td) { padding-inline: 7px; } #grind [data-sort-key="perguld"] :is(th, td):nth-child(4) { display: none; } }

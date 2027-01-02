@@ -150,7 +150,8 @@ $("#grindplatser").innerHTML = GRIND.map((g) => {
     ${karta(g.zon, `${g.zonNamn}. ${g.bildtext} Små punkter är malm, linjen är ordningen. Gå runt berg och vatten.`, { linje: noder, stang: true, noder, ruta: g.ruta, nalar: g.nalar.map((id, i) => ({ x: PLATSER[id].x, y: PLATSER[id].y, nr: i + 1, text: PLATSER[id].namn, url: platsUrl(PLATSER[id]) })) })}</div></section>`;
 }).join("");
 const ihopProcent = (t) => t.replace(/ %/g, "\u00a0%");
-$("#behall").innerHTML = BEHALL.map(([plats, id, namn, niva, stats, var_, e]) => `<tr><td>${plats}</td><td>${lank(id, namn)}<br><small>${ihopProcent(stats)}</small><br>${lankar(ihopProcent(var_))}</td><td data-etikett="Enchant">${e ? `${ENCHANTS[e].namn}<br><small>${pris(ENCHANTS[e].kostnad)}</small>` : "Inget"}</td><td data-etikett="Nivå">${niva}</td></tr>`).join("");
+const enchantText = (e, grupp) => ENCHANTS[e] ? `<strong>Ja:</strong> ${ENCHANTS[e].namn}<br><small>${pris(ENCHANTS[e].kostnad)}</small>` : e === "vanta" ? "Vänta tills du har bytt" : grupp === "snart" ? "Nej" : "Inget";
+for (const tb of document.querySelectorAll("[data-behall]")) tb.innerHTML = BEHALL.filter((r) => r[7] === tb.dataset.behall).map(([plats, id, namn, niva, stats, var_, e, grupp, byts]) => `<tr><td>${plats}</td><td>${lank(id, namn)}<br><small>${ihopProcent(stats)}</small><br>${lankar(ihopProcent(var_))}</td>${grupp === "bast" ? "" : `<td data-etikett="Byts mot">${byts}</td>`}<td data-etikett="Enchant">${enchantText(e, grupp)}</td><td data-etikett="Nivå">${niva}</td></tr>`).join("");
 $("#grindenchants").innerHTML = Object.values(ENCHANTS).map((e) => `<tr><td>${lank(e.id, e.namn, e.typ)}<br><small>${e.mat}${e.krav ? `. Kräver Enchanting ${e.krav}` : ""}</small></td><td>${e.pa}<br><small>${e.ger}</small></td><td data-sort-value="${e.kostnad}">${pris(e.kostnad)}</td></tr>`).join("");
 $("#forbrukning").innerHTML = FORBRUKNING.map((r) => `<tr><td>${r[0]}</td><td>${lank(r[1], r[2])}<br><small>${r[4]}</small><br>${r[7]}</td><td data-etikett="Pris" data-sort-value="${r[5] || ""}">${r[5] ? pris(r[5]) : "Gör själv"}${r[6] && r[6] !== 60 ? `<br><small>${pris(perTimme(r))} per timme</small>` : ""}</td><td data-etikett="Nivå">${r[3] || ""}</td></tr>`).join("");
 $("#grindsumma").innerHTML = `Kör alla fyra under Alltid på. Det kostar ${pris(FORBRUKNING.filter((r) => r[0] === "Alltid på").reduce((a, r) => a + perTimme(r), 0))} i timmen. Priserna är från den ${GRINDDAG}.`;
@@ -384,7 +385,7 @@ const jagSvar = (vem, n, med, m) => {
     ${vidare("#dungeonlista", dungeons.length > 4 ? `${dungeons.length - 4} till passar: se alla dungeons` : "Alla dungeons efter nivå")}</div>`}
   ${nu.length || snart.length ? `<div><h3>Utrustning</h3>
     ${nu.length ? `<h4>Kan bäras nu</h4>${foremal(nu)}` : ""}${snart.length ? `<h4>Snart</h4>${foremal(snart)}` : ""}
-    ${mage && n >= 53 ? vidare("#grind-foremal-att-behalla-till-60", "Alla föremål att behålla till 60") : vidare(`#karaktarer-foremal-niva-for-niva-${vem}`, "Alla föremål nivå för nivå")}</div>` : ""}
+    ${mage && n >= 53 ? vidare("#grind-foremal-behall-eller-byt", "Alla föremål: behåll eller byt") : vidare(`#karaktarer-foremal-niva-for-niva-${vem}`, "Alla föremål nivå för nivå")}</div>` : ""}
   ${steg.length || n === 60 ? `<div><h3>Nästa steg</h3>
     ${n === 60 ? vidare(`#fas-${PHASES.length - 1}`, "Raids: Barrow Deeps, Hyjal och Onyxia") : `<dl>${steg.map(([niva, texter]) => `<div><dt>Nivå ${niva}</dt>${texter.map((t) => `<dd>${t}</dd>`).join("")}</div>`).join("")}</dl>`}</div>` : ""}`;
 };

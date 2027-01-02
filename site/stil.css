@@ -384,16 +384,16 @@ ol.steg li { padding-left: 4px; }
 @media (max-width: 680px) { .grindfakta > div { display: grid; grid-template-columns: minmax(5em, max-content) minmax(0, 1fr); gap: 0 12px; padding: 6px 14px; } }
 /* Smal skärm: en rad blir ett kort, annars blir föremålskolumnen ett ord bred. Rubrikerna står kvar som sorteringsknappar. */
 @media (max-width: 680px) {
-  #grind [data-sort-key="behall"], #grind [data-sort-key="forbrukning"], #grind [data-sort-key] :is(#behall, #forbrukning) { display: block; }
-  #grind :is([data-sort-key="behall"], [data-sort-key="forbrukning"]) thead { display: block; }
-  #grind :is([data-sort-key="behall"], [data-sort-key="forbrukning"]) thead tr { display: flex; justify-content: space-between; background: var(--papper-2); }
-  :is(#behall, #forbrukning) tr { display: grid; grid-template-columns: 84px minmax(0, 1fr); padding: 10px 12px; border-bottom: 1px solid var(--linje); }
-  :is(#behall, #forbrukning) td { border: 0; padding: 0; }
-  :is(#behall, #forbrukning) td[data-etikett] { grid-column: 2; margin-top: 4px; }
-  :is(#behall, #forbrukning) td[data-etikett]:not(:empty)::before { content: attr(data-etikett) ": "; color: var(--mässing); }
-  :is(#behall, #forbrukning) td[data-etikett] br { display: none; }
-  :is(#behall, #forbrukning) td[data-etikett] small { margin-left: .5em; }
-  #grind :is([data-sort-key="behall"], [data-sort-key="forbrukning"]) th { border: 0; }
+  #grind [data-sort-key^="behall"], #grind [data-sort-key="forbrukning"], #grind [data-sort-key] :is([data-behall], #forbrukning) { display: block; }
+  #grind :is([data-sort-key^="behall"], [data-sort-key="forbrukning"]) thead { display: block; }
+  #grind :is([data-sort-key^="behall"], [data-sort-key="forbrukning"]) thead tr { display: flex; justify-content: space-between; background: var(--papper-2); }
+  :is([data-behall], #forbrukning) tr { display: grid; grid-template-columns: 84px minmax(0, 1fr); padding: 10px 12px; border-bottom: 1px solid var(--linje); }
+  :is([data-behall], #forbrukning) td { border: 0; padding: 0; }
+  :is([data-behall], #forbrukning) td[data-etikett] { grid-column: 2; margin-top: 4px; }
+  :is([data-behall], #forbrukning) td[data-etikett]:not(:empty)::before { content: attr(data-etikett) ": "; color: var(--mässing); }
+  :is([data-behall], #forbrukning) td[data-etikett] br { display: none; }
+  :is([data-behall], #forbrukning) td[data-etikett] small { margin-left: .5em; }
+  #grind :is([data-sort-key^="behall"], [data-sort-key="forbrukning"]) th { border: 0; }
 }
 /* Utsnitt av zonkartan: nålarna behåller sin storlek */
 .utsnitt { overflow: hidden; }

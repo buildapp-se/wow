@@ -11,34 +11,37 @@ export const GRINDSTEG = [
   "Från nivå 55: kör Blackmaw Hold för huvudet och flytta grinden till Winterspring.",
 ];
 
-// Plats, Wowhead-id, namn, nivå, stats, var, enchant ("" = inget som är värt pengarna). Ordningen: det du kan ta på 53 först.
+// Plats, Wowhead-id, namn, nivå, stats, var, enchant ("" = inget, "vanta" = vänta på delen du byter till), grupp, byts mot.
+// Grupp efter MythicSims Frost-simulering 2026-12-30 (nivå 60, före raids): bast = högst 0,5 % under platsens bästa, hall = 0,7 till 1,8 % under, snart = inte med bland de bästa.
 export const BEHALL = [
-  ["Bröst", 14136, "Robe of Winter Night", 52, "40 Frost-skada, 12 Int", "Köp på AH för ungefär 44 g", "kit"],
-  ["Ben", 14144, "Ghostweave Pants", 53, "26 spell power, 20 Spi", "Köp på AH för ungefär 4 g 60 s", "kit"],
-  ["Handled", 254123, "Runecloth Cuffs", 52, "11 spell power, 10 Int", "Köp på AH för ungefär 1 g 60 s", "handled"],
-  ["Wand", 249232, "Lesser Eternal Wand", 49, "8 spell power", "Köp på AH för ungefär 2 g", ""],
-  ["Händer", 21318, "Earth Warder's Gloves", 45, "22 spell power", "Quest: Winterfall Activity hos [plats:salfa]", "haste"],
-  ["Vapen", 20035, "Glacial Spike", 50, "60 spell power, 4 Int. Frostbolt kan ge 50 mana", "Magequest: Destroy Morphaz, Sunken Temple. Du får välja den här eller halsbandet", ""],
-  ["Hals", 20037, "Arcane Crystal Pendant", 50, "16 spell power, 6 Int", "Samma quest. Välj det om du redan har ett vapen med 60 spell power", "hals"],
-  ["Vapen", 11922, "Blood-Etched Blade", 52, "66 spell power, 12 Sta", "Chest of The Seven, Blackrock Depths (24 %)", ""],
-  ["Offhand", 221344, "Personal Spellbook", 42, "16 spell power, 9 Int", "Magequest: A Lesson in Literacy hos [plats:garion]", ""],
-  ["Axlar", 11782, "Boreal Mantle", 52, "27 Frost-skada, 8 Int", "Warder Stilgiss, Blackrock Depths (23 %)", ""],
-  ["Midja", 11662, "Ban'thok Sash", 49, "12 spell power, 1 % hit, 10 Int", "Ok'thor the Breaker i arenan, Blackrock Depths (26 %)", ""],
-  ["Ring", 11824, "Cyclopean Band", 49, "9 spell power, 7 Int", "Ok'thor the Breaker i arenan, Blackrock Depths (26 %)", ""],
-  ["Ring", 12543, "Songstone of Ironforge", 50, "18 spell power, 7 Int", "Questkedja: börja hos [plats:archesonus], sluta med The Princess's Surprise i Blackrock Depths", ""],
-  ["Mantel", 11623, "Spritecaster Cape", 47, "14 spell power, 6 Int", "Houndmaster Grebmar, Blackrock Depths (26 %)", ""],
-  ["Trinket", 219345, "Infernal Lasso", 50, "8 spell power, rotar demoner och beasts i 6 sekunder", "Elitquest: Brought to Heel, Blasted Lands", ""],
-  ["Trinket", 270276, "Cleansed Vilebranch Icon", 40, "8 spell power, 0,5 % crit. Spell power tredubblas i skog och på gräsmark", "Elitquest: Saving Sharpbeak hos [plats:talonaxe]", ""],
-  ["Fötter", 11822, "Omnicast Boots", 54, "20 spell power, 12 Int", "Golem Lord Argelmach, Blackrock Depths (21 %)", "kit"],
-  ["Huvud", 280072, "Cowl of Dark Ambition", 56, "21 spell power, 16 Int, 18 Sta", "Unbound Spirit, Blackmaw Hold (31 %)", ""],
+  ["Tvåhand", 944, "Elemental Mage Staff", 56, "100 Frost-skada, 26 Int", "Ersätter både vapen och offhand. Köp på AH för ungefär 390 g", "stav", "bast", ""],
+  ["Bröst", 14136, "Robe of Winter Night", 52, "40 Frost-skada, 12 Int", "Köp på AH för ungefär 44 g", "kit", "hall", "<a href=\"https://www.wowhead.com/forever/item=13314\" rel=\"noopener\">Alanna's Embrace</a>, Scholomance. Skillnaden är liten"],
+  ["Ben", 14144, "Ghostweave Pants", 53, "26 spell power, 20 Spi", "Köp på AH för ungefär 4 g 60 s", "vanta", "hall", "<a href=\"https://www.wowhead.com/forever/item=13170\" rel=\"noopener\">Skyshroud Leggings</a>, Lower Blackrock Spire"],
+  ["Handled", 254123, "Runecloth Cuffs", 52, "11 spell power, 10 Int", "Köp på AH för ungefär 1 g 60 s", "handled", "hall", "<a href=\"https://www.wowhead.com/forever/item=18497\" rel=\"noopener\">Sublime Wristguards</a>, Dire Maul North"],
+  ["Wand", 249232, "Lesser Eternal Wand", 49, "8 spell power", "Köp på AH för ungefär 2 g", "", "snart", "<a href=\"https://www.wowhead.com/forever/item=13938\" rel=\"noopener\">Bonecreeper Stylus</a>, Scholomance"],
+  ["Händer", 21318, "Earth Warder's Gloves", 45, "22 spell power", "Quest: Winterfall Activity hos [plats:salfa]", "haste", "hall", "<a href=\"https://www.wowhead.com/forever/item=13253\" rel=\"noopener\">Hands of Power</a>, Lower Blackrock Spire"],
+  ["Vapen", 20035, "Glacial Spike", 50, "60 spell power, 4 Int. Frostbolt kan ge 50 mana", "Magequest: Destroy Morphaz, Sunken Temple. Du får välja den här eller halsbandet", "", "snart", "<a href=\"https://www.wowhead.com/forever/item=11922\" rel=\"noopener\">Blood-Etched Blade</a>, Blackrock Depths"],
+  ["Hals", 20037, "Arcane Crystal Pendant", 50, "16 spell power, 6 Int", "Magequest: Destroy Morphaz, Sunken Temple. Välj det om du redan har ett vapen med 60 spell power", "vanta", "hall", "<a href=\"https://www.wowhead.com/forever/item=22403\" rel=\"noopener\">Nacreous Shell Necklace</a>, Stratholme"],
+  ["Vapen", 11922, "Blood-Etched Blade", 52, "66 spell power, 12 Sta", "Chest of The Seven, Blackrock Depths (24 %)", "", "snart", "<a href=\"https://www.wowhead.com/forever/item=944\" rel=\"noopener\">Elemental Mage Staff</a>, AH eller <a href=\"https://www.wowhead.com/forever/item=13937\" rel=\"noopener\">Headmaster's Charge</a>, Scholomance"],
+  ["Offhand", 221344, "Personal Spellbook", 42, "16 spell power, 9 Int", "Magequest: A Lesson in Literacy hos [plats:garion]", "", "snart", "Försvinner när du byter till stav"],
+  ["Axlar", 11782, "Boreal Mantle", 52, "27 Frost-skada, 8 Int", "Warder Stilgiss, Blackrock Depths (23 %)", "", "bast", ""],
+  ["Midja", 11662, "Ban'thok Sash", 49, "12 spell power, 1 % hit, 10 Int", "Ok'thor the Breaker i arenan, Blackrock Depths (26 %)", "", "bast", ""],
+  ["Ring", 11824, "Cyclopean Band", 49, "9 spell power, 7 Int", "Ok'thor the Breaker i arenan, Blackrock Depths (26 %)", "", "snart", "<a href=\"https://www.wowhead.com/forever/item=272406\" rel=\"noopener\">Channeler's Ring</a>, nivå 60, köps för 75 Tarnished Undermine Reals"],
+  ["Ring", 12543, "Songstone of Ironforge", 50, "18 spell power, 7 Int", "Questkedja: börja hos [plats:archesonus], sluta med The Princess's Surprise i Blackrock Depths", "", "bast", ""],
+  ["Mantel", 11623, "Spritecaster Cape", 47, "14 spell power, 6 Int", "Houndmaster Grebmar, Blackrock Depths (26 %)", "", "hall", "<a href=\"https://www.wowhead.com/forever/item=272411\" rel=\"noopener\">Arcanoweave Cloak</a>, nivå 60, köps för 75 Tarnished Undermine Reals"],
+  ["Trinket", 219345, "Infernal Lasso", 50, "8 spell power, rotar demoner och beasts i 6 sekunder", "Elitquest: Brought to Heel, Blasted Lands", "", "snart", "<a href=\"https://www.wowhead.com/forever/item=12930\" rel=\"noopener\">Briarwood Reed</a>, Upper Blackrock Spire"],
+  ["Trinket", 270276, "Cleansed Vilebranch Icon", 40, "8 spell power, 0,5 % crit. Spell power tredubblas i skog och på gräsmark", "Elitquest: Saving Sharpbeak hos [plats:talonaxe]", "", "bast", ""],
+  ["Fötter", 11822, "Omnicast Boots", 54, "20 spell power, 12 Int", "Golem Lord Argelmach, Blackrock Depths (21 %)", "kit", "bast", ""],
+  ["Huvud", 280072, "Cowl of Dark Ambition", 56, "21 spell power, 16 Int, 18 Sta", "Unbound Spirit, Blackmaw Hold (31 %)", "", "hall", "<a href=\"https://www.wowhead.com/forever/item=22267\" rel=\"noopener\">Spellweaver's Turban</a>, nivå 60, Upper Blackrock Spire"],
 ];
 
 // kostnad = material på AH. krav = Enchanting hos den som förtrollar.
 export const ENCHANTS = {
   haste: { namn: "Minor Haste", id: 13948, typ: "spell", pa: "Händer", ger: "1 % haste", mat: "1 Large Radiant Shard, 1 Wildvine", kostnad: 9700, krav: 250 },
-  kit: { namn: "Mystic Rugged Armor Kit", id: 252487, typ: "item", pa: "Bröst, ben och fötter", ger: "6 spell power och 40 armor", mat: "Ett kit per del. Du sätter på det själv", kostnad: 64300 },
+  kit: { namn: "Mystic Rugged Armor Kit", id: 252487, typ: "item", pa: "Bröst och fötter", ger: "6 spell power och 40 armor", mat: "Ett kit per del. Du sätter på det själv", kostnad: 64300 },
   handled: { namn: "Greater Spellpower", id: 1220624, typ: "spell", pa: "Handled", ger: "16 spell power", mat: "3 Greater Eternal Essence, 9 Illusion Dust, 12 Essence of Undeath, 2 Purple Lotus", kostnad: 151700, krav: 300 },
-  hals: { namn: "Necklace: Spell Power", id: 1249057, typ: "spell", pa: "Hals", ger: "6 spell power", mat: "5 Greater Nether Essence, 2 Large Radiant Shard, 8 Dream Dust, 2 Cerulean Dye, 2 Magenta Dye", kostnad: 158000, krav: 210 },
+  stav: { namn: "Spellblasting", id: 1219580, typ: "spell", pa: "Tvåhand", ger: "65 spell power", mat: "3 Nexus Crystal, 24 Illusion Dust, 1 Blood of Heroes, 6 Purple Lotus. Priset är det lägsta, räkna med mer", kostnad: 1300000 },
+  hals: { namn: "Necklace: Spell Power", id: 1249057, typ: "spell", pa: "Hals, när du har Nacreous Shell Necklace", ger: "6 spell power", mat: "5 Greater Nether Essence, 2 Large Radiant Shard, 8 Dream Dust, 2 Cerulean Dye, 2 Magenta Dye", kostnad: 158000, krav: 210 },
 };
 
 // Grupp, id, namn, nivå, ger, pris, minuter en köpt räcker (0 = när det behövs), använd så. Wizard Oil: 5 laddningar à 30 min.

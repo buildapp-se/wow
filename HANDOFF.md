@@ -482,3 +482,7 @@ Alla filer i `site/` lästa. Priserna är nya: wow.gg EU Alliance PvE, skanning 
 Kontrollerat mot nether.wowhead.com: namn på alla länkade föremål, quests, npc:er och spells samt krävd nivå på alla Magens och Hunterns föremål. Inte kontrollerat: siffrorna i Warrior- och droppkolumnerna, och länkar till warcraft.wiki.gg, Icy Veins, CurseForge och Conquest Capped (403 för skript).
 
 Skript i `%TEMP%\aifabriken-lanes\granska-0102-wow\`: `hamta.mjs` (priser till `marknad.json`), `pris.py` och `boe.py` (skriver in dem, körs på ren utcheckning), `validera.mjs` och `h.mjs` (mot nether), `skott.mjs` och `skott2.mjs` (bilder).
+
+## 2027-01-02: föremålen delade i behåll, räcker till 60 och tillfälligt
+
+Patrik såg inte vilka delar i `#grind` som är nära bäst och vilka som är tillfälliga. `BEHALL` i `site/grind.js` har nu grupp (`bast`, `hall`, `snart`) och `byts mot`, och vyn visar tre tabeller. Gränserna kommer från MythicSims Frost-simulering före raids 2026-12-30 (https://mythicsim.com/wow-forever/bis/frost-mage): högst 0,5 % under bästa delen, 0,7 till 1,8 %, eller inte med alls. Simuleringen räknar på en raidboss på nivå 63, Skyborne och bygget 14/5/32, så små skillnader säger lite. Andra listor (Coach Carry, ForeverSpec, WoW Builds Forever) rangordnar delvis annorlunda. Elemental Mage Staff är ny rad: bäst före raids. Armor Kit på byxorna och enchant på halsbandet är borttagna som råd, de delarna byts först.
